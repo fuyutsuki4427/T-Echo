@@ -592,7 +592,7 @@ export default function App() {
         onSeekMs={player.seekMs}
         onStepBlock={player.stepBlock}
         onToggleLoop={player.toggleLoopActiveBlock}
-        onCycleSpeed={player.cycleSpeed}
+        onChangeSpeed={player.setSpeed}
         onSelectSection={(sid) => {
           const sec = chapter.sections.find((s) => s.section_id === sid);
           if (sec) handleJumpToSection(sid, sec.first_block_id);

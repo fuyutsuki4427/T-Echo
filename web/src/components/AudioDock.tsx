@@ -1,13 +1,28 @@
+import { useEffect, useRef, useState } from "react";
 import {
+  ArrowCounterClockwise,
+  CaretUp,
   CircleNotch,
   Crosshair,
+  Minus,
   Pause,
   Play,
+  Plus,
   RepeatOnce,
   SkipBack,
   SkipForward,
+  X,
 } from "@phosphor-icons/react";
 import type { AudioSectionMeta } from "../types";
+import {
+  DEFAULT_PLAYBACK_RATE,
+  formatPlaybackRate,
+  MAX_PLAYBACK_RATE,
+  MIN_PLAYBACK_RATE,
+  PLAYBACK_RATE_STEP,
+  SPEED_PRESETS,
+  stepPlaybackRate,
+} from "../lib/playbackRate";
 
 interface AudioDockProps {
   activeSection: AudioSectionMeta | null;
@@ -24,7 +39,7 @@ interface AudioDockProps {
   onSeekMs: (ms: number) => void;
   onStepBlock: (delta: -1 | 1) => void;
   onToggleLoop: () => void;
-  onCycleSpeed: () => void;
+  onChangeSpeed: (rate: number) => void;
   onSelectSection: (sectionId: string) => void;
   onReturnToActive: () => void;
 }
@@ -51,16 +66,53 @@ export function AudioDock({
   onSeekMs,
   onStepBlock,
   onToggleLoop,
-  onCycleSpeed,
+  onChangeSpeed,
   onSelectSection,
   onReturnToActive,
 }: AudioDockProps) {
+  const [speedOpen, setSpeedOpen] = useState(false);
+  const speedPanelRef = useRef<HTMLDivElement | null>(null);
+  const speedTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!speedOpen) return;
+
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (speedPanelRef.current?.contains(target)) return;
+      if (speedTriggerRef.current?.contains(target)) return;
+      setSpeedOpen(false);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSpeedOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [speedOpen]);
+
   const progressPct = durationMs > 0 ? Math.min(100, (currentTimeMs / durationMs) * 100) : 0;
+  const speedPct = Math.min(
+    100,
+    Math.max(
+      0,
+      ((playbackRate - MIN_PLAYBACK_RATE) / (MAX_PLAYBACK_RATE - MIN_PLAYBACK_RATE)) * 100
+    )
+  );
+  const canDecrease = playbackRate > MIN_PLAYBACK_RATE + 0.001;
+  const canIncrease = playbackRate < MAX_PLAYBACK_RATE - 0.001;
+  const isCustomRate = Math.abs(playbackRate - DEFAULT_PLAYBACK_RATE) > 0.001;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30">
       {/* Floating "Back to active sentence" button */}
-      {showReturnToActive && (
+      {showReturnToActive && !speedOpen && (
         <div className="mx-auto mb-2 flex max-w-3xl justify-end px-4">
           <button
             type="button"
@@ -71,6 +123,149 @@ export function AudioDock({
             <Crosshair size={15} weight="bold" aria-hidden="true" />
             回到当前句
           </button>
+        </div>
+      )}
+
+      {/* Lightweight speed popover docked right above AudioDock */}
+      {speedOpen && (
+        <div className="mx-auto mb-2 flex max-w-3xl justify-end px-3 sm:px-5">
+          <div
+            ref={speedPanelRef}
+            role="dialog"
+            aria-label="语速调节"
+            className="pointer-events-auto w-full max-w-[340px] rounded-2xl border p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.14)] backdrop-blur-md"
+            style={{
+              backgroundColor: "color-mix(in srgb, var(--bg-surface) 97%, transparent)",
+              borderColor: "var(--border-subtle)",
+            }}
+          >
+            {/* Header row */}
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className="text-xs font-semibold"
+                  style={{ color: "var(--ink-secondary)" }}
+                >
+                  语速调节
+                </span>
+                <span
+                  className="tabular-nums rounded-md px-1.5 py-0.5 text-xs font-bold"
+                  style={{
+                    backgroundColor: isCustomRate ? "var(--accent-soft)" : "var(--bg-muted)",
+                    color: isCustomRate ? "var(--accent-primary)" : "var(--ink-primary)",
+                  }}
+                >
+                  {formatPlaybackRate(playbackRate)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1">
+                {isCustomRate && (
+                  <button
+                    type="button"
+                    onClick={() => onChangeSpeed(DEFAULT_PLAYBACK_RATE)}
+                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg px-2 text-[11px] font-medium transition-colors"
+                    style={{
+                      backgroundColor: "var(--bg-muted)",
+                      color: "var(--ink-secondary)",
+                    }}
+                  >
+                    <ArrowCounterClockwise size={12} weight="bold" aria-hidden="true" />
+                    原速
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSpeedOpen(false)}
+                  aria-label="关闭语速面板"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg transition-colors"
+                  style={{ color: "var(--ink-muted)" }}
+                >
+                  <X size={15} weight="bold" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Direct-select preset pills (one tap, no cycling) */}
+            <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="常用语速档位">
+              {SPEED_PRESETS.map((preset) => {
+                const active = Math.abs(playbackRate - preset) < 0.001;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => onChangeSpeed(preset)}
+                    aria-pressed={active}
+                    className="tabular-nums flex h-10 cursor-pointer items-center justify-center rounded-xl text-xs font-bold transition-colors"
+                    style={{
+                      backgroundColor: active ? "var(--accent-primary)" : "var(--bg-muted)",
+                      color: active ? "#ffffff" : "var(--ink-primary)",
+                    }}
+                  >
+                    {formatPlaybackRate(preset)}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Fine-tune slider + +/-0.05 buttons (0.6x to 1.25x) */}
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!canDecrease}
+                onClick={() => onChangeSpeed(stepPlaybackRate(playbackRate, -1))}
+                aria-label="减慢 0.05 倍速"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                style={{
+                  backgroundColor: "var(--bg-muted)",
+                  color: "var(--ink-primary)",
+                }}
+              >
+                <Minus size={15} weight="bold" aria-hidden="true" />
+              </button>
+
+              <div className="flex min-w-0 flex-1 flex-col">
+                <input
+                  type="range"
+                  aria-label="精细调节语速"
+                  min={MIN_PLAYBACK_RATE}
+                  max={MAX_PLAYBACK_RATE}
+                  step={PLAYBACK_RATE_STEP}
+                  value={playbackRate}
+                  onChange={(e) => onChangeSpeed(Number(e.target.value))}
+                  className="audio-range h-6 w-full"
+                  style={{
+                    backgroundImage: `linear-gradient(to right, var(--accent-primary) ${speedPct}%, var(--border-subtle) ${speedPct}%)`,
+                    backgroundSize: "100% 5px",
+                    backgroundRepeat: "no-repeat",
+                    backgroundPosition: "center",
+                  }}
+                />
+                <div
+                  className="tabular-nums -mt-0.5 flex justify-between text-[10px]"
+                  style={{ color: "var(--ink-muted)" }}
+                >
+                  <span>0.6x 慢听</span>
+                  <span>1.0x 原速</span>
+                  <span>1.25x</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={!canIncrease}
+                onClick={() => onChangeSpeed(stepPlaybackRate(playbackRate, 1))}
+                aria-label="加快 0.05 倍速"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                style={{
+                  backgroundColor: "var(--bg-muted)",
+                  color: "var(--ink-primary)",
+                }}
+              >
+                <Plus size={15} weight="bold" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -133,7 +328,7 @@ export function AudioDock({
               onChange={(e) => onSeekMs(Number(e.target.value))}
               className="audio-range h-6 w-full"
               style={{
-                background: `linear-gradient(to right, var(--accent-primary) ${progressPct}%, var(--border-subtle) ${progressPct}%)`,
+                backgroundImage: `linear-gradient(to right, var(--accent-primary) ${progressPct}%, var(--border-subtle) ${progressPct}%)`,
                 backgroundSize: "100% 5px",
                 backgroundRepeat: "no-repeat",
                 backgroundPosition: "center",
@@ -204,22 +399,30 @@ export function AudioDock({
               </button>
             </div>
 
-            {/* Playback speed */}
+            {/* Playback speed popover trigger */}
             <button
+              ref={speedTriggerRef}
               type="button"
-              onClick={onCycleSpeed}
-              aria-label={`切换语速，当前 ${playbackRate} 倍速`}
-              className="tabular-nums flex h-11 min-w-[64px] cursor-pointer items-center justify-center rounded-xl px-2.5 text-xs font-bold transition-colors"
+              onClick={() => setSpeedOpen((v) => !v)}
+              aria-haspopup="dialog"
+              aria-expanded={speedOpen}
+              aria-label={`调节语速，当前 ${formatPlaybackRate(playbackRate)}`}
+              className="tabular-nums flex h-11 min-w-[68px] cursor-pointer items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-bold transition-colors"
               style={{
                 backgroundColor:
-                  playbackRate !== 1.0 ? "var(--accent-soft)" : "var(--bg-muted)",
+                  speedOpen || isCustomRate ? "var(--accent-soft)" : "var(--bg-muted)",
                 color:
-                  playbackRate !== 1.0 ? "var(--accent-primary)" : "var(--ink-primary)",
+                  speedOpen || isCustomRate ? "var(--accent-primary)" : "var(--ink-primary)",
               }}
             >
-              {playbackRate
-                .toFixed(playbackRate % 1 === 0 ? 1 : 2)
-                .replace(/(\.\d)0$/, "$1")}x
+              <span>{formatPlaybackRate(playbackRate)}</span>
+              <CaretUp
+                size={12}
+                weight="bold"
+                aria-hidden="true"
+                className="transition-transform duration-150"
+                style={{ transform: speedOpen ? "rotate(180deg)" : "rotate(0deg)" }}
+              />
             </button>
           </div>
         </div>

@@ -1,4 +1,4 @@
-const CACHE_APP = "t-echo-app-v2";
+const CACHE_APP = "t-echo-app-v3";
 const CACHE_CONTENT = "t-echo-content-v1";
 
 self.addEventListener("install", (event) => {

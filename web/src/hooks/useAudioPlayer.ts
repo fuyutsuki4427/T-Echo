@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AudioSectionMeta, ChapterData, ContentBlock } from "../types";
 import { contentUrl, loadProgress, saveProgress } from "../lib/storage";
-
-export const SPEED_OPTIONS = [0.75, 0.9, 1.0, 1.25, 1.5, 2.0] as const;
+import { clampPlaybackRate } from "../lib/playbackRate";
 
 interface UseAudioPlayerOptions {
   chapter: ChapterData | null;
@@ -287,11 +286,12 @@ export function useAudioPlayer({
     }
   }, [loopBlockId, activeBlock]);
 
-  const cycleSpeed = useCallback(() => {
-    const idx = SPEED_OPTIONS.indexOf(playbackRate as (typeof SPEED_OPTIONS)[number]);
-    const next = SPEED_OPTIONS[(idx + 1) % SPEED_OPTIONS.length];
-    onPlaybackRateChange(next);
-  }, [playbackRate, onPlaybackRateChange]);
+  const setSpeed = useCallback(
+    (rate: number) => {
+      onPlaybackRateChange(clampPlaybackRate(rate));
+    },
+    [onPlaybackRateChange]
+  );
 
   // Attach native <audio> listeners + Media Session API for iOS/Android lock screen controls
   useEffect(() => {
@@ -441,6 +441,6 @@ export function useAudioPlayer({
     stepBlock,
     selectSection,
     toggleLoopActiveBlock,
-    cycleSpeed,
+    setSpeed,
   };
 }

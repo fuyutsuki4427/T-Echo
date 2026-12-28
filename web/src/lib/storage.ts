@@ -1,4 +1,5 @@
 import type { ChapterData, ChapterManifestEntry, ReadingMode, ThemeMode } from "../types";
+import { clampPlaybackRate, DEFAULT_PLAYBACK_RATE } from "./playbackRate";
 
 const CONTENT_CACHE_NAME = "t-echo-content-v1";
 const PREFS_KEY = "t_echo_prefs_v1";
@@ -23,7 +24,7 @@ export interface ChapterProgress {
 
 const DEFAULT_PREFS: ReaderPrefs = {
   readingMode: "bilingual",
-  playbackRate: 1.0,
+  playbackRate: DEFAULT_PLAYBACK_RATE,
   theme: "light",
   autoFollow: true,
   fontSize: "md",
@@ -33,7 +34,11 @@ export function loadPrefs(): ReaderPrefs {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return DEFAULT_PREFS;
-    return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+    const merged = { ...DEFAULT_PREFS, ...JSON.parse(raw) } as ReaderPrefs;
+    return {
+      ...merged,
+      playbackRate: clampPlaybackRate(merged.playbackRate),
+    };
   } catch {
     return DEFAULT_PREFS;
   }

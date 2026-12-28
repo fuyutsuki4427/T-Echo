@@ -1,6 +1,9 @@
 # Raw source manuals (large binary PDFs, keep local)
 *.pdf
 
+# Generated manual content assets (JSON, audio, figures - synced directly to server, not tracked in Git)
+/content/
+
 # Local TTS model weights, virtualenvs & scratch audio
 kokoro_demo/.venv/
 kokoro_demo/models/
@@ -12,10 +15,15 @@ pipeline/work/
 *.py[cod]
 .venv/
 
-# Web build & dependencies
+# Web build, TypeScript incremental cache & dependencies
 web/node_modules/
 web/dist/
 web/.vite/
+*.tsbuildinfo
+
+# Secrets & local env files
+.env
+.env.*
 
 # OS & editor files
 .DS_Store
