@@ -1,4 +1,10 @@
-import type { ChapterData, ChapterManifestEntry, ReadingMode, ThemeMode } from "../types";
+import type {
+  BilingualLayout,
+  ChapterData,
+  ChapterManifestEntry,
+  ReadingMode,
+  ThemeMode,
+} from "../types";
 import { clampPlaybackRate, DEFAULT_PLAYBACK_RATE } from "./playbackRate";
 
 const CONTENT_CACHE_NAME = "t-echo-content-v1";
@@ -8,6 +14,7 @@ const STARRED_TERMS_KEY = "t_echo_starred_terms_v1";
 
 export interface ReaderPrefs {
   readingMode: ReadingMode;
+  bilingualLayout: BilingualLayout;
   playbackRate: number;
   theme: ThemeMode;
   autoFollow: boolean;
@@ -24,6 +31,7 @@ export interface ChapterProgress {
 
 const DEFAULT_PREFS: ReaderPrefs = {
   readingMode: "bilingual",
+  bilingualLayout: "paragraph",
   playbackRate: DEFAULT_PLAYBACK_RATE,
   theme: "light",
   autoFollow: true,
@@ -37,6 +45,7 @@ export function loadPrefs(): ReaderPrefs {
     const merged = { ...DEFAULT_PREFS, ...JSON.parse(raw) } as ReaderPrefs;
     return {
       ...merged,
+      bilingualLayout: merged.bilingualLayout === "sentence" ? "sentence" : "paragraph",
       playbackRate: clampPlaybackRate(merged.playbackRate),
     };
   } catch {

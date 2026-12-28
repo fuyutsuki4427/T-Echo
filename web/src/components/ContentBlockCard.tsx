@@ -11,9 +11,13 @@ import {
   Translate,
   Warning,
 } from "@phosphor-icons/react";
-import type { ContentBlock, ReadingMode, TermEntry } from "../types";
+import type { BilingualLayout, ContentBlock, ReadingMode, TermEntry } from "../types";
 import { contentUrl } from "../lib/storage";
 import { findInlineTermMatches, type CompiledTermMatcher } from "../lib/termMatcher";
+import {
+  buildSentenceDisplayPairs,
+  getListLeadSentenceCount,
+} from "../lib/sentencePairs";
 
 interface ContentBlockCardProps {
   block: ContentBlock;
@@ -22,6 +26,7 @@ interface ContentBlockCardProps {
   isLooping: boolean;
   activeSentenceIdx: number;
   readingMode: ReadingMode;
+  bilingualLayout: BilingualLayout;
   fontSize: "sm" | "md" | "lg";
   matchedTerms: TermEntry[];
   termMatcher: CompiledTermMatcher;
@@ -165,6 +170,7 @@ export const ContentBlockCard = memo(function ContentBlockCard({
   isLooping,
   activeSentenceIdx,
   readingMode,
+  bilingualLayout,
   fontSize,
   matchedTerms,
   termMatcher,
@@ -525,65 +531,264 @@ export const ContentBlockCard = memo(function ContentBlockCard({
         </div>
       </div>
 
-      {/* English body */}
+      {/* English & Chinese body */}
       {isList ? (
-        <div className={scale.en} style={{ color: "var(--ink-primary)" }}>
-          {block.en && (
-            <p className="mb-2 font-medium">
-              {renderTextWithTerms(
-                block.en,
-                termMatcher,
-                activeTermId,
-                onSelectTerm,
-                `${block.block_id}-lead`
-              )}
-            </p>
-          )}
-          <ul className="space-y-1.5 pl-4">
-            {(block.items_en || []).map((item, idx) => {
-              const sentOffset = block.en ? 1 : 0;
-              const sIdx = idx + sentOffset;
-              const isItemActive = isActive && activeSentenceIdx === sIdx;
-              return (
-                <li
-                  key={idx}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (hasAudio) onPlayBlock(block, sIdx);
-                  }}
-                  className="list-disc rounded px-1 py-0.5 transition-colors"
-                  style={{
-                    backgroundColor: isItemActive ? "var(--bg-sentence)" : "transparent",
-                  }}
-                >
-                  <span>
-                    {renderTextWithTerms(
-                      item,
-                      termMatcher,
-                      activeTermId,
-                      onSelectTerm,
-                      `${block.block_id}-li-${idx}`
-                    )}
-                  </span>
-                  {(showZhNormally || peekZh) && block.items_zh?.[idx] && (
-                    <div
+        (() => {
+          const sentOffset = getListLeadSentenceCount(block);
+          const firstItemEn = block.items_en?.[0]?.trim() || "";
+          const firstItemZh = block.items_zh?.[0]?.trim() || "";
+          const leadDuplicatesItems =
+            (firstItemEn.length >= 8 && (block.en || "").includes(firstItemEn)) ||
+            (firstItemZh.length >= 6 && (block.zh || "").includes(firstItemZh));
+          const leadSentences =
+            bilingualLayout === "sentence" &&
+            !leadDuplicatesItems &&
+            block.en &&
+            sentOffset > 0 &&
+            sentOffset <= 4 &&
+            block.audio?.sentences
+              ? block.audio.sentences.slice(0, sentOffset)
+              : null;
+          const leadResult = leadSentences
+            ? buildSentenceDisplayPairs(block, leadSentences)
+            : null;
+
+          return (
+            <div className={scale.en} style={{ color: "var(--ink-primary)" }}>
+              {leadResult && leadResult.pairs.length > 0 ? (
+                <div className="mb-2.5 space-y-1">
+                  {leadResult.pairs.map((pair) => {
+                    const isPairActive =
+                      isActive && pair.sentenceIndices.includes(activeSentenceIdx);
+                    return (
+                      <div
+                        key={pair.key}
+                        data-sentence-pair="true"
+                        data-active={isPairActive ? "true" : "false"}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (hasAudio) onPlayBlock(block, pair.playIdx);
+                        }}
+                        className="-mx-2 cursor-pointer rounded-xl border-l-[3px] px-2.5 py-1.5 transition-colors"
+                        style={{
+                          backgroundColor: isPairActive ? "var(--bg-sentence)" : "transparent",
+                          borderLeftColor: isPairActive
+                            ? "var(--accent-primary)"
+                            : "transparent",
+                        }}
+                      >
+                        <p className="font-medium" style={{ color: "var(--ink-primary)" }}>
+                          {renderTextWithTerms(
+                            pair.en,
+                            termMatcher,
+                            activeTermId,
+                            onSelectTerm,
+                            `${block.block_id}-lead-sp-${pair.playIdx}`
+                          )}
+                        </p>
+                        {(showZhNormally || peekZh) && pair.zh && (
+                          <p
+                            onClick={(e) => {
+                              if (readingMode === "zh_mask") {
+                                e.stopPropagation();
+                                setPeekZh((v) => !v);
+                              }
+                            }}
+                            className={`mt-1 ${scale.zh} ${
+                              isZhBlurred ? "zh-blurred cursor-pointer" : ""
+                            }`}
+                            style={{
+                              color: isPairActive
+                                ? "var(--ink-primary)"
+                                : "var(--ink-secondary)",
+                            }}
+                          >
+                            {pair.zh}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {(showZhNormally || peekZh) && leadResult.fallbackBlockZh && (
+                    <p
                       onClick={(e) => {
                         if (readingMode === "zh_mask") {
                           e.stopPropagation();
                           setPeekZh((v) => !v);
                         }
                       }}
-                      className={`mt-0.5 ${scale.zh} ${isZhBlurred ? "zh-blurred" : ""}`}
-                      style={{ color: "var(--ink-secondary)" }}
+                      className={`mt-1.5 border-t pt-1.5 ${scale.zh} ${
+                        isZhBlurred ? "zh-blurred cursor-pointer" : ""
+                      }`}
+                      style={{
+                        borderColor: "var(--border-subtle)",
+                        color: "var(--ink-secondary)",
+                      }}
                     >
-                      {block.items_zh[idx]}
-                    </div>
+                      {leadResult.fallbackBlockZh}
+                    </p>
                   )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+                </div>
+              ) : (
+                block.en && (
+                  <p className="mb-2 font-medium">
+                    {renderTextWithTerms(
+                      block.en,
+                      termMatcher,
+                      activeTermId,
+                      onSelectTerm,
+                      `${block.block_id}-lead`
+                    )}
+                  </p>
+                )
+              )}
+              <ul className="space-y-1.5 pl-4">
+                {(block.items_en || []).map((item, idx) => {
+                  const sIdx = idx + sentOffset;
+                  const isItemActive = isActive && activeSentenceIdx === sIdx;
+                  return (
+                    <li
+                      key={idx}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (hasAudio) onPlayBlock(block, sIdx);
+                      }}
+                      className="list-disc rounded px-1 py-0.5 transition-colors"
+                      style={{
+                        backgroundColor: isItemActive ? "var(--bg-sentence)" : "transparent",
+                      }}
+                    >
+                      <span>
+                        {renderTextWithTerms(
+                          item,
+                          termMatcher,
+                          activeTermId,
+                          onSelectTerm,
+                          `${block.block_id}-li-${idx}`
+                        )}
+                      </span>
+                      {(showZhNormally || peekZh) && block.items_zh?.[idx] && (
+                        <div
+                          onClick={(e) => {
+                            if (readingMode === "zh_mask") {
+                              e.stopPropagation();
+                              setPeekZh((v) => !v);
+                            }
+                          }}
+                          className={`mt-0.5 ${scale.zh} ${isZhBlurred ? "zh-blurred" : ""}`}
+                          style={{ color: "var(--ink-secondary)" }}
+                        >
+                          {block.items_zh[idx]}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })()
+      ) : bilingualLayout === "sentence" &&
+        block.audio?.sentences &&
+        block.audio.sentences.length > 0 ? (
+        (() => {
+          const { pairs, fallbackBlockZh } = buildSentenceDisplayPairs(block);
+          return (
+            <div>
+              <div className="space-y-1">
+                {pairs.map((pair, idx) => {
+                  const isPairActive =
+                    isActive && pair.sentenceIndices.includes(activeSentenceIdx);
+                  const nextPair = pairs[idx + 1];
+                  const isNextActive =
+                    nextPair != null &&
+                    isActive &&
+                    nextPair.sentenceIndices.includes(activeSentenceIdx);
+                  return (
+                    <div key={pair.key}>
+                      <div
+                        data-sentence-pair="true"
+                        data-active={isPairActive ? "true" : "false"}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (hasAudio) onPlayBlock(block, pair.playIdx);
+                        }}
+                        className="-mx-2 cursor-pointer rounded-xl border-l-[3px] px-2.5 py-2 transition-colors"
+                        style={{
+                          backgroundColor: isPairActive ? "var(--bg-sentence)" : "transparent",
+                          borderLeftColor: isPairActive
+                            ? "var(--accent-primary)"
+                            : "transparent",
+                        }}
+                      >
+                        <p className={scale.en} style={{ color: "var(--ink-primary)" }}>
+                          {renderTextWithTerms(
+                            pair.en,
+                            termMatcher,
+                            activeTermId,
+                            onSelectTerm,
+                            `${block.block_id}-sp-${pair.playIdx}`
+                          )}
+                        </p>
+                        {(showZhNormally || peekZh) && pair.zh && (
+                          <p
+                            onClick={(e) => {
+                              if (readingMode === "zh_mask") {
+                                e.stopPropagation();
+                                setPeekZh((v) => !v);
+                              }
+                            }}
+                            className={`mt-1 ${scale.zh} ${
+                              isZhBlurred ? "zh-blurred cursor-pointer" : ""
+                            }`}
+                            style={{
+                              color: isPairActive
+                                ? "var(--ink-primary)"
+                                : "var(--ink-secondary)",
+                              opacity: isPairActive ? 0.88 : 1,
+                            }}
+                          >
+                            {pair.zh}
+                          </p>
+                        )}
+                      </div>
+                      {idx < pairs.length - 1 && (
+                        <div
+                          aria-hidden="true"
+                          className="mx-1 my-1 h-px transition-opacity"
+                          style={{
+                            backgroundColor: "var(--border-subtle)",
+                            opacity: isPairActive || isNextActive ? 0 : 0.7,
+                          }}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {(showZhNormally || peekZh) && fallbackBlockZh && (
+                <p
+                  onClick={(e) => {
+                    if (readingMode === "zh_mask") {
+                      e.stopPropagation();
+                      setPeekZh((v) => !v);
+                    }
+                  }}
+                  className={`mt-2.5 border-t pt-2.5 ${scale.zh} ${
+                    isZhBlurred ? "zh-blurred cursor-pointer" : ""
+                  }`}
+                  style={{
+                    borderColor: "var(--border-subtle)",
+                    color: "var(--ink-secondary)",
+                  }}
+                >
+                  {fallbackBlockZh}
+                </p>
+              )}
+            </div>
+          );
+        })()
       ) : (
         <>
           <p className={scale.en} style={{ color: "var(--ink-primary)" }}>

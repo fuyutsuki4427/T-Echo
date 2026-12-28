@@ -17,6 +17,7 @@ import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
+from align_sentences import preserve_sentence_zh
 from config import (
     BOOK_CONTENT_DIR,
     BOOK_ID,
@@ -174,6 +175,7 @@ def build_chapter_audio(
             cur += len(gap)
 
         block_start_ms = round(cur * 1000 / SAMPLE_RATE)
+        old_sentences = (block.get("audio") or {}).get("sentences")
         sent_timings = []
 
         for s_idx, sent in enumerate(sentences):
@@ -210,6 +212,7 @@ def build_chapter_audio(
 
         block_end_ms = round(cur * 1000 / SAMPLE_RATE)
         section_cursor_samples[sid] = cur
+        preserve_sentence_zh(old_sentences, sent_timings)
         block["audio"] = {
             "section_id": sid,
             "start_ms": block_start_ms,

@@ -1,4 +1,4 @@
-const CACHE_APP = "t-echo-app-v3";
+const CACHE_APP = "t-echo-app-v4";
 const CACHE_CONTENT = "t-echo-content-v1";
 
 self.addEventListener("install", (event) => {
@@ -69,6 +69,36 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (url.pathname.startsWith("/content/")) {
+    // JSON content: network-first online so sentence alignments stay fresh, falling back to
+    // cache on network errors or 5xx (never swallowing 401/403 auth responses).
+    // Only refresh cached text JSONs (not manifest.json) so downloaded audio hashes stay consistent.
+    if (url.pathname.endsWith(".json")) {
+      const isManifest = url.pathname === "/content/manifest.json";
+      event.respondWith(
+        (async () => {
+          const cache = await caches.open(CACHE_CONTENT);
+          const cached = await cache.match(url.pathname);
+          try {
+            const resp = await fetch(event.request);
+            if (resp.ok) {
+              if (cached && !isManifest) {
+                cache.put(url.pathname, resp.clone()).catch(() => {});
+              }
+              return resp;
+            }
+            if (resp.status >= 500 && cached) {
+              return cached;
+            }
+            return resp;
+          } catch {
+            if (cached) return cached;
+            throw new Error("Offline and JSON not cached");
+          }
+        })()
+      );
+      return;
+    }
+
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_CONTENT);

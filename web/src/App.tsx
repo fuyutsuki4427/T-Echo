@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpenText, Headphones, SpeakerHigh } from "@phosphor-icons/react";
 import type {
+  BilingualLayout,
   ChapterData,
   ChapterManifestEntry,
   ContentBlock,
@@ -8,6 +9,7 @@ import type {
   ReadingMode,
   TermEntry,
   TermsData,
+  ThemeMode,
 } from "./types";
 import {
   clearChapterOffline,
@@ -29,6 +31,7 @@ import { ContentBlockCard } from "./components/ContentBlockCard";
 import { AudioDock } from "./components/AudioDock";
 import { TocDrawer } from "./components/TocDrawer";
 import { GlossaryDrawer } from "./components/GlossaryDrawer";
+import { SettingsDrawer } from "./components/SettingsDrawer";
 import { FigureLightbox } from "./components/FigureLightbox";
 import { TermPopover, type ActiveTermAnchor } from "./components/TermPopover";
 import { LoginGate } from "./components/LoginGate";
@@ -49,6 +52,7 @@ export default function App() {
 
   const [tocOpen, setTocOpen] = useState(false);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [glossaryInitialQuery, setGlossaryInitialQuery] = useState("");
   const [activeTermAnchor, setActiveTermAnchor] = useState<ActiveTermAnchor | null>(null);
   const [lightboxFigure, setLightboxFigure] = useState<ContentBlock | null>(null);
@@ -443,6 +447,7 @@ export default function App() {
           setGlossaryInitialQuery("");
           setGlossaryOpen(true);
         }}
+        onOpenSettings={() => setSettingsOpen(true)}
         starredCount={starredTermIds.length}
       />
 
@@ -549,6 +554,7 @@ export default function App() {
                 isLooping={player.loopBlockId === block.block_id}
                 activeSentenceIdx={isActive ? player.activeSentenceIdx : -1}
                 readingMode={prefs.readingMode}
+                bilingualLayout={prefs.bilingualLayout}
                 fontSize={prefs.fontSize}
                 matchedTerms={matchedTerms}
                 termMatcher={termMatcher}
@@ -626,6 +632,27 @@ export default function App() {
         onToggleStar={toggleStarTerm}
         onSpeakTerm={termPronouncer.speakTerm}
         initialQuery={glossaryInitialQuery}
+      />
+
+      <SettingsDrawer
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        bilingualLayout={prefs.bilingualLayout}
+        onBilingualLayoutChange={(layout: BilingualLayout) =>
+          setPrefs((p) => ({ ...p, bilingualLayout: layout }))
+        }
+        readingMode={prefs.readingMode}
+        onReadingModeChange={(mode: ReadingMode) =>
+          setPrefs((p) => ({ ...p, readingMode: mode }))
+        }
+        fontSize={prefs.fontSize}
+        onFontSizeChange={(size) => setPrefs((p) => ({ ...p, fontSize: size }))}
+        theme={prefs.theme}
+        onThemeChange={(theme: ThemeMode) => setPrefs((p) => ({ ...p, theme }))}
+        autoFollow={prefs.autoFollow}
+        onAutoFollowChange={(autoFollow: boolean) =>
+          setPrefs((p) => ({ ...p, autoFollow }))
+        }
       />
 
       <FigureLightbox

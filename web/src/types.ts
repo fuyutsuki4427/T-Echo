@@ -49,6 +49,7 @@ export interface Manifest {
 export interface SentenceTiming {
   idx: number;
   text: string;
+  zh?: string;
   char_start: number;
   char_end: number;
   start_ms: number;
@@ -137,4 +138,5 @@ export interface TermsData {
 }
 
 export type ReadingMode = "bilingual" | "en_only" | "zh_mask";
+export type BilingualLayout = "paragraph" | "sentence";
 export type ThemeMode = "light" | "dark";

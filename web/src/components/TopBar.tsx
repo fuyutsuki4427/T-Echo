@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  GearSix,
   List,
   Moon,
   Sun,
@@ -19,6 +20,7 @@ interface TopBarProps {
   onCycleFontSize: () => void;
   onOpenToc: () => void;
   onOpenGlossary: () => void;
+  onOpenSettings: () => void;
   starredCount: number;
 }
 
@@ -40,6 +42,7 @@ export function TopBar({
   onCycleFontSize,
   onOpenToc,
   onOpenGlossary,
+  onOpenSettings,
   starredCount,
 }: TopBarProps) {
   return (
@@ -149,7 +152,7 @@ export function TopBar({
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === "light" ? "切换到深色模式" : "切换到浅色模式"}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition-colors sm:h-11 sm:w-11"
+            className="hidden h-11 w-11 cursor-pointer items-center justify-center rounded-xl transition-colors sm:flex"
             style={{
               backgroundColor: "var(--bg-muted)",
               color: "var(--ink-primary)",
@@ -160,6 +163,19 @@ export function TopBar({
             ) : (
               <Sun size={19} weight="regular" aria-hidden="true" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            aria-label="打开阅读设置"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition-colors sm:h-11 sm:w-11"
+            style={{
+              backgroundColor: "var(--bg-muted)",
+              color: "var(--ink-primary)",
+            }}
+          >
+            <GearSix size={19} weight="regular" aria-hidden="true" />
           </button>
         </div>
       </div>
