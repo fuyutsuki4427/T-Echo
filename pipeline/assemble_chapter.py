@@ -1,0 +1,471 @@
+"""Assemble vision-transcribed chapter slices into canonical content/books/fmo_tractor/chapters/<ch>.json and terms.json."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+from config import BOOK_CONTENT_DIR, BOOK_ID, CHAPTERS, WORK_DIR
+
+# Six balanced audio sections (~4-6 min each) for Chapter 6
+CH06_SECTIONS = [
+    ("ch06_s01", "Introduction & Instruments", "概述与仪表装置"),
+    ("ch06_s02", "Tractor Movement Controls", "拖拉机行走操纵"),
+    ("ch06_s03", "Implement Controls: Hydraulics", "机具操纵：液压控制"),
+    ("ch06_s04", "PTO & Cab Controls", "动力输出与驾驶室其他操纵"),
+    ("ch06_s05", "Starting & Stopping the Engine", "启动与停机操作"),
+    ("ch06_s06", "Driving, Summary & Quiz", "驾驶换挡、总结与章节测验"),
+]
+
+# High-value Chapter 6 technical terms (curated engineering Chinese + brief notes)
+CURATED_CH06_TERMS: list[dict] = [
+    {
+        "id": "term_pto",
+        "en": "Power Takeoff (PTO)",
+        "zh": "动力输出轴（PTO）",
+        "aliases": ["PTO", "power takeoff", "PTO shaft"],
+        "pages": [90, 93, 155, 165, 166, 167, 168],
+        "chapter_ids": ["ch06"],
+        "note": "将发动机动力传递至农机具的输出轴，常见标准转速 540 / 1000 rpm。",
+    },
+    {
+        "id": "term_rockshaft",
+        "en": "Rockshaft",
+        "zh": "提升轴（摇臂轴）",
+        "aliases": ["rockshaft", "rockshaft control lever", "rockshaft selector"],
+        "pages": [153, 155, 163, 164],
+        "chapter_ids": ["ch06"],
+        "note": "三点悬挂液压提升机构的主轴，用于升降机具并传递牵引力/深度控制。",
+    },
+    {
+        "id": "term_inching_pedal",
+        "en": "Inching Pedal",
+        "zh": "微动踏板",
+        "aliases": ["inching pedal"],
+        "pages": [153, 158, 173],
+        "chapter_ids": ["ch06"],
+        "note": "液压助力/动力换挡拖拉机上替代传统离合器踏板的控制踏板，用于精准挂接机具、紧急停车及低速微移。",
+    },
+    {
+        "id": "term_differential_lock",
+        "en": "Differential Lock",
+        "zh": "差速锁",
+        "aliases": ["differential lock", "differential lock pedal"],
+        "pages": [153, 160],
+        "chapter_ids": ["ch06"],
+        "note": "锁止差速器使左右驱动轮同步转动以防止单侧打滑，转弯时严禁接合。",
+    },
+    {
+        "id": "term_tachometer",
+        "en": "Tachometer",
+        "zh": "转速表",
+        "aliases": ["tachometer"],
+        "pages": [153, 154, 155],
+        "chapter_ids": ["ch06"],
+        "note": "指示发动机每分钟转数（rpm），通常标有 540 / 1000 rpm 的 PTO 标准转速刻度线。",
+    },
+    {
+        "id": "term_speedometer",
+        "en": "Speedometer",
+        "zh": "车速表",
+        "aliases": ["speedometer"],
+        "pages": [154, 155],
+        "chapter_ids": ["ch06"],
+        "note": "以 mph 或 kph 指示拖拉机前进速度，播种、喷药和施肥作业中尤为重要。",
+    },
+    {
+        "id": "term_air_restriction_indicator",
+        "en": "Air Restriction Indicator",
+        "zh": "空气滤清器阻塞指示器",
+        "aliases": ["air restriction indicator"],
+        "pages": [153, 154, 155],
+        "chapter_ids": ["ch06"],
+        "note": "监测进气阻力，当主空滤或预滤器堵塞时发出红色指示带或灯光警示。",
+    },
+    {
+        "id": "term_weight_transfer",
+        "en": "Weight Transfer",
+        "zh": "重量转移",
+        "aliases": ["weight transfer", "weight transfer pressure gauge"],
+        "pages": [155, 164],
+        "chapter_ids": ["ch06"],
+        "note": "通过悬挂机构将部分机具与前桥重量转移至后驱动轮，以增大附着牵引力。",
+    },
+    {
+        "id": "term_draft_control",
+        "en": "Automatic Draft Control",
+        "zh": "自动牵引力控制（力调节）",
+        "aliases": ["draft control", "draft response", "automatic draft control"],
+        "pages": [163, 164],
+        "chapter_ids": ["ch06"],
+        "note": "根据土壤阻力和耕深变化自动微调机具高度，使拖拉机保持相对恒定的牵引负荷。",
+    },
+    {
+        "id": "term_remote_cylinder",
+        "en": "Remote Hydraulic Cylinder",
+        "zh": "远程液压油缸",
+        "aliases": ["remote cylinder", "remote cylinders", "remote controls", "remote hydraulic"],
+        "pages": [153, 163, 164, 165],
+        "chapter_ids": ["ch06"],
+        "note": "通过拖拉机远程液压输出口驱动农机具上的外置液压油缸。",
+    },
+    {
+        "id": "term_slip_clutch",
+        "en": "Slip Clutch",
+        "zh": "安全摩擦离合器（打滑离合器）",
+        "aliases": ["slip clutch"],
+        "pages": [167],
+        "chapter_ids": ["ch06"],
+        "note": "农机具过载时打滑脱开以保护传动系，严禁在摩擦片上沾染机油或润滑脂。",
+    },
+    {
+        "id": "term_universal_joint",
+        "en": "Universal Joint",
+        "zh": "万向节",
+        "aliases": ["universal joint", "universal joints"],
+        "pages": [167, 168],
+        "chapter_ids": ["ch06"],
+        "note": "PTO 传动轴两端连接叉必须保持相位对齐，否则旋转部件将以不均匀速度运转。",
+    },
+    {
+        "id": "term_two_stage_clutch",
+        "en": "Two-Stage Clutch",
+        "zh": "双作用离合器（两级离合器）",
+        "aliases": ["two stage clutch", "two-stage clutch"],
+        "pages": [166],
+        "chapter_ids": ["ch06"],
+        "note": "踩下一半仅切断行走动力而保持 PTO 旋转，踩到底则同时切断行走与 PTO 动力。",
+    },
+    {
+        "id": "term_independent_pto",
+        "en": "Independent PTO",
+        "zh": "独立式动力输出",
+        "aliases": ["independent PTO"],
+        "pages": [166],
+        "chapter_ids": ["ch06"],
+        "note": "由独立于行走离合器的专用离合器控制，可在不停车、不踩行走离合器的情况下随时接合或分离 PTO。",
+    },
+    {
+        "id": "term_range_selector",
+        "en": "Range Selector",
+        "zh": "区段选择杆（副变速杆）",
+        "aliases": ["range selector", "range selector lever", "speed range"],
+        "pages": [158, 171, 172],
+        "chapter_ids": ["ch06"],
+        "note": "选择变速箱的速度区段（高/低/倒挡区），多数区段齿轮无同步器，切换前须停车。",
+    },
+    {
+        "id": "term_high_low_shift",
+        "en": "High-Low Shift",
+        "zh": "高低挡动力切换机构",
+        "aliases": ["high-low shifter", "high-low shift"],
+        "pages": [158, 159, 174],
+        "chapter_ids": ["ch06"],
+        "note": "可在行进中免踩离合器液压切换高低挡；需用发动机制动时应换至“高（high）”挡位。",
+    },
+    {
+        "id": "term_synchronized_transmission",
+        "en": "Synchronized Transmission",
+        "zh": "同步器变速箱",
+        "aliases": ["synchronized transmission", "synchronizer"],
+        "pages": [158, 172, 173],
+        "chapter_ids": ["ch06"],
+        "note": "允许拖拉机行驶中踩下离合器平顺换挡，避免齿轮撞击。",
+    },
+    {
+        "id": "term_choke",
+        "en": "Choke",
+        "zh": "阻风门",
+        "aliases": ["choke", "chokes", "choke control"],
+        "pages": [156, 161, 169],
+        "chapter_ids": ["ch06"],
+        "note": "汽油和液化石油气发动机冷启动时用于加浓混合气，热机后应逐渐推回。",
+    },
+    {
+        "id": "term_glow_plugs",
+        "en": "Glow Plugs",
+        "zh": "预热塞（电热塞）",
+        "aliases": ["glow plugs", "glow plug"],
+        "pages": [169],
+        "chapter_ids": ["ch06"],
+        "note": "柴油机低温启动辅助装置，通电约 30 秒加热燃烧室空气以助燃。",
+    },
+    {
+        "id": "term_starting_fluid",
+        "en": "Starting Fluid",
+        "zh": "启动液",
+        "aliases": ["starting fluid", "starter fluid"],
+        "pages": [169],
+        "chapter_ids": ["ch06"],
+        "note": "柴油机冷启动用高易燃助燃液，严禁接触明火、火花或香烟。",
+    },
+    {
+        "id": "term_crankcase",
+        "en": "Engine Crankcase",
+        "zh": "发动机曲轴箱",
+        "aliases": ["crankcase"],
+        "pages": [154, 174],
+        "chapter_ids": ["ch06"],
+        "note": "容纳曲轴及储存机油的箱体，机油压力表反映的是油压而非曲轴箱油量。",
+    },
+    {
+        "id": "term_vapor_liquid_valves",
+        "en": "Vapor and Liquid Withdrawal Valves",
+        "zh": "气相阀与液相阀",
+        "aliases": ["vapor withdrawal valve", "liquid withdrawal valve", "vapor valve", "liquid valve"],
+        "pages": [156, 161, 169, 170],
+        "chapter_ids": ["ch06"],
+        "note": "LP-Gas 拖拉机专用阀门：启动和停机用气相阀，热机运行后切换为液相阀。",
+    },
+    {
+        "id": "term_excess_flow_valve",
+        "en": "Excess Flow Relief Valve",
+        "zh": "过流安全阀",
+        "aliases": ["excess flow relief valve"],
+        "pages": [169],
+        "chapter_ids": ["ch06"],
+        "note": "LP-Gas 阀门开得过快时会触发过流安全阀自动关闭以防泄漏。",
+    },
+    {
+        "id": "term_throw_out_bearing",
+        "en": "Throw-Out Bearing",
+        "zh": "离合器分离轴承",
+        "aliases": ["throw out bearings", "throw-out bearing", "pressure plate"],
+        "pages": [171],
+        "chapter_ids": ["ch06"],
+        "note": "行车时脚长期“搭”在离合器踏板上会导致摩擦片早磨并对分离轴承与压盘总成施加额外负荷。",
+    },
+]
+
+# Known index translation fixes from the original book appendix
+INDEX_ZH_FIXES = {
+    "Accumulator system": "蓄能器系统",
+}
+
+
+def slugify(text: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+    return f"term_{s[:48]}" if s else "term_item"
+
+
+def assign_ch06_section(block: dict, state: dict) -> str:
+    """Assign each Chapter 6 block to one of 6 clean audio sections."""
+    hint = (block.get("section_hint") or "").strip().lower()
+    en_upper = (block.get("en") or "").strip().upper()
+    btype = block.get("type")
+
+    if btype == "heading":
+        if "POWER TAKEOFF" in en_upper or "MISCELLANEOUS TRACTOR CONTROLS" in en_upper:
+            state["in_pto_or_misc"] = True
+        elif "STARTING THE TRACTOR ENGINE" in en_upper:
+            state["in_pto_or_misc"] = False
+
+    if hint in ("introduction", "instruments"):
+        return "ch06_s01"
+    if hint == "tractor movement controls":
+        return "ch06_s02"
+    if hint == "tractor implement controls":
+        return "ch06_s04" if state.get("in_pto_or_misc") else "ch06_s03"
+    if hint == "miscellaneous tractor controls":
+        return "ch06_s04"
+    if hint in ("starting the tractor engine", "stopping the tractor engine"):
+        return "ch06_s05"
+    return "ch06_s06"
+
+
+def build_terms_json() -> list[dict]:
+    terms: list[dict] = []
+    seen_en: set[str] = set()
+    seen_ids: set[str] = set()
+
+    for t in CURATED_CH06_TERMS:
+        terms.append(t)
+        seen_en.add(t["en"].lower())
+        seen_ids.add(t["id"])
+        for al in t.get("aliases", []):
+            seen_en.add(al.lower())
+
+    raw_path = WORK_DIR / "terms_raw.json"
+    if raw_path.exists():
+        raw_entries = json.loads(raw_path.read_text(encoding="utf-8"))
+        for entry in raw_entries:
+            en = entry["en"].strip()
+            zh = INDEX_ZH_FIXES.get(en, entry["zh"].strip())
+            if len(en) < 2 or en.lower() in seen_en:
+                continue
+            tid = slugify(en)
+            if tid in seen_ids:
+                continue
+            pages = entry.get("pages", [])
+            ch_ids = ["ch06"] if any(151 <= p <= 175 for p in pages) else []
+            terms.append(
+                {
+                    "id": tid,
+                    "en": en,
+                    "zh": zh,
+                    "pages": pages,
+                    "chapter_ids": ch_ids,
+                }
+            )
+            seen_en.add(en.lower())
+            seen_ids.add(tid)
+
+    out_path = BOOK_CONTENT_DIR / "terms.json"
+    out_path.write_text(
+        json.dumps({"book_id": BOOK_ID, "terms": terms}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    print(f"[assemble] terms.json written: {len(terms)} terms ({sum(1 for t in terms if 'ch06' in t.get('chapter_ids', []))} in ch06)")
+    return terms
+
+
+def match_block_terms(block: dict, ch_terms: list[dict]) -> list[str]:
+    if block["type"] in ("figure", "heading"):
+        return []
+    haystack = " ".join([block.get("en") or ""] + (block.get("items_en") or [])).lower()
+    if not haystack:
+        return []
+    matched: list[str] = []
+    for t in ch_terms:
+        patterns = [t["en"]] + list(t.get("aliases") or [])
+        for p in patterns:
+            p_low = p.lower().strip()
+            if len(p_low) < 3:
+                continue
+            if re.search(rf"\b{re.escape(p_low)}\b", haystack):
+                matched.append(t["id"])
+                break
+        if len(matched) >= 5:
+            break
+    return matched
+
+
+def assemble_ch06() -> None:
+    work_ch = WORK_DIR / "ch06"
+    raw_blocks: list[dict] = []
+    for idx in range(1, 5):
+        sp = work_ch / f"slice_{idx}.json"
+        if not sp.exists():
+            raise FileNotFoundError(f"Missing {sp}")
+        raw_blocks.extend(json.loads(sp.read_text(encoding="utf-8")))
+
+    # Stitch cross-slice continuation blocks cleanly (e.g. p.157 -> p.158)
+    stitched: list[dict] = []
+    for blk in raw_blocks:
+        if blk.get("continues_from_prev") and stitched and stitched[-1].get("continues_to_next"):
+            prev = stitched[-1]
+            prev["en"] = (prev["en"].rstrip() + " " + blk["en"].lstrip()).strip()
+            # Prefer clean merged Chinese if previous ended incomplete
+            prev_zh = prev["zh"].rstrip("… .，,")
+            blk_zh = blk["zh"].lstrip("… .，,")
+            prev["zh"] = prev_zh + blk_zh
+            if blk.get("editorial_note"):
+                prev["editorial_note"] = (
+                    (prev["editorial_note"] + "；" + blk["editorial_note"])
+                    if prev.get("editorial_note")
+                    else blk["editorial_note"]
+                )
+            prev["continues_to_next"] = False
+            continue
+        stitched.append(blk)
+
+    terms = build_terms_json()
+    # Prioritize curated Ch06 terms for inline pill tagging
+    curated_ids = {t["id"] for t in CURATED_CH06_TERMS}
+    tag_candidates = [t for t in terms if t["id"] in curated_ids]
+
+    state: dict = {"in_pto_or_misc": False}
+    final_blocks: list[dict] = []
+    first_block_per_section: dict[str, str] = {}
+
+    for i, blk in enumerate(stitched, start=1):
+        block_id = f"ch06_b{i:03d}"
+        sec_id = assign_ch06_section(blk, state)
+        if sec_id not in first_block_per_section:
+            first_block_per_section[sec_id] = block_id
+
+        out_blk: dict = {
+            "block_id": block_id,
+            "type": blk["type"],
+            "section_id": sec_id,
+            "source_page_en": blk["source_page_en"],
+            "source_page_zh": blk["source_page_zh"],
+            "en": (blk.get("en") or "").strip(),
+            "zh": (blk.get("zh") or "").strip(),
+        }
+        if blk["type"] == "heading":
+            out_blk["level"] = blk.get("level", 2)
+        if blk.get("items_en"):
+            out_blk["items_en"] = blk["items_en"]
+            out_blk["items_zh"] = blk.get("items_zh") or []
+        if blk["type"] == "figure":
+            out_blk["fig_no"] = blk.get("fig_no")
+            if blk.get("image_file"):
+                out_blk["image_path"] = f"books/{BOOK_ID}/images/{blk['image_file']}"
+        if blk["type"] == "callout":
+            out_blk["callout_kind"] = blk.get("callout_kind", "note")
+        if blk["type"] == "quiz":
+            out_blk["quiz_number"] = blk.get("quiz_number")
+        if blk.get("editorial_note"):
+            out_blk["editorial_note"] = blk["editorial_note"]
+
+        term_ids = match_block_terms(out_blk, tag_candidates)
+        if term_ids:
+            out_blk["term_ids"] = term_ids
+
+        final_blocks.append(out_blk)
+
+    sections = [
+        {
+            "section_id": sid,
+            "title_en": ten,
+            "title_zh": tzh,
+            "first_block_id": first_block_per_section.get(sid, final_blocks[0]["block_id"]),
+        }
+        for sid, ten, tzh in CH06_SECTIONS
+    ]
+
+    cfg = CHAPTERS["ch06"]
+    chapter_obj = {
+        "book_id": BOOK_ID,
+        "chapter_id": "ch06",
+        "order": cfg["order"],
+        "title_en": cfg["title_en"],
+        "title_zh": cfg["title_zh"],
+        "cover_image": f"books/{BOOK_ID}/images/ch06_cover.webp",
+        "page_range_en": "151-175",
+        "sections": sections,
+        "blocks": final_blocks,
+    }
+
+    out_path = BOOK_CONTENT_DIR / "chapters" / "ch06.json"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(chapter_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Quick stats
+    by_sec: dict[str, int] = {}
+    figs = 0
+    notes = 0
+    for b in final_blocks:
+        by_sec[b["section_id"]] = by_sec.get(b["section_id"], 0) + 1
+        if b["type"] == "figure":
+            figs += 1
+        if b.get("editorial_note"):
+            notes += 1
+    print(f"[assemble] ch06.json written: {len(final_blocks)} blocks, {figs} figures, {notes} editorial notes")
+    print(f"[assemble] blocks per section: {by_sec}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--chapter", default="ch06")
+    args = parser.parse_args()
+    if args.chapter != "ch06":
+        raise NotImplementedError(args.chapter)
+    assemble_ch06()
+
+
+if __name__ == "__main__":
+    main()

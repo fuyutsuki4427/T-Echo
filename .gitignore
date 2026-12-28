@@ -1,0 +1,23 @@
+# Raw source manuals (large binary PDFs, keep local)
+*.pdf
+
+# Local TTS model weights, virtualenvs & scratch audio
+kokoro_demo/.venv/
+kokoro_demo/models/
+kokoro_demo/samples/
+
+# Pipeline intermediate artifacts (split page PNGs, WAV sentence cache)
+pipeline/work/
+**/__pycache__/
+*.py[cod]
+.venv/
+
+# Web build & dependencies
+web/node_modules/
+web/dist/
+web/.vite/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

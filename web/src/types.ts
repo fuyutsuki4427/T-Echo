@@ -1,0 +1,133 @@
+export interface VoiceMeta {
+  engine: string;
+  voice_id: string;
+  lang: string;
+  speed: number;
+}
+
+export interface AudioSectionMeta {
+  section_id: string;
+  title_en: string;
+  title_zh: string;
+  audio_url: string;
+  size_bytes: number;
+  duration_ms: number;
+  sha256: string;
+}
+
+export interface ChapterManifestEntry {
+  chapter_id: string;
+  order: number;
+  title_en: string;
+  title_zh: string;
+  chapter_url: string;
+  cover_image?: string | null;
+  page_range_en: string;
+  block_count: number;
+  word_count_en: number;
+  duration_ms: number;
+  text_hash: string;
+  audio_sections: AudioSectionMeta[];
+}
+
+export interface BookManifestEntry {
+  book_id: string;
+  title_en: string;
+  title_zh: string;
+  subtitle: string;
+  terms_url: string;
+  chapters: ChapterManifestEntry[];
+}
+
+export interface Manifest {
+  schema_version: number;
+  content_version: string;
+  voice: VoiceMeta;
+  books: BookManifestEntry[];
+}
+
+export interface SentenceTiming {
+  idx: number;
+  text: string;
+  char_start: number;
+  char_end: number;
+  start_ms: number;
+  end_ms: number;
+}
+
+export interface BlockAudio {
+  section_id: string;
+  start_ms: number;
+  end_ms: number;
+  sentences: SentenceTiming[];
+}
+
+export type BlockType =
+  | "heading"
+  | "paragraph"
+  | "callout"
+  | "list"
+  | "figure"
+  | "quiz";
+
+export interface ContentBlock {
+  block_id: string;
+  type: BlockType;
+  level?: 1 | 2 | 3;
+  section_id: string;
+  source_page_en: number;
+  source_page_zh: number;
+  en: string;
+  zh: string;
+  items_en?: string[];
+  items_zh?: string[];
+  fig_no?: string;
+  image_path?: string;
+  callout_kind?: "remember" | "note" | "important" | "caution";
+  quiz_number?: number;
+  editorial_note?: string | null;
+  audio?: BlockAudio | null;
+  term_ids?: string[];
+}
+
+export interface ChapterSection {
+  section_id: string;
+  title_en: string;
+  title_zh: string;
+  audio_url?: string;
+  duration_ms?: number;
+  size_bytes?: number;
+  first_block_id: string;
+}
+
+export interface ChapterData {
+  book_id: string;
+  chapter_id: string;
+  order: number;
+  title_en: string;
+  title_zh: string;
+  cover_image?: string | null;
+  page_range_en: string;
+  duration_ms?: number;
+  voice?: VoiceMeta;
+  sections: ChapterSection[];
+  blocks: ContentBlock[];
+}
+
+export interface TermEntry {
+  id: string;
+  en: string;
+  zh: string;
+  aliases?: string[];
+  pages: number[];
+  chapter_ids?: string[];
+  note?: string;
+}
+
+export interface TermsData {
+  book_id: string;
+  terms: TermEntry[];
+}
+
+export type ReadingMode = "bilingual" | "en_only" | "zh_mask";
+export type ThemeMode = "light" | "dark";
