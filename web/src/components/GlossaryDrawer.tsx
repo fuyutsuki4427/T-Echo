@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { MagnifyingGlass, Star, X } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState } from "react";
+import { MagnifyingGlass, SpeakerHigh, Star, X } from "@phosphor-icons/react";
 import type { TermEntry } from "../types";
 
 interface GlossaryDrawerProps {
@@ -7,7 +7,9 @@ interface GlossaryDrawerProps {
   onClose: () => void;
   terms: TermEntry[];
   starredIds: string[];
+  speakingTermId: string | null;
   onToggleStar: (termId: string) => void;
+  onSpeakTerm: (term: TermEntry) => void;
   initialQuery?: string;
 }
 
@@ -18,11 +20,20 @@ export function GlossaryDrawer({
   onClose,
   terms,
   starredIds,
+  speakingTermId,
   onToggleStar,
+  onSpeakTerm,
   initialQuery = "",
 }: GlossaryDrawerProps) {
   const [query, setQuery] = useState(initialQuery);
   const [tab, setTab] = useState<FilterTab>("chapter");
+
+  useEffect(() => {
+    if (open && initialQuery) {
+      setQuery(initialQuery);
+      setTab("all");
+    }
+  }, [open, initialQuery]);
 
   const starredSet = useMemo(() => new Set(starredIds), [starredIds]);
 
@@ -140,13 +151,14 @@ export function GlossaryDrawer({
             <ul className="space-y-2">
               {filtered.slice(0, 150).map((t) => {
                 const isStarred = starredSet.has(t.id);
+                const isSpeaking = speakingTermId === t.id;
                 return (
                   <li
                     key={t.id}
                     className="flex items-start justify-between gap-2 rounded-xl border p-3"
                     style={{
                       backgroundColor: "var(--bg-canvas)",
-                      borderColor: "var(--border-subtle)",
+                      borderColor: isSpeaking ? "var(--border-active)" : "var(--border-subtle)",
                     }}
                   >
                     <div className="min-w-0">
@@ -167,19 +179,38 @@ export function GlossaryDrawer({
                         </div>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onToggleStar(t.id)}
-                      aria-label={isStarred ? `取消收藏 ${t.en}` : `收藏术语 ${t.en}`}
-                      aria-pressed={isStarred}
-                      className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl"
-                      style={{
-                        backgroundColor: isStarred ? "var(--accent-amber-bg)" : "var(--bg-muted)",
-                        color: isStarred ? "var(--accent-amber)" : "var(--ink-muted)",
-                      }}
-                    >
-                      <Star size={19} weight={isStarred ? "fill" : "regular"} aria-hidden="true" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onSpeakTerm(t)}
+                        aria-label={`朗读术语 ${t.en}`}
+                        title="朗读发音"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl transition-colors"
+                        style={{
+                          backgroundColor: isSpeaking ? "var(--accent-primary)" : "var(--accent-soft)",
+                          color: isSpeaking ? "#ffffff" : "var(--accent-primary)",
+                        }}
+                      >
+                        <SpeakerHigh
+                          size={18}
+                          weight={isSpeaking ? "fill" : "bold"}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onToggleStar(t.id)}
+                        aria-label={isStarred ? `取消收藏 ${t.en}` : `收藏术语 ${t.en}`}
+                        aria-pressed={isStarred}
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl"
+                        style={{
+                          backgroundColor: isStarred ? "var(--accent-amber-bg)" : "var(--bg-muted)",
+                          color: isStarred ? "var(--accent-amber)" : "var(--ink-muted)",
+                        }}
+                      >
+                        <Star size={18} weight={isStarred ? "fill" : "regular"} aria-hidden="true" />
+                      </button>
+                    </div>
                   </li>
                 );
               })}

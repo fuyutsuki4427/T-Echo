@@ -1,15 +1,29 @@
-const CACHE_APP = "t-echo-app-v1";
+const CACHE_APP = "t-echo-app-v2";
 const CACHE_CONTENT = "t-echo-content-v1";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_APP).then((cache) => cache.addAll(["/", "/index.html", "/manifest.webmanifest", "/icon.svg"]).catch(() => {}))
+    caches
+      .open(CACHE_APP)
+      .then((cache) =>
+        cache.addAll(["/", "/index.html", "/manifest.webmanifest", "/icon.svg"]).catch(() => {})
+      )
   );
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((k) => k.startsWith("t-echo-app-") && k !== CACHE_APP)
+          .map((k) => caches.delete(k))
+      );
+      await self.clients.claim();
+    })()
+  );
 });
 
 /**
@@ -51,11 +65,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
 
+  // Never intercept or cache authentication/API endpoints
+  if (url.pathname.startsWith("/api/")) return;
+
   if (url.pathname.startsWith("/content/")) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_CONTENT);
-        // Match ignoring Range header so full cached audio serves any Range request
         const cached = await cache.match(url.pathname);
         if (cached) {
           return respondWithRangeSupport(event.request, cached);

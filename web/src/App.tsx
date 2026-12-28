@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpenText, Headphones, SpeakerHigh, Star } from "@phosphor-icons/react";
+import { BookOpenText, Headphones, SpeakerHigh } from "@phosphor-icons/react";
 import type {
   ChapterData,
   ChapterManifestEntry,
@@ -21,25 +21,36 @@ import {
   type OfflineStatus,
   type ReaderPrefs,
 } from "./lib/storage";
+import { compileTermMatcher } from "./lib/termMatcher";
 import { useAudioPlayer } from "./hooks/useAudioPlayer";
+import { useTermPronouncer } from "./hooks/useTermPronouncer";
 import { TopBar } from "./components/TopBar";
 import { ContentBlockCard } from "./components/ContentBlockCard";
 import { AudioDock } from "./components/AudioDock";
 import { TocDrawer } from "./components/TocDrawer";
 import { GlossaryDrawer } from "./components/GlossaryDrawer";
 import { FigureLightbox } from "./components/FigureLightbox";
+import { TermPopover, type ActiveTermAnchor } from "./components/TermPopover";
+import { LoginGate } from "./components/LoginGate";
 
 export default function App() {
   const [prefs, setPrefs] = useState<ReaderPrefs>(loadPrefs);
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [chapter, setChapter] = useState<ChapterData | null>(null);
   const [terms, setTerms] = useState<TermEntry[]>([]);
+  const [termsAudioUrl, setTermsAudioUrl] = useState<string | undefined>(undefined);
   const [starredTermIds, setStarredTermIds] = useState<string[]>(loadStarredTerms);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [authEnabled, setAuthEnabled] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
+
   const [tocOpen, setTocOpen] = useState(false);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
-  const [selectedTerm, setSelectedTerm] = useState<TermEntry | null>(null);
+  const [glossaryInitialQuery, setGlossaryInitialQuery] = useState("");
+  const [activeTermAnchor, setActiveTermAnchor] = useState<ActiveTermAnchor | null>(null);
   const [lightboxFigure, setLightboxFigure] = useState<ContentBlock | null>(null);
 
   const [offlineStatus, setOfflineStatus] = useState<OfflineStatus>({
@@ -56,6 +67,7 @@ export default function App() {
   const [showReturnToActive, setShowReturnToActive] = useState(false);
   const userScrolledRef = useRef(false);
   const scrollTimerRef = useRef<number | null>(null);
+  const lastPopoverCloseRef = useRef<number>(0);
 
   // Sync theme to document root
   useEffect(() => {
@@ -63,12 +75,52 @@ export default function App() {
     savePrefs(prefs);
   }, [prefs]);
 
-  // Load manifest, active chapter (Ch 6 in Phase 0), and terms
+  // Check optional server auth gate, then load manifest, active chapter, and terms
   useEffect(() => {
     let cancelled = false;
     async function init() {
+      setLoadError(null);
       try {
-        const mResp = await fetch("/content/manifest.json", { cache: "no-cache" });
+        // Probe auth status when served behind T-Echo Nginx/Auth gateway
+        try {
+          const meResp = await fetch("/api/me", {
+            cache: "no-store",
+            credentials: "same-origin",
+          });
+          if (meResp.ok) {
+            const me = (await meResp.json()) as {
+              authEnabled?: boolean;
+              authenticated?: boolean;
+            };
+            if (cancelled) return;
+            if (me.authEnabled) {
+              setAuthEnabled(true);
+              if (!me.authenticated) {
+                setAuthRequired(true);
+                setAuthChecked(true);
+                return;
+              }
+            }
+          }
+        } catch {
+          // Local dev/preview without /api/me falls through cleanly
+        }
+
+        if (cancelled) return;
+        setAuthRequired(false);
+        setAuthChecked(true);
+
+        const mResp = await fetch("/content/manifest.json", {
+          cache: "no-cache",
+          credentials: "same-origin",
+        });
+        if (mResp.status === 401) {
+          if (!cancelled) {
+            setAuthEnabled(true);
+            setAuthRequired(true);
+          }
+          return;
+        }
         if (!mResp.ok) throw new Error(`无法读取 manifest.json (${mResp.status})`);
         const mData: Manifest = await mResp.json();
         if (cancelled) return;
@@ -78,9 +130,22 @@ export default function App() {
         const chEntry = book.chapters[0];
 
         const [chResp, termsResp] = await Promise.all([
-          fetch(contentUrl(chEntry.chapter_url), { cache: "no-cache" }),
-          fetch(contentUrl(book.terms_url), { cache: "no-cache" }),
+          fetch(contentUrl(chEntry.chapter_url), {
+            cache: "no-cache",
+            credentials: "same-origin",
+          }),
+          fetch(contentUrl(book.terms_url), {
+            cache: "no-cache",
+            credentials: "same-origin",
+          }),
         ]);
+        if (chResp.status === 401 || termsResp.status === 401) {
+          if (!cancelled) {
+            setAuthEnabled(true);
+            setAuthRequired(true);
+          }
+          return;
+        }
         if (!chResp.ok) throw new Error(`无法读取章节内容 (${chResp.status})`);
         const chData: ChapterData = await chResp.json();
         const termsData: TermsData = termsResp.ok
@@ -90,11 +155,18 @@ export default function App() {
         if (cancelled) return;
         setChapter(chData);
         setTerms(termsData.terms);
+        setTermsAudioUrl(termsData.terms_audio_url);
 
-        const status = await getChapterOfflineStatus(chEntry, chData, book.terms_url);
+        const status = await getChapterOfflineStatus(
+          chEntry,
+          chData,
+          book.terms_url,
+          termsData.terms_audio_url
+        );
         if (!cancelled) setOfflineStatus(status);
       } catch (err) {
         if (!cancelled) {
+          setAuthChecked(true);
           setLoadError(err instanceof Error ? err.message : "内容加载失败");
         }
       }
@@ -103,7 +175,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadNonce]);
 
   const book = manifest?.books[0] ?? null;
   const manifestEntry: ChapterManifestEntry | null = book?.chapters[0] ?? null;
@@ -114,6 +186,11 @@ export default function App() {
     return m;
   }, [terms]);
 
+  const termMatcher = useMemo(
+    () => compileTermMatcher(terms, chapter?.chapter_id ?? "ch06"),
+    [terms, chapter?.chapter_id]
+  );
+
   const handlePlaybackRateChange = useCallback((rate: number) => {
     setPrefs((p) => ({ ...p, playbackRate: rate }));
   }, []);
@@ -123,6 +200,18 @@ export default function App() {
     audioSections: manifestEntry?.audio_sections ?? [],
     playbackRate: prefs.playbackRate,
     onPlaybackRateChange: handlePlaybackRateChange,
+  });
+
+  const pauseMainAudio = useCallback(() => {
+    const el = player.audioRef.current;
+    if (el && !el.paused) {
+      el.pause();
+    }
+  }, [player.audioRef]);
+
+  const termPronouncer = useTermPronouncer({
+    termsAudioUrl,
+    onBeforeSpeak: pauseMainAudio,
   });
 
   // Track user manual scrolling so auto-scroll doesn't fight them
@@ -176,26 +265,86 @@ export default function App() {
     });
   }, []);
 
+  const handlePlayBlockGuarded = useCallback(
+    (block: ContentBlock, sentenceIdx?: number) => {
+      // Avoid accidental chapter audio jump on the same tap that dismisses an open term popover
+      if (Date.now() - lastPopoverCloseRef.current < 220) return;
+      player.playBlock(block, sentenceIdx);
+    },
+    [player]
+  );
+
+  const handleClosePopover = useCallback(() => {
+    lastPopoverCloseRef.current = Date.now();
+    setActiveTermAnchor(null);
+  }, []);
+
+  const handleSelectTerm = useCallback((term: TermEntry, rect: DOMRect) => {
+    setActiveTermAnchor((prev) => {
+      if (
+        prev &&
+        prev.term.id === term.id &&
+        Math.abs(prev.rect.top - rect.top) < 4 &&
+        Math.abs(prev.rect.left - rect.left) < 4
+      ) {
+        return null;
+      }
+      return {
+        term,
+        rect: {
+          top: rect.top,
+          bottom: rect.bottom,
+          left: rect.left,
+          right: rect.right,
+          width: rect.width,
+          height: rect.height,
+        },
+      };
+    });
+  }, []);
+
+  const handleOpenTermInGlossary = useCallback((term: TermEntry) => {
+    setActiveTermAnchor(null);
+    setGlossaryInitialQuery(term.en);
+    setGlossaryOpen(true);
+  }, []);
+
   const handleDownloadOffline = useCallback(async () => {
     if (!manifestEntry || !chapter || !book) return;
     setDownloadingProgress({ done: 0, total: 1 });
     try {
-      await downloadChapterOffline(manifestEntry, chapter, book.terms_url, (done, total) => {
-        setDownloadingProgress({ done, total });
-      });
-      const status = await getChapterOfflineStatus(manifestEntry, chapter, book.terms_url);
+      await downloadChapterOffline(
+        manifestEntry,
+        chapter,
+        book.terms_url,
+        (done, total) => {
+          setDownloadingProgress({ done, total });
+        },
+        termsAudioUrl
+      );
+      const status = await getChapterOfflineStatus(
+        manifestEntry,
+        chapter,
+        book.terms_url,
+        termsAudioUrl
+      );
       setOfflineStatus(status);
     } finally {
       setDownloadingProgress(null);
     }
-  }, [manifestEntry, chapter, book]);
+  }, [manifestEntry, chapter, book, termsAudioUrl]);
 
   const handleClearOffline = useCallback(async () => {
     if (!manifestEntry || !chapter || !book) return;
-    await clearChapterOffline(manifestEntry, chapter, book.terms_url);
-    const status = await getChapterOfflineStatus(manifestEntry, chapter, book.terms_url);
+    await clearChapterOffline(manifestEntry, chapter, book.terms_url, termsAudioUrl);
+    const status = await getChapterOfflineStatus(
+      manifestEntry,
+      chapter,
+      book.terms_url,
+      termsAudioUrl
+    );
     setOfflineStatus(status);
-  }, [manifestEntry, chapter, book]);
+  }, [manifestEntry, chapter, book, termsAudioUrl]);
 
   const handleJumpToSection = useCallback(
     (sectionId: string, firstBlockId: string) => {
@@ -211,6 +360,32 @@ export default function App() {
       fontSize: p.fontSize === "sm" ? "md" : p.fontSize === "md" ? "lg" : "sm",
     }));
   }, []);
+
+  const handleLogout = useCallback(async () => {
+    pauseMainAudio();
+    termPronouncer.stopSpeaking();
+    setActiveTermAnchor(null);
+    try {
+      await fetch("/api/logout", { method: "POST", credentials: "same-origin" });
+    } catch {
+      // ignore network error on logout
+    }
+    setManifest(null);
+    setChapter(null);
+    setTerms([]);
+    setAuthRequired(true);
+  }, [pauseMainAudio, termPronouncer]);
+
+  if (authRequired) {
+    return (
+      <LoginGate
+        onSuccess={() => {
+          setAuthRequired(false);
+          setReloadNonce((n) => n + 1);
+        }}
+      />
+    );
+  }
 
   if (loadError) {
     return (
@@ -228,7 +403,7 @@ export default function App() {
     );
   }
 
-  if (!chapter || !manifestEntry || !book) {
+  if (!authChecked || !chapter || !manifestEntry || !book) {
     return (
       <div className="flex min-h-dvh items-center justify-center p-6">
         <div className="text-sm font-medium" style={{ color: "var(--ink-muted)" }}>
@@ -240,9 +415,10 @@ export default function App() {
 
   return (
     <div className="min-h-dvh pb-44">
-      {/* Persistent native HTMLAudioElement (essential for iOS Safari & Android Chrome background playback) */}
+      {/* Persistent native HTMLAudioElements (main chapter narration + single-term pronunciation sprite) */}
+      <audio ref={player.audioRef} preload="metadata" playsInline className="hidden" />
       <audio
-        ref={player.audioRef}
+        ref={termPronouncer.termAudioRef}
         preload="metadata"
         playsInline
         className="hidden"
@@ -263,7 +439,10 @@ export default function App() {
         fontSize={prefs.fontSize}
         onCycleFontSize={cycleFontSize}
         onOpenToc={() => setTocOpen(true)}
-        onOpenGlossary={() => setGlossaryOpen(true)}
+        onOpenGlossary={() => {
+          setGlossaryInitialQuery("");
+          setGlossaryOpen(true);
+        }}
         starredCount={starredTermIds.length}
       />
 
@@ -303,13 +482,24 @@ export default function App() {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
-            <div className="flex flex-wrap items-center gap-3" style={{ color: "var(--ink-secondary)" }}>
+            <div
+              className="flex flex-wrap items-center gap-3"
+              style={{ color: "var(--ink-secondary)" }}
+            >
               <span className="inline-flex items-center gap-1">
-                <BookOpenText size={15} style={{ color: "var(--accent-primary)" }} aria-hidden="true" />
+                <BookOpenText
+                  size={15}
+                  style={{ color: "var(--accent-primary)" }}
+                  aria-hidden="true"
+                />
                 原书 p.{chapter.page_range_en}
               </span>
               <span className="tabular-nums inline-flex items-center gap-1">
-                <Headphones size={15} style={{ color: "var(--accent-primary)" }} aria-hidden="true" />
+                <Headphones
+                  size={15}
+                  style={{ color: "var(--accent-primary)" }}
+                  aria-hidden="true"
+                />
                 约 {Math.max(1, Math.round((manifestEntry.duration_ms || 0) / 60000))} 分钟 ·{" "}
                 {manifestEntry.word_count_en.toLocaleString()} 词
               </span>
@@ -338,7 +528,8 @@ export default function App() {
             color: "var(--ink-secondary)",
           }}
         >
-          提示：点击任意英文句子即可从该句开始朗读并高亮跟随；切换右上角「遮罩」模式可遮住中文练听力，点单段随时偷看译文。
+          提示：点击任意英文句子即可跟读；带<span className="term-inline mx-0.5">虚线下划线</span>
+          的专业术语可点开迷你悬浮窗查看释义并单独听发音。
         </p>
 
         {/* Bilingual content stream */}
@@ -360,86 +551,31 @@ export default function App() {
                 readingMode={prefs.readingMode}
                 fontSize={prefs.fontSize}
                 matchedTerms={matchedTerms}
-                onPlayBlock={player.playBlock}
+                termMatcher={termMatcher}
+                activeTermId={activeTermAnchor?.term.id ?? null}
+                onPlayBlock={handlePlayBlockGuarded}
                 onOpenFigure={setLightboxFigure}
-                onSelectTerm={setSelectedTerm}
+                onSelectTerm={handleSelectTerm}
               />
             );
           })}
         </div>
       </main>
 
-      {/* Inline quick-peek popup for a clicked term pill */}
-      {selectedTerm && (
-        <div
-          onClick={() => setSelectedTerm(null)}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-4 sm:items-center"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border p-4 shadow-2xl"
-            style={{
-              backgroundColor: "var(--bg-surface)",
-              borderColor: "var(--border-subtle)",
-            }}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="text-base font-bold" style={{ color: "var(--ink-primary)" }}>
-                  {selectedTerm.en}
-                </div>
-                <div className="mt-0.5 text-sm font-semibold" style={{ color: "var(--accent-primary)" }}>
-                  {selectedTerm.zh}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => toggleStarTerm(selectedTerm.id)}
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl"
-                style={{
-                  backgroundColor: starredTermIds.includes(selectedTerm.id)
-                    ? "var(--accent-amber-bg)"
-                    : "var(--bg-muted)",
-                  color: starredTermIds.includes(selectedTerm.id)
-                    ? "var(--accent-amber)"
-                    : "var(--ink-muted)",
-                }}
-              >
-                <Star
-                  size={20}
-                  weight={starredTermIds.includes(selectedTerm.id) ? "fill" : "regular"}
-                />
-              </button>
-            </div>
-            {selectedTerm.note && (
-              <p className="mt-2 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-                {selectedTerm.note}
-              </p>
-            )}
-            <div className="mt-3 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedTerm(null);
-                  setGlossaryOpen(true);
-                }}
-                className="h-10 cursor-pointer rounded-xl px-3 text-xs font-medium"
-                style={{ backgroundColor: "var(--bg-muted)", color: "var(--ink-primary)" }}
-              >
-                在术语库中查看
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedTerm(null)}
-                className="h-10 cursor-pointer rounded-xl px-4 text-xs font-semibold text-white"
-                style={{ backgroundColor: "var(--accent-primary)" }}
-              >
-                关闭
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Non-obstructive mini floating popover anchored near clicked term */}
+      <TermPopover
+        anchor={activeTermAnchor}
+        isStarred={
+          activeTermAnchor ? starredTermIds.includes(activeTermAnchor.term.id) : false
+        }
+        isSpeaking={
+          activeTermAnchor ? termPronouncer.speakingTermId === activeTermAnchor.term.id : false
+        }
+        onClose={handleClosePopover}
+        onSpeak={termPronouncer.speakTerm}
+        onToggleStar={toggleStarTerm}
+        onOpenInGlossary={handleOpenTermInGlossary}
+      />
 
       <AudioDock
         activeSection={player.activeSection}
@@ -474,9 +610,11 @@ export default function App() {
         activeSectionId={player.activeSectionId}
         offlineStatus={offlineStatus}
         downloadingProgress={downloadingProgress}
+        authEnabled={authEnabled}
         onJumpToSection={handleJumpToSection}
         onDownloadOffline={handleDownloadOffline}
         onClearOffline={handleClearOffline}
+        onLogout={handleLogout}
       />
 
       <GlossaryDrawer
@@ -484,7 +622,10 @@ export default function App() {
         onClose={() => setGlossaryOpen(false)}
         terms={terms}
         starredIds={starredTermIds}
+        speakingTermId={termPronouncer.speakingTermId}
         onToggleStar={toggleStarTerm}
+        onSpeakTerm={termPronouncer.speakTerm}
+        initialQuery={glossaryInitialQuery}
       />
 
       <FigureLightbox

@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import type { ContentBlock, ReadingMode, TermEntry } from "../types";
 import { contentUrl } from "../lib/storage";
+import { findInlineTermMatches, type CompiledTermMatcher } from "../lib/termMatcher";
 
 interface ContentBlockCardProps {
   block: ContentBlock;
@@ -23,9 +24,11 @@ interface ContentBlockCardProps {
   readingMode: ReadingMode;
   fontSize: "sm" | "md" | "lg";
   matchedTerms: TermEntry[];
+  termMatcher: CompiledTermMatcher;
+  activeTermId: string | null;
   onPlayBlock: (block: ContentBlock, sentenceIdx?: number) => void;
   onOpenFigure: (block: ContentBlock) => void;
-  onSelectTerm: (term: TermEntry) => void;
+  onSelectTerm: (term: TermEntry, rect: DOMRect) => void;
 }
 
 const FONT_SCALE = {
@@ -34,15 +37,71 @@ const FONT_SCALE = {
   lg: { en: "text-[18.5px] leading-[1.72]", zh: "text-[16px] leading-[1.68]" },
 };
 
+function renderTextWithTerms(
+  text: string,
+  termMatcher: CompiledTermMatcher,
+  activeTermId: string | null,
+  onSelectTerm: (term: TermEntry, rect: DOMRect) => void,
+  keyPrefix: string
+): React.ReactNode {
+  const matches = findInlineTermMatches(text, termMatcher);
+  if (matches.length === 0) return text;
+
+  const nodes: React.ReactNode[] = [];
+  let cursor = 0;
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    if (m.start > cursor) {
+      nodes.push(text.slice(cursor, m.start));
+    }
+    const word = text.slice(m.start, m.end);
+    nodes.push(
+      <span
+        key={`${keyPrefix}-t-${i}`}
+        role="button"
+        tabIndex={0}
+        data-term-trigger="true"
+        data-active={activeTermId === m.term.id ? "true" : "false"}
+        className="term-inline"
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelectTerm(m.term, e.currentTarget.getBoundingClientRect());
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            onSelectTerm(m.term, e.currentTarget.getBoundingClientRect());
+          }
+        }}
+      >
+        {word}
+      </span>
+    );
+    cursor = m.end;
+  }
+  if (cursor < text.length) {
+    nodes.push(text.slice(cursor));
+  }
+  return nodes;
+}
+
 function renderHighlightedEnglish(
   block: ContentBlock,
   isActive: boolean,
   activeSentenceIdx: number,
-  onPlaySentence: (idx: number) => void
+  termMatcher: CompiledTermMatcher,
+  activeTermId: string | null,
+  onPlaySentence: (idx: number) => void,
+  onSelectTerm: (term: TermEntry, rect: DOMRect) => void
 ) {
   const sentences = block.audio?.sentences;
   if (!sentences || sentences.length === 0) {
-    return <span>{block.en}</span>;
+    return (
+      <span>
+        {renderTextWithTerms(block.en, termMatcher, activeTermId, onSelectTerm, block.block_id)}
+      </span>
+    );
   }
 
   const parts: React.ReactNode[] = [];
@@ -51,7 +110,15 @@ function renderHighlightedEnglish(
   for (const s of sentences) {
     if (s.char_start > cursor) {
       parts.push(
-        <span key={`gap-${s.idx}`}>{block.en.slice(cursor, s.char_start)}</span>
+        <span key={`gap-${s.idx}`}>
+          {renderTextWithTerms(
+            block.en.slice(cursor, s.char_start),
+            termMatcher,
+            activeTermId,
+            onSelectTerm,
+            `gap-${s.idx}`
+          )}
+        </span>
       );
     }
     const segText = block.en.slice(s.char_start, s.char_end);
@@ -70,13 +137,23 @@ function renderHighlightedEnglish(
           WebkitBoxDecorationBreak: "clone",
         }}
       >
-        {segText}
+        {renderTextWithTerms(segText, termMatcher, activeTermId, onSelectTerm, `s-${s.idx}`)}
       </span>
     );
     cursor = s.char_end;
   }
   if (cursor < block.en.length) {
-    parts.push(<span key="tail">{block.en.slice(cursor)}</span>);
+    parts.push(
+      <span key="tail">
+        {renderTextWithTerms(
+          block.en.slice(cursor),
+          termMatcher,
+          activeTermId,
+          onSelectTerm,
+          "tail"
+        )}
+      </span>
+    );
   }
   return parts;
 }
@@ -90,6 +167,8 @@ export const ContentBlockCard = memo(function ContentBlockCard({
   readingMode,
   fontSize,
   matchedTerms,
+  termMatcher,
+  activeTermId,
   onPlayBlock,
   onOpenFigure,
   onSelectTerm,
@@ -145,7 +224,13 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                 className="text-sm font-semibold leading-snug"
                 style={{ color: "var(--ink-primary)" }}
               >
-                {block.en}
+                {renderTextWithTerms(
+                  block.en,
+                  termMatcher,
+                  activeTermId,
+                  onSelectTerm,
+                  `${block.block_id}-cap`
+                )}
               </div>
               {showZhNormally && (
                 <div
@@ -198,7 +283,13 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                       style={{ backgroundColor: "var(--bg-canvas)" }}
                     >
                       <div className="font-medium" style={{ color: "var(--ink-primary)" }}>
-                        {enItem}
+                        {renderTextWithTerms(
+                          enItem,
+                          termMatcher,
+                          activeTermId,
+                          onSelectTerm,
+                          `${block.block_id}-leg-${idx}`
+                        )}
                       </div>
                       {readingMode !== "en_only" && block.items_zh?.[idx] && (
                         <div
@@ -251,7 +342,13 @@ export const ContentBlockCard = memo(function ContentBlockCard({
               }`}
               style={{ color: "var(--ink-primary)" }}
             >
-              {block.en}
+              {renderTextWithTerms(
+                block.en,
+                termMatcher,
+                activeTermId,
+                onSelectTerm,
+                `${block.block_id}-h`
+              )}
             </div>
             {(showZhNormally || peekZh) && (
               <div
@@ -433,7 +530,13 @@ export const ContentBlockCard = memo(function ContentBlockCard({
         <div className={scale.en} style={{ color: "var(--ink-primary)" }}>
           {block.en && (
             <p className="mb-2 font-medium">
-              {block.en}
+              {renderTextWithTerms(
+                block.en,
+                termMatcher,
+                activeTermId,
+                onSelectTerm,
+                `${block.block_id}-lead`
+              )}
             </p>
           )}
           <ul className="space-y-1.5 pl-4">
@@ -453,7 +556,15 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                     backgroundColor: isItemActive ? "var(--bg-sentence)" : "transparent",
                   }}
                 >
-                  <span>{item}</span>
+                  <span>
+                    {renderTextWithTerms(
+                      item,
+                      termMatcher,
+                      activeTermId,
+                      onSelectTerm,
+                      `${block.block_id}-li-${idx}`
+                    )}
+                  </span>
                   {(showZhNormally || peekZh) && block.items_zh?.[idx] && (
                     <div
                       onClick={(e) => {
@@ -476,8 +587,14 @@ export const ContentBlockCard = memo(function ContentBlockCard({
       ) : (
         <>
           <p className={scale.en} style={{ color: "var(--ink-primary)" }}>
-            {renderHighlightedEnglish(block, isActive, activeSentenceIdx, (sIdx) =>
-              onPlayBlock(block, sIdx)
+            {renderHighlightedEnglish(
+              block,
+              isActive,
+              activeSentenceIdx,
+              termMatcher,
+              activeTermId,
+              (sIdx) => onPlayBlock(block, sIdx),
+              onSelectTerm
             )}
           </p>
 
@@ -530,7 +647,8 @@ export const ContentBlockCard = memo(function ContentBlockCard({
             <button
               key={term.id}
               type="button"
-              onClick={() => onSelectTerm(term)}
+              data-term-trigger="true"
+              onClick={(e) => onSelectTerm(term, e.currentTarget.getBoundingClientRect())}
               className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[11px] transition-colors"
               style={{
                 backgroundColor: "var(--bg-canvas)",

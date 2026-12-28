@@ -114,6 +114,11 @@ export interface ChapterData {
   blocks: ContentBlock[];
 }
 
+export interface TermAudioTiming {
+  start_ms: number;
+  end_ms: number;
+}
+
 export interface TermEntry {
   id: string;
   en: string;
@@ -122,10 +127,12 @@ export interface TermEntry {
   pages: number[];
   chapter_ids?: string[];
   note?: string;
+  audio?: TermAudioTiming;
 }
 
 export interface TermsData {
   book_id: string;
+  terms_audio_url?: string;
   terms: TermEntry[];
 }
 

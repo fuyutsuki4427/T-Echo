@@ -2,6 +2,7 @@ import {
   CheckCircle,
   CloudArrowDown,
   DeviceMobile,
+  SignOut,
   SpeakerHigh,
   Trash,
   X,
@@ -17,9 +18,11 @@ interface TocDrawerProps {
   activeSectionId: string;
   offlineStatus: OfflineStatus;
   downloadingProgress: { done: number; total: number } | null;
+  authEnabled?: boolean;
   onJumpToSection: (sectionId: string, firstBlockId: string) => void;
   onDownloadOffline: () => void;
   onClearOffline: () => void;
+  onLogout?: () => void;
 }
 
 function fmtSizeMB(bytes: number): string {
@@ -39,9 +42,11 @@ export function TocDrawer({
   activeSectionId,
   offlineStatus,
   downloadingProgress,
+  authEnabled = false,
   onJumpToSection,
   onDownloadOffline,
   onClearOffline,
+  onLogout,
 }: TocDrawerProps) {
   if (!open) return null;
 
@@ -207,6 +212,26 @@ export function TocDrawer({
             })}
           </ul>
         </nav>
+
+        {authEnabled && onLogout && (
+          <div className="border-t p-3" style={{ borderColor: "var(--border-subtle)" }}>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onLogout();
+              }}
+              className="flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl text-xs font-medium"
+              style={{
+                backgroundColor: "var(--bg-muted)",
+                color: "var(--ink-secondary)",
+              }}
+            >
+              <SignOut size={15} weight="bold" aria-hidden="true" />
+              锁定并退出登录
+            </button>
+          </div>
+        )}
       </aside>
     </div>
   );

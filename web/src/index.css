@@ -18,6 +18,7 @@
   --accent-soft: #e4f2e9;
   --accent-amber: #b47800;
   --accent-amber-bg: #fef3d4;
+  --term-underline: rgba(30, 107, 58, 0.58);
 }
 
 :root[data-theme="dark"] {
@@ -38,6 +39,7 @@
   --accent-soft: #1a3327;
   --accent-amber: #f5c04a;
   --accent-amber-bg: #332914;
+  --term-underline: rgba(44, 182, 125, 0.68);
 }
 
 * {
@@ -82,6 +84,39 @@ body {
 
 .zh-blurred:hover {
   filter: blur(3.5px);
+}
+
+.term-inline {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--term-underline);
+  border-radius: 4px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background-color 140ms ease, text-decoration-color 140ms ease;
+}
+
+.term-inline:hover,
+.term-inline[data-active="true"] {
+  background-color: var(--accent-soft);
+  text-decoration-color: var(--accent-primary);
+}
+
+@keyframes termPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.term-popover-anim {
+  animation: termPopoverIn 130ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

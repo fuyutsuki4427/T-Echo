@@ -101,11 +101,13 @@ export interface OfflineStatus {
 function collectChapterAssets(
   entry: ChapterManifestEntry,
   chapter: ChapterData,
-  termsUrl: string
+  termsUrl: string,
+  termsAudioUrl?: string
 ): string[] {
   const urls = new Set<string>();
   urls.add("/content/manifest.json");
   urls.add(contentUrl(termsUrl));
+  if (termsAudioUrl) urls.add(contentUrl(termsAudioUrl));
   urls.add(contentUrl(entry.chapter_url));
   if (entry.cover_image) urls.add(contentUrl(entry.cover_image));
   for (const sec of entry.audio_sections) {
@@ -120,12 +122,13 @@ function collectChapterAssets(
 export async function getChapterOfflineStatus(
   entry: ChapterManifestEntry,
   chapter: ChapterData,
-  termsUrl: string
+  termsUrl: string,
+  termsAudioUrl?: string
 ): Promise<OfflineStatus> {
   if (typeof caches === "undefined") {
     return { supported: false, cachedCount: 0, totalCount: 0, isComplete: false };
   }
-  const assets = collectChapterAssets(entry, chapter, termsUrl);
+  const assets = collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl);
   const cache = await caches.open(CONTENT_CACHE_NAME);
   let cachedCount = 0;
   for (const u of assets) {
@@ -144,19 +147,20 @@ export async function downloadChapterOffline(
   entry: ChapterManifestEntry,
   chapter: ChapterData,
   termsUrl: string,
-  onProgress?: (done: number, total: number) => void
+  onProgress?: (done: number, total: number) => void,
+  termsAudioUrl?: string
 ): Promise<void> {
   if (typeof caches === "undefined") return;
   if (navigator.storage?.persist) {
     navigator.storage.persist().catch(() => {});
   }
-  const assets = collectChapterAssets(entry, chapter, termsUrl);
+  const assets = collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl);
   const cache = await caches.open(CONTENT_CACHE_NAME);
   let done = 0;
   for (const u of assets) {
     const existing = await cache.match(u);
     if (!existing) {
-      const resp = await fetch(u, { cache: "no-cache" });
+      const resp = await fetch(u, { cache: "no-cache", credentials: "same-origin" });
       if (resp.ok) {
         await cache.put(u, resp.clone());
       }
@@ -169,10 +173,11 @@ export async function downloadChapterOffline(
 export async function clearChapterOffline(
   entry: ChapterManifestEntry,
   chapter: ChapterData,
-  termsUrl: string
+  termsUrl: string,
+  termsAudioUrl?: string
 ): Promise<void> {
   if (typeof caches === "undefined") return;
-  const assets = collectChapterAssets(entry, chapter, termsUrl);
+  const assets = collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl);
   const cache = await caches.open(CONTENT_CACHE_NAME);
   for (const u of assets) {
     await cache.delete(u);
