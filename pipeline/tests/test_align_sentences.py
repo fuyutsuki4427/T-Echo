@@ -74,8 +74,21 @@ class AlignmentTests(unittest.TestCase):
         self.assertEqual(stats, dict(total_audio_blocks=5, aligned_blocks=4,
                                      override_blocks=1, single_sentence_blocks=1,
                                      exact_split_blocks=1, list_blocks=1,
+                                     unused_overrides=[], unexpected_empty_zh=[],
                                      unresolved_blocks=["m"], total_sentences=9,
                                      sentences_with_zh=7))
+
+    def test_structured_override(self):
+        b = block("x", [" 1.", "Go "], "", en=" 1. Go ")
+        chapter = {"blocks": [b, {"block_id": "silent", "audio": None}]}
+        override = dict(expected_en="1. Go", sentences_en=["1.", "Go"], zh=["", "走"])
+        _, stats = align.align_chapter_sentences(chapter, {"x": override, "silent": [], "a": []})
+        self.assertEqual(translations(b), ["", "走"])
+        self.assertEqual(stats["unused_overrides"], ["a", "silent"])
+        self.assertEqual(stats["unexpected_empty_zh"], [])
+        for key, wrong in [("expected_en", "2. Go"), ("sentences_en", ["1.", "Stop"])]:
+            with self.assertRaisesRegex(ValueError, key):
+                align.align_chapter_sentences(chapter, {"x": {**override, key: wrong}})
 
     def test_override_length_and_priority(self):
         b = block("title", ["A"], None)
@@ -158,6 +171,35 @@ class FileTests(unittest.TestCase):
                              capture_output=True)
         self.assertEqual(run.returncode, code, run.stderr)
         return json.loads(run.stdout)
+
+    def test_scoped_hash(self):
+        for name, book in zip(["a", "b"], self.original["books"]):
+            book["book_id"] = name
+            book["chapters"][0]["chapter_id"] = "ch06"
+        self.manifest.write_text(json.dumps(self.original), encoding="utf-8")
+        self.assertFalse(align.update_manifest_text_hash(self.manifest, "ch06", "章", "missing"))
+        self.assertTrue(align.update_manifest_text_hash(self.manifest, "ch06", "章", "b"))
+        self.assert_hash("章")
+
+    def test_input_defaults_to_configured_book(self):
+        for book_id, book in zip(["other", align.BOOK_ID], self.original["books"]):
+            book["book_id"] = book_id
+            book["chapters"][0]["chapter_id"] = "ch06"
+        self.manifest.write_text(json.dumps(self.original), encoding="utf-8")
+        self.path.write_text(json.dumps(dict(chapter_id="ch06", blocks=[])), encoding="utf-8")
+        self.cli(0, "--update-manifest")
+        self.assert_hash(self.path.read_text(encoding="utf-8"))
+
+    def test_check_override_issues(self):
+        self.path.write_text(json.dumps({"blocks": [block("x", ["Go"], "走")]}), encoding="utf-8")
+        overrides = self.root / "overrides.json"
+        for data, key, expected in [({"y": [""]}, "unused_overrides", ["y"]),
+                                    ({"x": [""]}, "unexpected_empty_zh", ["x"]),
+                                    ({"x": ["   "]}, "unexpected_empty_zh", ["x"])]:
+            overrides.write_text(json.dumps(data), encoding="utf-8")
+            stats = self.cli(2, "--check", "--overrides", overrides)
+            self.assertEqual(stats[key], expected)
+            self.assertEqual(stats["unresolved_blocks"], [])
 
     def test_cli(self):
         chapter = {"chapter_id": "ch06", "blocks": [block("x", ["A", "B"], "甲乙。")]}

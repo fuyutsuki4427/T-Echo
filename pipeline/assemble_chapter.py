@@ -1,4 +1,4 @@
-"""Assemble vision-transcribed chapter slices into canonical content/books/fmo_tractor/chapters/<ch>.json and terms.json."""
+"""Assemble transcribed chapter slices and a book glossary."""
 
 from __future__ import annotations
 
@@ -7,17 +7,14 @@ import json
 import re
 from pathlib import Path
 
-from config import BOOK_CONTENT_DIR, BOOK_ID, CHAPTERS, WORK_DIR
+if __package__:
+    from .config import BOOK_ID, WORK_DIR, get_book_config, get_book_content_dir, get_chapter_config
+    from .manifest_utils import write_json
+else:
+    from config import BOOK_ID, WORK_DIR, get_book_config, get_book_content_dir, get_chapter_config
+    from manifest_utils import write_json
 
-# Six balanced audio sections (~4-6 min each) for Chapter 6
-CH06_SECTIONS = [
-    ("ch06_s01", "Introduction & Instruments", "概述与仪表装置"),
-    ("ch06_s02", "Tractor Movement Controls", "拖拉机行走操纵"),
-    ("ch06_s03", "Implement Controls: Hydraulics", "机具操纵：液压控制"),
-    ("ch06_s04", "PTO & Cab Controls", "动力输出与驾驶室其他操纵"),
-    ("ch06_s05", "Starting & Stopping the Engine", "启动与停机操作"),
-    ("ch06_s06", "Driving, Summary & Quiz", "驾驶换挡、总结与章节测验"),
-]
+CH06_SECTIONS = get_chapter_config("ch06")["sections"]
 
 # High-value Chapter 6 technical terms (curated engineering Chinese + brief notes)
 CURATED_CH06_TERMS: list[dict] = [
@@ -229,10 +226,19 @@ CURATED_CH06_TERMS: list[dict] = [
         "note": "LP-Gas 阀门开得过快时会触发过流安全阀自动关闭以防泄漏。",
     },
     {
+        "id": "term_pressure_plate",
+        "en": "Pressure Plate",
+        "zh": "离合器压盘",
+        "aliases": ["pressure plate"],
+        "pages": [171],
+        "chapter_ids": ["ch06"],
+        "note": "离合器接合时，压盘将摩擦片压紧在飞轮上以传递动力。",
+    },
+    {
         "id": "term_throw_out_bearing",
         "en": "Throw-Out Bearing",
         "zh": "离合器分离轴承",
-        "aliases": ["throw out bearings", "throw-out bearing", "pressure plate"],
+        "aliases": ["throw out bearings", "throw-out bearing"],
         "pages": [171],
         "chapter_ids": ["ch06"],
         "note": "行车时脚长期“搭”在离合器踏板上会导致摩擦片早磨并对分离轴承与压盘总成施加额外负荷。",
@@ -250,9 +256,30 @@ def slugify(text: str) -> str:
     return f"term_{s[:48]}" if s else "term_item"
 
 
-def assign_ch06_section(block: dict, state: dict) -> str:
-    """Assign each Chapter 6 block to one of 6 clean audio sections."""
+def section_rows(cfg: dict) -> list[tuple]:
+    return [
+        (s["section_id"], s["title_en"], s["title_zh"]) if isinstance(s, dict) else tuple(s)
+        for s in cfg["sections"]
+    ]
+
+
+def assign_section(block: dict, cfg: dict) -> str:
     hint = (block.get("section_hint") or "").strip().lower()
+    rows = section_rows(cfg)
+    mapping = {key.lower(): sid for sid, title, _ in rows for key in (sid, title)}
+    for section in cfg["sections"]:
+        if isinstance(section, dict):
+            for alias in section.get("hints", []):
+                mapping[alias.lower()] = section["section_id"]
+    for alias, sid in cfg.get("section_hint_map", cfg.get("hint_map", {})).items():
+        mapping[alias.strip().lower()] = sid
+    if mapping.get(hint) not in {row[0] for row in rows}:
+        raise ValueError(f"Unknown section_hint {hint!r} on page {block.get('source_page_en')}")
+    return mapping[hint]
+
+
+def assign_ch06_section(block: dict, state: dict) -> str:
+    sid = assign_section(block, get_chapter_config("ch06"))
     en_upper = (block.get("en") or "").strip().upper()
     btype = block.get("type")
 
@@ -262,44 +289,45 @@ def assign_ch06_section(block: dict, state: dict) -> str:
         elif "STARTING THE TRACTOR ENGINE" in en_upper:
             state["in_pto_or_misc"] = False
 
-    if hint in ("introduction", "instruments"):
-        return "ch06_s01"
-    if hint == "tractor movement controls":
-        return "ch06_s02"
-    if hint == "tractor implement controls":
-        return "ch06_s04" if state.get("in_pto_or_misc") else "ch06_s03"
-    if hint == "miscellaneous tractor controls":
+    if sid == "ch06_s03" and state.get("in_pto_or_misc"):
         return "ch06_s04"
-    if hint in ("starting the tractor engine", "stopping the tractor engine"):
-        return "ch06_s05"
-    return "ch06_s06"
+    return sid
 
 
-def build_terms_json() -> list[dict]:
+def build_terms_json(book_id: str = BOOK_ID) -> list[dict]:
+    book = get_book_config(book_id)
     terms: list[dict] = []
     seen_en: set[str] = set()
     seen_ids: set[str] = set()
 
-    for t in CURATED_CH06_TERMS:
-        terms.append(t)
+    curated = CURATED_CH06_TERMS if book_id == BOOK_ID else book.get("curated_terms", [])
+    for t in curated:
+        terms.append(t.copy())
         seen_en.add(t["en"].lower())
         seen_ids.add(t["id"])
         for al in t.get("aliases", []):
             seen_en.add(al.lower())
 
-    raw_path = WORK_DIR / "terms_raw.json"
+    raw_dir = WORK_DIR if book_id == BOOK_ID else WORK_DIR / book_id
+    raw_path = Path(book.get("terms_raw", raw_dir / "terms_raw.json"))
     if raw_path.exists():
         raw_entries = json.loads(raw_path.read_text(encoding="utf-8"))
         for entry in raw_entries:
             en = entry["en"].strip()
-            zh = INDEX_ZH_FIXES.get(en, entry["zh"].strip())
+            zh = entry["zh"].strip()
+            if book_id == BOOK_ID:
+                zh = INDEX_ZH_FIXES.get(en, zh)
             if len(en) < 2 or en.lower() in seen_en:
                 continue
             tid = slugify(en)
             if tid in seen_ids:
+                print(f"[assemble] slug collision {tid}: skipped {en!r}")
                 continue
             pages = entry.get("pages", [])
-            ch_ids = ["ch06"] if any(151 <= p <= 175 for p in pages) else []
+            ch_ids = [
+                cid for cid, cfg in book["chapters"].items()
+                if any(cfg["en_book_page_start"] <= p <= cfg["en_book_page_end"] for p in pages)
+            ]
             terms.append(
                 {
                     "id": tid,
@@ -312,12 +340,18 @@ def build_terms_json() -> list[dict]:
             seen_en.add(en.lower())
             seen_ids.add(tid)
 
-    out_path = BOOK_CONTENT_DIR / "terms.json"
-    out_path.write_text(
-        json.dumps({"book_id": BOOK_ID, "terms": terms}, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    print(f"[assemble] terms.json written: {len(terms)} terms ({sum(1 for t in terms if 'ch06' in t.get('chapter_ids', []))} in ch06)")
+    out_path = get_book_content_dir(book_id) / "terms.json"
+    data = json.loads(out_path.read_text(encoding="utf-8")) if out_path.exists() else {}
+    old = [t for t in data.get("terms", []) if "audio" in t]
+    by_id = {t["id"]: t for t in old if "id" in t}
+    by_en = {t["en"].lower(): t for t in old if "en" in t}
+    for term in terms:
+        match = by_id.get(term["id"]) or by_en.get(term["en"].lower())
+        if match:
+            term["audio"] = match["audio"]
+    data.update(book_id=book_id, terms=terms)
+    write_json(out_path, data)
+    print(f"[assemble] terms.json written: {len(terms)} terms")
     return terms
 
 
@@ -342,19 +376,51 @@ def match_block_terms(block: dict, ch_terms: list[dict]) -> list[str]:
     return matched
 
 
-def assemble_ch06() -> None:
-    work_ch = WORK_DIR / "ch06"
+def assemble_chapter(chapter_id: str = "ch06", book_id: str = BOOK_ID) -> None:
+    cfg = get_chapter_config(chapter_id, book_id)
+    work_ch = WORK_DIR / chapter_id
+
+    def slice_order(path: Path):
+        suffix = path.stem[len("slice_"):]
+        return (0, int(suffix), path.name) if suffix.isdecimal() else (1, 0, path.name)
+
+    slices = sorted(work_ch.glob("slice_*.json"), key=slice_order)
+    if not slices:
+        raise FileNotFoundError(f"No slice_*.json in {work_ch}")
+    numeric_indices = [
+        int(p.stem[len("slice_"):]) for p in slices if p.stem[len("slice_"):].isdecimal()
+    ]
+    if numeric_indices:
+        expected_max = max(numeric_indices)
+        expected_count = cfg.get("expected_slices")
+        if expected_count is not None:
+            expected_max = max(expected_max, int(expected_count))
+        missing = [
+            f"slice_{idx}.json"
+            for idx in range(1, expected_max + 1)
+            if idx not in numeric_indices
+        ]
+        if missing:
+            raise FileNotFoundError(
+                f"Missing source slice(s) in {work_ch}: {', '.join(missing)}"
+            )
+    elif cfg.get("expected_slices") is not None and len(slices) != int(cfg["expected_slices"]):
+        raise ValueError(
+            f"Expected {cfg['expected_slices']} slices in {work_ch}, found {len(slices)}"
+        )
     raw_blocks: list[dict] = []
-    for idx in range(1, 5):
-        sp = work_ch / f"slice_{idx}.json"
-        if not sp.exists():
-            raise FileNotFoundError(f"Missing {sp}")
+    for sp in slices:
         raw_blocks.extend(json.loads(sp.read_text(encoding="utf-8")))
 
     # Stitch cross-slice continuation blocks cleanly (e.g. p.157 -> p.158)
+    if not raw_blocks:
+        raise ValueError(f"No blocks in {work_ch}")
+    ch06 = book_id == BOOK_ID and chapter_id == "ch06"
     stitched: list[dict] = []
     for blk in raw_blocks:
         if blk.get("continues_from_prev") and stitched and stitched[-1].get("continues_to_next"):
+            if "section_hint" in blk:
+                assign_section(blk, cfg)
             prev = stitched[-1]
             prev["en"] = (prev["en"].rstrip() + " " + blk["en"].lstrip()).strip()
             # Prefer clean merged Chinese if previous ended incomplete
@@ -371,18 +437,22 @@ def assemble_ch06() -> None:
             continue
         stitched.append(blk)
 
-    terms = build_terms_json()
-    # Prioritize curated Ch06 terms for inline pill tagging
+    state: dict = {}
+    section_ids = [
+        assign_ch06_section(blk, state) if ch06 else assign_section(blk, cfg)
+        for blk in stitched
+    ]
+    terms = build_terms_json(book_id)
     curated_ids = {t["id"] for t in CURATED_CH06_TERMS}
-    tag_candidates = [t for t in terms if t["id"] in curated_ids]
+    tag_candidates = [t for t in terms if chapter_id in t["chapter_ids"]
+                      and (not ch06 or t["id"] in curated_ids)]
 
-    state: dict = {"in_pto_or_misc": False}
     final_blocks: list[dict] = []
     first_block_per_section: dict[str, str] = {}
 
     for i, blk in enumerate(stitched, start=1):
-        block_id = f"ch06_b{i:03d}"
-        sec_id = assign_ch06_section(blk, state)
+        block_id = f"{chapter_id}_b{i:03d}"
+        sec_id = section_ids[i - 1]
         if sec_id not in first_block_per_section:
             first_block_per_section[sec_id] = block_id
 
@@ -403,7 +473,7 @@ def assemble_ch06() -> None:
         if blk["type"] == "figure":
             out_blk["fig_no"] = blk.get("fig_no")
             if blk.get("image_file"):
-                out_blk["image_path"] = f"books/{BOOK_ID}/images/{blk['image_file']}"
+                out_blk["image_path"] = f"books/{book_id}/images/{blk['image_file']}"
         if blk["type"] == "callout":
             out_blk["callout_kind"] = blk.get("callout_kind", "note")
         if blk["type"] == "quiz":
@@ -424,25 +494,23 @@ def assemble_ch06() -> None:
             "title_zh": tzh,
             "first_block_id": first_block_per_section.get(sid, final_blocks[0]["block_id"]),
         }
-        for sid, ten, tzh in CH06_SECTIONS
+        for sid, ten, tzh in section_rows(cfg)
     ]
 
-    cfg = CHAPTERS["ch06"]
     chapter_obj = {
-        "book_id": BOOK_ID,
-        "chapter_id": "ch06",
+        "book_id": book_id,
+        "chapter_id": chapter_id,
         "order": cfg["order"],
         "title_en": cfg["title_en"],
         "title_zh": cfg["title_zh"],
-        "cover_image": f"books/{BOOK_ID}/images/ch06_cover.webp",
-        "page_range_en": "151-175",
+        "cover_image": f"books/{book_id}/images/{chapter_id}_cover.webp",
+        "page_range_en": cfg["page_range_en"],
         "sections": sections,
         "blocks": final_blocks,
     }
 
-    out_path = BOOK_CONTENT_DIR / "chapters" / "ch06.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(chapter_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+    out_path = get_book_content_dir(book_id) / "chapters" / f"{chapter_id}.json"
+    write_json(out_path, chapter_obj)
 
     # Quick stats
     by_sec: dict[str, int] = {}
@@ -454,17 +522,20 @@ def assemble_ch06() -> None:
             figs += 1
         if b.get("editorial_note"):
             notes += 1
-    print(f"[assemble] ch06.json written: {len(final_blocks)} blocks, {figs} figures, {notes} editorial notes")
+    print(f"[assemble] {chapter_id}.json written: {len(final_blocks)} blocks, {figs} figures, {notes} editorial notes")
     print(f"[assemble] blocks per section: {by_sec}")
+
+
+def assemble_ch06() -> None:
+    assemble_chapter()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--chapter", default="ch06")
+    parser.add_argument("--book", default=BOOK_ID)
     args = parser.parse_args()
-    if args.chapter != "ch06":
-        raise NotImplementedError(args.chapter)
-    assemble_ch06()
+    assemble_chapter(args.chapter, args.book)
 
 
 if __name__ == "__main__":

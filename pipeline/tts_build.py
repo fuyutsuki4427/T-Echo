@@ -13,23 +13,21 @@ import subprocess
 import time
 from pathlib import Path
 
-import numpy as np
-import soundfile as sf
-from kokoro_onnx import Kokoro
+if __package__:
+    from . import config
+    from .manifest_utils import atomic_write, cache_key, compute_model_fingerprint, remove_superseded, upsert_manifest_chapter
+    from .tts_normalize import normalize_for_tts, split_sentences_with_offsets
+    from .align_sentences import preserve_sentence_zh
+else:
+    import config
+    from manifest_utils import atomic_write, cache_key, compute_model_fingerprint, remove_superseded, upsert_manifest_chapter
+    from tts_normalize import normalize_for_tts, split_sentences_with_offsets
+    from align_sentences import preserve_sentence_zh
 
-from align_sentences import preserve_sentence_zh
-from config import (
-    BOOK_CONTENT_DIR,
-    BOOK_ID,
-    CONTENT_DIR,
-    DEFAULT_LANG,
-    DEFAULT_SPEED,
-    DEFAULT_VOICE,
-    KOKORO_MODEL,
-    KOKORO_VOICES,
-    WORK_DIR,
-)
-from tts_normalize import normalize_for_tts, split_sentences_with_offsets
+BOOK_ID = config.BOOK_ID
+KOKORO_MODEL = config.KOKORO_MODEL
+KOKORO_VOICES = config.KOKORO_VOICES
+WORK_DIR = config.WORK_DIR
 
 SAMPLE_RATE = 24000
 SENTENCE_GAP_MS = 180
@@ -50,6 +48,8 @@ def sha256_file(p: Path) -> str:
 
 
 def silence(ms: int, sr: int = SAMPLE_RATE) -> np.ndarray:
+    import numpy as np
+
     return np.zeros(int(sr * ms / 1000), dtype=np.float32)
 
 
@@ -60,8 +60,12 @@ def synthesize_or_load(
     voice: str,
     lang: str,
     speed: float,
+    fingerprint: str,
 ) -> tuple[np.ndarray, bool]:
-    key = sha256_text(f"{voice}|{lang}|{speed:.2f}|{tts_text}")[:20]
+    import numpy as np
+    import soundfile as sf
+
+    key = cache_key(tts_text, voice, lang, speed, fingerprint)
     wav_path = cache_dir / f"{key}.wav"
     if wav_path.exists():
         data, sr = sf.read(wav_path, dtype="float32")
@@ -85,22 +89,37 @@ def synthesize_or_load(
 
 def build_chapter_audio(
     chapter_id: str,
-    voice: str = DEFAULT_VOICE,
-    lang: str = DEFAULT_LANG,
-    speed: float = DEFAULT_SPEED,
+    voice: str = config.DEFAULT_VOICE,
+    lang: str = config.DEFAULT_LANG,
+    speed: float = config.DEFAULT_SPEED,
     bitrate: str = "48k",
+    book_id: str = BOOK_ID,
+    keep_old_audio: bool = False,
 ) -> dict:
-    ch_path = BOOK_CONTENT_DIR / "chapters" / f"{chapter_id}.json"
+    import numpy as np
+    import soundfile as sf
+    from kokoro_onnx import Kokoro
+
+    book_dir = config.get_book_content_dir(book_id)
+    fingerprint = compute_model_fingerprint(KOKORO_MODEL, KOKORO_VOICES)
+    ch_path = book_dir / "chapters" / f"{chapter_id}.json"
     chapter = json.loads(ch_path.read_text(encoding="utf-8"))
 
     cache_dir = WORK_DIR / chapter_id / "wav_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
-    audio_out_dir = BOOK_CONTENT_DIR / "audio"
+    audio_out_dir = book_dir / "audio"
     audio_out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Remove old hashed audio files for this chapter before writing new ones
-    for old in audio_out_dir.glob(f"{chapter_id}_s*.m4a"):
-        old.unlink(missing_ok=True)
+    manifest_path = config.CONTENT_DIR / "manifest.json"
+    previous = {Path(s.get("audio_url") or "").name for s in chapter["sections"]}
+    # Reassembly can remove section URLs from the chapter before the audio rebuild.
+    if manifest_path.exists():
+        old_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for book in old_manifest["books"]:
+            if book["book_id"] == book_id:
+                for entry in book["chapters"]:
+                    if entry["chapter_id"] == chapter_id:
+                        previous.update(Path(s["audio_url"]).name for s in entry.get("audio_sections", []))
 
     t_load0 = time.perf_counter()
     kokoro = Kokoro(str(KOKORO_MODEL), str(KOKORO_VOICES))
@@ -188,7 +207,7 @@ def build_chapter_audio(
             if not tts_input:
                 continue
 
-            wav, hit = synthesize_or_load(kokoro, tts_input, cache_dir, voice, lang, speed)
+            wav, hit = synthesize_or_load(kokoro, tts_input, cache_dir, voice, lang, speed, fingerprint)
             if hit:
                 cache_hits += 1
             else:
@@ -230,6 +249,8 @@ def build_chapter_audio(
     for sid in section_order:
         chunks = section_chunks[sid]
         if not chunks:
+            for field in ("audio_url", "duration_ms", "size_bytes"):
+                sections_meta[sid].pop(field, None)
             continue
         # Add 300ms tail silence
         chunks.append(silence(300))
@@ -267,7 +288,7 @@ def build_chapter_audio(
         short_hash = file_hash[:8]
         final_name = f"{sid}.{short_hash}.m4a"
         final_path = audio_out_dir / final_name
-        final_path.write_bytes(tmp_m4a.read_bytes())
+        atomic_write(final_path, tmp_m4a.read_bytes())
         size_bytes = final_path.stat().st_size
         total_bytes += size_bytes
 
@@ -276,7 +297,7 @@ def build_chapter_audio(
         tmp_m4a.unlink(missing_ok=True)
 
         sec_info = sections_meta[sid]
-        audio_rel = f"books/{BOOK_ID}/audio/{final_name}"
+        audio_rel = f"books/{book_id}/audio/{final_name}"
         sec_info["audio_url"] = audio_rel
         sec_info["duration_ms"] = dur_ms
         sec_info["size_bytes"] = size_bytes
@@ -295,10 +316,9 @@ def build_chapter_audio(
     chapter["duration_ms"] = total_duration_ms
     chapter["voice"] = {"engine": "kokoro-82m-onnx", "voice_id": voice, "lang": lang, "speed": speed}
     ch_json_str = json.dumps(chapter, ensure_ascii=False, indent=2)
-    ch_path.write_text(ch_json_str, encoding="utf-8")
+    atomic_write(ch_path, ch_json_str.encode("utf-8"))
 
     # Update content/manifest.json
-    manifest_path = CONTENT_DIR / "manifest.json"
     word_count_en = sum(
         len((b.get("en") or "").split()) + sum(len(x.split()) for x in (b.get("items_en") or []))
         for b in chapter["blocks"]
@@ -309,9 +329,9 @@ def build_chapter_audio(
         "order": chapter["order"],
         "title_en": chapter["title_en"],
         "title_zh": chapter["title_zh"],
-        "chapter_url": f"books/{BOOK_ID}/chapters/{chapter_id}.json",
+        "chapter_url": f"books/{book_id}/chapters/{chapter_id}.json",
         "cover_image": chapter.get("cover_image"),
-        "page_range_en": chapter.get("page_range_en", "151-175"),
+        "page_range_en": chapter.get("page_range_en", ""),
         "block_count": len(chapter["blocks"]),
         "word_count_en": word_count_en,
         "duration_ms": total_duration_ms,
@@ -319,22 +339,17 @@ def build_chapter_audio(
         "audio_sections": audio_sections_manifest,
     }
 
-    manifest = {
-        "schema_version": 1,
-        "content_version": time.strftime("%Y.%m.%d-p0"),
-        "voice": chapter["voice"],
-        "books": [
-            {
-                "book_id": BOOK_ID,
-                "title_en": "FMO: Tractors",
-                "title_zh": "FMO 拖拉机操作手册",
-                "subtitle": "Fundamentals of Machine Operation · FMO-10102B",
-                "terms_url": f"books/{BOOK_ID}/terms.json",
-                "chapters": [ch_entry],
-            }
-        ],
-    }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    manifest = upsert_manifest_chapter(
+        manifest_path, config.get_book_config(book_id), ch_entry,
+        voice=chapter["voice"], content_version=time.strftime("%Y.%m.%d-p0"),
+    )
+    if not keep_old_audio:
+        current = {
+            Path(section["audio_url"]).name
+            for book in manifest["books"] if book["book_id"] == book_id
+            for entry in book["chapters"] for section in entry.get("audio_sections", [])
+        }
+        remove_superseded(audio_out_dir, previous, current)
 
     rtf = (total_duration_ms / 1000) / synth_elapsed if synth_elapsed > 0 else 0
     print(
@@ -348,12 +363,17 @@ def build_chapter_audio(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--chapter", default="ch06")
-    parser.add_argument("--voice", default=DEFAULT_VOICE)
-    parser.add_argument("--lang", default=DEFAULT_LANG)
-    parser.add_argument("--speed", type=float, default=DEFAULT_SPEED)
+    parser.add_argument("--voice", default=config.DEFAULT_VOICE)
+    parser.add_argument("--lang", default=config.DEFAULT_LANG)
+    parser.add_argument("--speed", type=float, default=config.DEFAULT_SPEED)
     parser.add_argument("--bitrate", default="48k")
+    parser.add_argument("--book", default=BOOK_ID)
+    parser.add_argument("--keep-old-audio", action="store_true")
     args = parser.parse_args()
-    build_chapter_audio(args.chapter, voice=args.voice, lang=args.lang, speed=args.speed, bitrate=args.bitrate)
+    build_chapter_audio(
+        args.chapter, book_id=args.book, keep_old_audio=args.keep_old_audio,
+        voice=args.voice, lang=args.lang, speed=args.speed, bitrate=args.bitrate,
+    )
 
 
 if __name__ == "__main__":

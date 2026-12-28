@@ -1,8 +1,12 @@
 import type {
   BilingualLayout,
+  BookManifestEntry,
   ChapterData,
   ChapterManifestEntry,
+  Manifest,
   ReadingMode,
+  ShadowPauseMode,
+  ShadowRepeats,
   ThemeMode,
 } from "../types";
 import { clampPlaybackRate, DEFAULT_PLAYBACK_RATE } from "./playbackRate";
@@ -11,6 +15,8 @@ const CONTENT_CACHE_NAME = "t-echo-content-v1";
 const PREFS_KEY = "t_echo_prefs_v1";
 const PROGRESS_KEY = "t_echo_progress_v1";
 const STARRED_TERMS_KEY = "t_echo_starred_terms_v1";
+const SELECTION_KEY = "t_echo_selection_v1";
+const OFFLINE_META_KEY = "t_echo_offline_meta_v1";
 
 export interface ReaderPrefs {
   readingMode: ReadingMode;
@@ -19,6 +25,8 @@ export interface ReaderPrefs {
   theme: ThemeMode;
   autoFollow: boolean;
   fontSize: "sm" | "md" | "lg";
+  shadowPause: ShadowPauseMode;
+  shadowRepeats: ShadowRepeats;
 }
 
 export interface ChapterProgress {
@@ -29,6 +37,21 @@ export interface ChapterProgress {
   updatedAt: number;
 }
 
+export interface ChapterSelection {
+  bookId: string;
+  chapterId: string;
+}
+
+export interface OfflineChapterReceipt {
+  bookId: string;
+  chapterId: string;
+  textHash: string;
+  audioHashes: string[];
+  termsAudioUrl?: string;
+  assetUrls: string[];
+  downloadedAt: number;
+}
+
 const DEFAULT_PREFS: ReaderPrefs = {
   readingMode: "bilingual",
   bilingualLayout: "paragraph",
@@ -36,6 +59,8 @@ const DEFAULT_PREFS: ReaderPrefs = {
   theme: "light",
   autoFollow: true,
   fontSize: "md",
+  shadowPause: "match",
+  shadowRepeats: 1,
 };
 
 export function loadPrefs(): ReaderPrefs {
@@ -43,10 +68,17 @@ export function loadPrefs(): ReaderPrefs {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return DEFAULT_PREFS;
     const merged = { ...DEFAULT_PREFS, ...JSON.parse(raw) } as ReaderPrefs;
+    const shadowPause: ShadowPauseMode =
+      merged.shadowPause === "short" || merged.shadowPause === "long"
+        ? merged.shadowPause
+        : "match";
+    const shadowRepeats: ShadowRepeats = merged.shadowRepeats === 2 ? 2 : 1;
     return {
       ...merged,
       bilingualLayout: merged.bilingualLayout === "sentence" ? "sentence" : "paragraph",
       playbackRate: clampPlaybackRate(merged.playbackRate),
+      shadowPause,
+      shadowRepeats,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -61,22 +93,69 @@ export function savePrefs(prefs: ReaderPrefs): void {
   }
 }
 
-export function loadProgress(chapterId: string): ChapterProgress | null {
+export function loadSelection(): ChapterSelection | null {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qBook = params.get("book")?.trim();
+    const qChapter = params.get("chapter")?.trim();
+    if (qBook && qChapter) {
+      return { bookId: qBook, chapterId: qChapter };
+    }
+    const raw = localStorage.getItem(SELECTION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ChapterSelection>;
+    if (typeof parsed.bookId === "string" && typeof parsed.chapterId === "string") {
+      return { bookId: parsed.bookId, chapterId: parsed.chapterId };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSelection(selection: ChapterSelection): void {
+  try {
+    localStorage.setItem(SELECTION_KEY, JSON.stringify(selection));
+  } catch {
+    // ignore
+  }
+}
+
+export function resolveChapterSelection(
+  manifest: Manifest,
+  preferred: ChapterSelection | null
+): { book: BookManifestEntry; chapterEntry: ChapterManifestEntry } | null {
+  if (!manifest.books || manifest.books.length === 0) return null;
+  const book =
+    (preferred && manifest.books.find((b) => b.book_id === preferred.bookId)) ||
+    manifest.books[0];
+  if (!book || !book.chapters || book.chapters.length === 0) return null;
+  const chapterEntry =
+    (preferred && book.chapters.find((c) => c.chapter_id === preferred.chapterId)) ||
+    book.chapters[0];
+  return { book, chapterEntry };
+}
+
+export function loadProgress(chapterId: string, bookId?: string): ChapterProgress | null {
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
     if (!raw) return null;
     const map = JSON.parse(raw) as Record<string, ChapterProgress>;
+    if (bookId && map[`${bookId}:${chapterId}`]) {
+      return map[`${bookId}:${chapterId}`];
+    }
     return map[chapterId] || null;
   } catch {
     return null;
   }
 }
 
-export function saveProgress(progress: ChapterProgress): void {
+export function saveProgress(progress: ChapterProgress, bookId?: string): void {
   try {
     const raw = localStorage.getItem(PROGRESS_KEY);
     const map: Record<string, ChapterProgress> = raw ? JSON.parse(raw) : {};
-    map[progress.chapterId] = progress;
+    const key = bookId ? `${bookId}:${progress.chapterId}` : progress.chapterId;
+    map[key] = progress;
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
   } catch {
     // ignore quota errors
@@ -110,6 +189,42 @@ export interface OfflineStatus {
   cachedCount: number;
   totalCount: number;
   isComplete: boolean;
+  hasUpdate: boolean;
+  downloadedAt: number | null;
+  staleAssetCount: number;
+}
+
+function receiptKey(bookId: string, chapterId: string): string {
+  return `${bookId}:${chapterId}`;
+}
+
+function loadOfflineReceipts(): Record<string, OfflineChapterReceipt> {
+  try {
+    const raw = localStorage.getItem(OFFLINE_META_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, OfflineChapterReceipt>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveOfflineReceipts(receipts: Record<string, OfflineChapterReceipt>): void {
+  try {
+    localStorage.setItem(OFFLINE_META_KEY, JSON.stringify(receipts));
+  } catch {
+    // ignore
+  }
+}
+
+function currentAudioHashes(entry: ChapterManifestEntry): string[] {
+  return entry.audio_sections.map((s) => s.sha256 || s.audio_url);
+}
+
+function arraysEqual(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
 }
 
 function collectChapterAssets(
@@ -134,66 +249,214 @@ function collectChapterAssets(
 }
 
 export async function getChapterOfflineStatus(
+  bookId: string,
   entry: ChapterManifestEntry,
   chapter: ChapterData,
   termsUrl: string,
   termsAudioUrl?: string
 ): Promise<OfflineStatus> {
   if (typeof caches === "undefined") {
-    return { supported: false, cachedCount: 0, totalCount: 0, isComplete: false };
+    return {
+      supported: false,
+      cachedCount: 0,
+      totalCount: 0,
+      isComplete: false,
+      hasUpdate: false,
+      downloadedAt: null,
+      staleAssetCount: 0,
+    };
   }
   const assets = collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl);
+  const assetSet = new Set(assets);
   const cache = await caches.open(CONTENT_CACHE_NAME);
   let cachedCount = 0;
   for (const u of assets) {
     const hit = await cache.match(u);
     if (hit) cachedCount += 1;
   }
+
+  const isComplete = assets.length > 0 && cachedCount === assets.length;
+  const receipts = loadOfflineReceipts();
+  const receipt = receipts[receiptKey(bookId, entry.chapter_id)] || null;
+  const expectedHashes = currentAudioHashes(entry);
+
+  let hasUpdate = false;
+  let staleAssetCount = 0;
+
+  if (receipt) {
+    const hashChanged =
+      receipt.textHash !== entry.text_hash ||
+      !arraysEqual(receipt.audioHashes || [], expectedHashes) ||
+      (receipt.termsAudioUrl || "") !== (termsAudioUrl || "");
+    const staleUrls = (receipt.assetUrls || []).filter((u) => !assetSet.has(u));
+    staleAssetCount = staleUrls.length;
+    hasUpdate = hashChanged || !isComplete || staleAssetCount > 0;
+  } else if (cachedCount > 0 && !isComplete) {
+    // Legacy download before receipts existed, and some newly hashed assets are missing
+    hasUpdate = true;
+  }
+
   return {
     supported: true,
     cachedCount,
     totalCount: assets.length,
-    isComplete: assets.length > 0 && cachedCount === assets.length,
+    isComplete,
+    hasUpdate,
+    downloadedAt: receipt?.downloadedAt ?? null,
+    staleAssetCount,
   };
 }
 
 export async function downloadChapterOffline(
+  bookId: string,
   entry: ChapterManifestEntry,
   chapter: ChapterData,
   termsUrl: string,
   onProgress?: (done: number, total: number) => void,
-  termsAudioUrl?: string
-): Promise<void> {
-  if (typeof caches === "undefined") return;
+  termsAudioUrl?: string,
+  forceRefresh = false
+): Promise<boolean> {
+  if (typeof caches === "undefined") return false;
   if (navigator.storage?.persist) {
     navigator.storage.persist().catch(() => {});
   }
-  const assets = collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl);
+  const allAssets = collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl);
+  const nonManifestAssets = allAssets.filter((u) => u !== "/content/manifest.json");
+  const assetSet = new Set(allAssets);
   const cache = await caches.open(CONTENT_CACHE_NAME);
+
   let done = 0;
-  for (const u of assets) {
+  let allOk = true;
+  for (const u of nonManifestAssets) {
+    const isJson = u.endsWith(".json");
     const existing = await cache.match(u);
-    if (!existing) {
+    if (!existing || isJson || forceRefresh) {
       const resp = await fetch(u, { cache: "no-cache", credentials: "same-origin" });
       if (resp.ok) {
         await cache.put(u, resp.clone());
+      } else {
+        allOk = false;
       }
     }
     done += 1;
-    onProgress?.(done, assets.length);
+    onProgress?.(done, allAssets.length);
   }
+
+  // Only update cached /content/manifest.json after all chapter assets succeeded,
+  // and preserve other already-cached chapters' previous entries so updating chapter A
+  // never invalidates chapter B's offline audio hashes.
+  const key = receiptKey(bookId, entry.chapter_id);
+  const receipts = loadOfflineReceipts();
+  const prevReceipt = receipts[key];
+
+  if (allOk) {
+    const mResp = await fetch("/content/manifest.json", {
+      cache: "no-cache",
+      credentials: "same-origin",
+    });
+    if (mResp.ok) {
+      const freshManifest = (await mResp.json()) as Manifest;
+      const existingManifestResp = await cache.match("/content/manifest.json");
+      let mergedManifest: Manifest = freshManifest;
+
+      if (existingManifestResp) {
+        try {
+          const prevManifest = (await existingManifestResp.json()) as Manifest;
+          const prevChapterMap = new Map<string, ChapterManifestEntry>();
+          for (const b of prevManifest.books || []) {
+            for (const c of b.chapters || []) {
+              prevChapterMap.set(receiptKey(b.book_id, c.chapter_id), c);
+            }
+          }
+          mergedManifest = {
+            ...freshManifest,
+            books: freshManifest.books.map((b) => ({
+              ...b,
+              chapters: b.chapters.map((c) => {
+                const ck = receiptKey(b.book_id, c.chapter_id);
+                if (ck === key) return c;
+                // Keep previously cached manifest entry for OTHER chapters that already have an offline receipt
+                if (receipts[ck] && prevChapterMap.has(ck)) {
+                  return prevChapterMap.get(ck)!;
+                }
+                return c;
+              }),
+            })),
+          };
+        } catch {
+          mergedManifest = freshManifest;
+        }
+      }
+
+      await cache.put(
+        "/content/manifest.json",
+        new Response(JSON.stringify(mergedManifest, null, 2), {
+          status: 200,
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+        })
+      );
+    } else {
+      allOk = false;
+    }
+  }
+  done += 1;
+  onProgress?.(done, allAssets.length);
+
+  if (allOk) {
+    receipts[key] = {
+      bookId,
+      chapterId: entry.chapter_id,
+      textHash: entry.text_hash,
+      audioHashes: currentAudioHashes(entry),
+      termsAudioUrl,
+      assetUrls: allAssets,
+      downloadedAt: Date.now(),
+    };
+    saveOfflineReceipts(receipts);
+
+    // Prune stale hashed audio/image URLs from the previous receipt if no other cached chapter references them
+    if (prevReceipt?.assetUrls?.length) {
+      const otherReferenced = new Set<string>();
+      for (const [k, r] of Object.entries(receipts)) {
+        if (k === key) continue;
+        for (const u of r.assetUrls || []) otherReferenced.add(u);
+      }
+      for (const oldUrl of prevReceipt.assetUrls) {
+        if (!assetSet.has(oldUrl) && !otherReferenced.has(oldUrl)) {
+          await cache.delete(oldUrl);
+        }
+      }
+    }
+  }
+  return allOk;
 }
 
 export async function clearChapterOffline(
+  bookId: string,
   entry: ChapterManifestEntry,
   chapter: ChapterData,
   termsUrl: string,
   termsAudioUrl?: string
 ): Promise<void> {
   if (typeof caches === "undefined") return;
-  const assets = collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl);
+  const key = receiptKey(bookId, entry.chapter_id);
+  const receipts = loadOfflineReceipts();
+  const prevReceipt = receipts[key];
+  delete receipts[key];
+  saveOfflineReceipts(receipts);
+
+  const otherReferenced = new Set<string>();
+  for (const r of Object.values(receipts)) {
+    for (const u of r.assetUrls || []) otherReferenced.add(u);
+  }
+
+  const assets = new Set(collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl));
+  for (const u of prevReceipt?.assetUrls || []) assets.add(u);
+
   const cache = await caches.open(CONTENT_CACHE_NAME);
   for (const u of assets) {
-    await cache.delete(u);
+    if (!otherReferenced.has(u)) {
+      await cache.delete(u);
+    }
   }
 }

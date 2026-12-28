@@ -2,11 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpenText, Headphones, SpeakerHigh } from "@phosphor-icons/react";
 import type {
   BilingualLayout,
+  BookManifestEntry,
   ChapterData,
   ChapterManifestEntry,
   ContentBlock,
   Manifest,
+  PracticeMode,
   ReadingMode,
+  ShadowPauseMode,
+  ShadowRepeats,
   TermEntry,
   TermsData,
   ThemeMode,
@@ -17,9 +21,13 @@ import {
   downloadChapterOffline,
   getChapterOfflineStatus,
   loadPrefs,
+  loadSelection,
   loadStarredTerms,
+  resolveChapterSelection,
   savePrefs,
+  saveSelection,
   saveStarredTerms,
+  type ChapterSelection,
   type OfflineStatus,
   type ReaderPrefs,
 } from "./lib/storage";
@@ -36,14 +44,28 @@ import { FigureLightbox } from "./components/FigureLightbox";
 import { TermPopover, type ActiveTermAnchor } from "./components/TermPopover";
 import { LoginGate } from "./components/LoginGate";
 
+const EMPTY_OFFLINE_STATUS: OfflineStatus = {
+  supported: false,
+  cachedCount: 0,
+  totalCount: 0,
+  isComplete: false,
+  hasUpdate: false,
+  downloadedAt: null,
+  staleAssetCount: 0,
+};
+
 export default function App() {
   const [prefs, setPrefs] = useState<ReaderPrefs>(loadPrefs);
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>("off");
   const [manifest, setManifest] = useState<Manifest | null>(null);
+  const [selection, setSelection] = useState<ChapterSelection | null>(loadSelection);
   const [chapter, setChapter] = useState<ChapterData | null>(null);
   const [terms, setTerms] = useState<TermEntry[]>([]);
   const [termsAudioUrl, setTermsAudioUrl] = useState<string | undefined>(undefined);
   const [starredTermIds, setStarredTermIds] = useState<string[]>(loadStarredTerms);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [chapterSwitchError, setChapterSwitchError] = useState<string | null>(null);
+  const [chapterLoading, setChapterLoading] = useState(false);
 
   const [authEnabled, setAuthEnabled] = useState(false);
   const [authRequired, setAuthRequired] = useState(false);
@@ -57,13 +79,9 @@ export default function App() {
   const [activeTermAnchor, setActiveTermAnchor] = useState<ActiveTermAnchor | null>(null);
   const [lightboxFigure, setLightboxFigure] = useState<ContentBlock | null>(null);
 
-  const [offlineStatus, setOfflineStatus] = useState<OfflineStatus>({
-    supported: false,
-    cachedCount: 0,
-    totalCount: 0,
-    isComplete: false,
-  });
-  const [downloadingProgress, setDownloadingProgress] = useState<{
+  const [offlineStatus, setOfflineStatus] = useState<OfflineStatus>(EMPTY_OFFLINE_STATUS);
+  const [downloadingState, setDownloadingState] = useState<{
+    chapterKey: string;
     done: number;
     total: number;
   } | null>(null);
@@ -72,20 +90,23 @@ export default function App() {
   const userScrolledRef = useRef(false);
   const scrollTimerRef = useRef<number | null>(null);
   const lastPopoverCloseRef = useRef<number>(0);
+  const loadedChapterRef = useRef<ChapterData | null>(null);
+  const activeChapterKeyRef = useRef<string>("");
 
-  // Sync theme to document root
+  loadedChapterRef.current = chapter;
+
+  // Sync theme and preferences to document root / localStorage
   useEffect(() => {
     document.documentElement.dataset.theme = prefs.theme;
     savePrefs(prefs);
   }, [prefs]);
 
-  // Check optional server auth gate, then load manifest, active chapter, and terms
+  // Step 1: Check optional server auth gate, then load manifest.json
   useEffect(() => {
     let cancelled = false;
-    async function init() {
+    async function initManifest() {
       setLoadError(null);
       try {
-        // Probe auth status when served behind T-Echo Nginx/Auth gateway
         try {
           const meResp = await fetch("/api/me", {
             cache: "no-store",
@@ -128,17 +149,62 @@ export default function App() {
         if (!mResp.ok) throw new Error(`无法读取 manifest.json (${mResp.status})`);
         const mData: Manifest = await mResp.json();
         if (cancelled) return;
+
+        const resolved = resolveChapterSelection(mData, selection);
+        if (!resolved) throw new Error("manifest.json 中没有可用的书籍或章节");
+
         setManifest(mData);
+        setSelection((prev) =>
+          prev &&
+          prev.bookId === resolved.book.book_id &&
+          prev.chapterId === resolved.chapterEntry.chapter_id
+            ? prev
+            : {
+                bookId: resolved.book.book_id,
+                chapterId: resolved.chapterEntry.chapter_id,
+              }
+        );
+      } catch (err) {
+        if (!cancelled) {
+          setAuthChecked(true);
+          setLoadError(err instanceof Error ? err.message : "内容加载失败");
+        }
+      }
+    }
+    initManifest();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadNonce]);
 
-        const book = mData.books[0];
-        const chEntry = book.chapters[0];
+  const resolvedTarget = useMemo(
+    () => (manifest ? resolveChapterSelection(manifest, selection) : null),
+    [manifest, selection]
+  );
+  const book: BookManifestEntry | null = resolvedTarget?.book ?? null;
+  const manifestEntry: ChapterManifestEntry | null = resolvedTarget?.chapterEntry ?? null;
+  const activeChapterKey =
+    book && manifestEntry ? `${book.book_id}:${manifestEntry.chapter_id}` : "";
+  activeChapterKeyRef.current = activeChapterKey;
 
+  // Step 2: Load active chapter + book terms whenever (book, chapter) selection changes
+  useEffect(() => {
+    if (!book || !manifestEntry) return;
+    let cancelled = false;
+    const targetBook = book;
+    const targetEntry = manifestEntry;
+
+    async function loadSelectedChapter() {
+      setChapterLoading(true);
+      setChapterSwitchError(null);
+      try {
         const [chResp, termsResp] = await Promise.all([
-          fetch(contentUrl(chEntry.chapter_url), {
+          fetch(contentUrl(targetEntry.chapter_url), {
             cache: "no-cache",
             credentials: "same-origin",
           }),
-          fetch(contentUrl(book.terms_url), {
+          fetch(contentUrl(targetBook.terms_url), {
             cache: "no-cache",
             credentials: "same-origin",
           }),
@@ -154,35 +220,50 @@ export default function App() {
         const chData: ChapterData = await chResp.json();
         const termsData: TermsData = termsResp.ok
           ? await termsResp.json()
-          : { book_id: book.book_id, terms: [] };
+          : { book_id: targetBook.book_id, terms: [] };
 
         if (cancelled) return;
+        // Persist selection only after the chapter actually loaded so offline failures never trap the user
+        saveSelection({ bookId: targetBook.book_id, chapterId: targetEntry.chapter_id });
+        setLoadError(null);
         setChapter(chData);
         setTerms(termsData.terms);
         setTermsAudioUrl(termsData.terms_audio_url);
 
         const status = await getChapterOfflineStatus(
-          chEntry,
+          targetBook.book_id,
+          targetEntry,
           chData,
-          book.terms_url,
+          targetBook.terms_url,
           termsData.terms_audio_url
         );
         if (!cancelled) setOfflineStatus(status);
       } catch (err) {
         if (!cancelled) {
-          setAuthChecked(true);
-          setLoadError(err instanceof Error ? err.message : "内容加载失败");
+          const msg = err instanceof Error ? err.message : "章节加载失败";
+          const currentLoaded = loadedChapterRef.current;
+          if (currentLoaded) {
+            // Non-fatal switch failure (e.g. selecting an uncached chapter while offline):
+            // keep the loaded chapter intact and revert selection instead of stranding the user.
+            setChapterSwitchError(`切换章节失败（可能处于离线状态且该章未缓存）：${msg}`);
+            setSelection({
+              bookId: currentLoaded.book_id,
+              chapterId: currentLoaded.chapter_id,
+            });
+          } else {
+            setLoadError(msg);
+          }
         }
+      } finally {
+        if (!cancelled) setChapterLoading(false);
       }
     }
-    init();
+
+    loadSelectedChapter();
     return () => {
       cancelled = true;
     };
-  }, [reloadNonce]);
-
-  const book = manifest?.books[0] ?? null;
-  const manifestEntry: ChapterManifestEntry | null = book?.chapters[0] ?? null;
+  }, [book, manifestEntry]);
 
   const termMap = useMemo(() => {
     const m = new Map<string, TermEntry>();
@@ -191,32 +272,58 @@ export default function App() {
   }, [terms]);
 
   const termMatcher = useMemo(
-    () => compileTermMatcher(terms, chapter?.chapter_id ?? "ch06"),
-    [terms, chapter?.chapter_id]
+    () => compileTermMatcher(terms, chapter?.chapter_id ?? manifestEntry?.chapter_id ?? "ch06"),
+    [terms, chapter?.chapter_id, manifestEntry?.chapter_id]
   );
 
   const handlePlaybackRateChange = useCallback((rate: number) => {
     setPrefs((p) => ({ ...p, playbackRate: rate }));
   }, []);
 
+  const sentenceControlsActive =
+    prefs.bilingualLayout === "sentence" ||
+    practiceMode === "sentence_loop" ||
+    practiceMode === "shadow";
+
   const player = useAudioPlayer({
+    bookId: book?.book_id ?? "fmo_tractor",
     chapter,
     audioSections: manifestEntry?.audio_sections ?? [],
     playbackRate: prefs.playbackRate,
+    practiceMode,
+    shadowPause: prefs.shadowPause,
+    shadowRepeats: prefs.shadowRepeats,
+    sentenceStepDefault: sentenceControlsActive,
     onPlaybackRateChange: handlePlaybackRateChange,
   });
 
   const pauseMainAudio = useCallback(() => {
+    player.cancelShadowTimer(true);
     const el = player.audioRef.current;
     if (el && !el.paused) {
       el.pause();
     }
-  }, [player.audioRef]);
+  }, [player]);
 
   const termPronouncer = useTermPronouncer({
     termsAudioUrl,
     onBeforeSpeak: pauseMainAudio,
   });
+
+  // Resolve active DOM element (sentence row in sentence layout, or block card in paragraph layout)
+  const getActiveTargetEl = useCallback(
+    (blockId?: string | null, sentenceDomId?: string | null): HTMLElement | null => {
+      if (prefs.bilingualLayout === "sentence" && sentenceDomId) {
+        const sentEl = document.getElementById(sentenceDomId);
+        if (sentEl) return sentEl;
+      }
+      if (blockId) {
+        return document.getElementById(`block-${blockId}`);
+      }
+      return null;
+    },
+    [prefs.bilingualLayout]
+  );
 
   // Track user manual scrolling so auto-scroll doesn't fight them
   useEffect(() => {
@@ -227,37 +334,73 @@ export default function App() {
         userScrolledRef.current = false;
       }, 4500);
 
-      if (player.activeBlock) {
-        const el = document.getElementById(`block-${player.activeBlock.block_id}`);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          const inView = rect.top >= 60 && rect.bottom <= window.innerHeight - 130;
-          setShowReturnToActive(!inView && player.isPlaying);
-        }
+      const el = getActiveTargetEl(player.activeBlock?.block_id, player.activeUnit?.domId);
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const inView = rect.top >= 64 && rect.bottom <= window.innerHeight - 140;
+        const activePlayback = player.isPlaying || player.shadowCountdownMs !== null;
+        setShowReturnToActive(!inView && activePlayback);
       }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [player.activeBlock, player.isPlaying]);
+  }, [
+    player.activeBlock,
+    player.activeUnit,
+    player.isPlaying,
+    player.shadowCountdownMs,
+    getActiveTargetEl,
+  ]);
 
-  // Smooth auto-scroll to active block while playing
-  const scrollToBlock = useCallback((blockId: string, force = false) => {
-    if (!force && userScrolledRef.current) return;
-    const el = document.getElementById(`block-${blockId}`);
-    if (el) {
+  // Smooth auto-scroll to active block or active sentence row while playing
+  const scrollToActiveTarget = useCallback(
+    (blockId: string, sentenceDomId?: string | null, force = false) => {
+      if (!force && userScrolledRef.current) return;
+      const el = getActiveTargetEl(blockId, sentenceDomId);
+      if (!el) return;
+      if (!force && prefs.bilingualLayout === "sentence") {
+        const rect = el.getBoundingClientRect();
+        // Avoid jittery micro-scrolls when the next sentence is already comfortably centered
+        const comfortablyVisible =
+          rect.top >= 88 && rect.bottom <= window.innerHeight - 175;
+        if (comfortablyVisible) {
+          setShowReturnToActive(false);
+          return;
+        }
+      }
       el.scrollIntoView({ behavior: "smooth", block: "center" });
       setShowReturnToActive(false);
-    }
-  }, []);
+    },
+    [getActiveTargetEl, prefs.bilingualLayout]
+  );
 
-  const prevActiveBlockRef = useRef<string | null>(null);
+  const prevActiveFollowKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    const id = player.activeBlock?.block_id ?? null;
-    if (id && id !== prevActiveBlockRef.current && player.isPlaying && prefs.autoFollow) {
-      prevActiveBlockRef.current = id;
-      scrollToBlock(id, false);
+    const blockId = player.activeBlock?.block_id ?? null;
+    const followKey =
+      prefs.bilingualLayout === "sentence"
+        ? player.activeUnit?.unitId ?? blockId
+        : blockId;
+
+    if (
+      blockId &&
+      followKey &&
+      followKey !== prevActiveFollowKeyRef.current &&
+      (player.isPlaying || player.shadowCountdownMs !== null) &&
+      prefs.autoFollow
+    ) {
+      prevActiveFollowKeyRef.current = followKey;
+      scrollToActiveTarget(blockId, player.activeUnit?.domId, false);
     }
-  }, [player.activeBlock, player.isPlaying, prefs.autoFollow, scrollToBlock]);
+  }, [
+    player.activeBlock,
+    player.activeUnit,
+    player.isPlaying,
+    player.shadowCountdownMs,
+    prefs.autoFollow,
+    prefs.bilingualLayout,
+    scrollToActiveTarget,
+  ]);
 
   const toggleStarTerm = useCallback((termId: string) => {
     setStarredTermIds((prev) => {
@@ -313,49 +456,90 @@ export default function App() {
     setGlossaryOpen(true);
   }, []);
 
-  const handleDownloadOffline = useCallback(async () => {
-    if (!manifestEntry || !chapter || !book) return;
-    setDownloadingProgress({ done: 0, total: 1 });
-    try {
-      await downloadChapterOffline(
-        manifestEntry,
-        chapter,
-        book.terms_url,
-        (done, total) => {
-          setDownloadingProgress({ done, total });
-        },
-        termsAudioUrl
-      );
-      const status = await getChapterOfflineStatus(
-        manifestEntry,
-        chapter,
-        book.terms_url,
-        termsAudioUrl
-      );
-      setOfflineStatus(status);
-    } finally {
-      setDownloadingProgress(null);
-    }
-  }, [manifestEntry, chapter, book, termsAudioUrl]);
+  const handleDownloadOffline = useCallback(
+    async (forceRefresh = false) => {
+      if (!manifestEntry || !chapter || !book) return;
+      const startedKey = `${book.book_id}:${manifestEntry.chapter_id}`;
+      setDownloadingState({ chapterKey: startedKey, done: 0, total: 1 });
+      try {
+        await downloadChapterOffline(
+          book.book_id,
+          manifestEntry,
+          chapter,
+          book.terms_url,
+          (done, total) => {
+            setDownloadingState((prev) =>
+              prev && prev.chapterKey === startedKey
+                ? { chapterKey: startedKey, done, total }
+                : prev
+            );
+          },
+          termsAudioUrl,
+          forceRefresh
+        );
+        if (activeChapterKeyRef.current === startedKey) {
+          const status = await getChapterOfflineStatus(
+            book.book_id,
+            manifestEntry,
+            chapter,
+            book.terms_url,
+            termsAudioUrl
+          );
+          if (activeChapterKeyRef.current === startedKey) {
+            setOfflineStatus(status);
+          }
+        }
+      } finally {
+        setDownloadingState((prev) => (prev?.chapterKey === startedKey ? null : prev));
+      }
+    },
+    [manifestEntry, chapter, book, termsAudioUrl]
+  );
 
   const handleClearOffline = useCallback(async () => {
     if (!manifestEntry || !chapter || !book) return;
-    await clearChapterOffline(manifestEntry, chapter, book.terms_url, termsAudioUrl);
-    const status = await getChapterOfflineStatus(
+    const startedKey = `${book.book_id}:${manifestEntry.chapter_id}`;
+    await clearChapterOffline(
+      book.book_id,
       manifestEntry,
       chapter,
       book.terms_url,
       termsAudioUrl
     );
-    setOfflineStatus(status);
+    if (activeChapterKeyRef.current === startedKey) {
+      const status = await getChapterOfflineStatus(
+        book.book_id,
+        manifestEntry,
+        chapter,
+        book.terms_url,
+        termsAudioUrl
+      );
+      if (activeChapterKeyRef.current === startedKey) {
+        setOfflineStatus(status);
+      }
+    }
   }, [manifestEntry, chapter, book, termsAudioUrl]);
+
+  const handleSelectChapter = useCallback(
+    (chapterId: string) => {
+      if (!book) return;
+      pauseMainAudio();
+      termPronouncer.stopSpeaking();
+      setActiveTermAnchor(null);
+      setPracticeMode("off");
+      prevActiveFollowKeyRef.current = null;
+      setSelection({ bookId: book.book_id, chapterId });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [book, pauseMainAudio, termPronouncer]
+  );
 
   const handleJumpToSection = useCallback(
     (sectionId: string, firstBlockId: string) => {
       player.selectSection(sectionId, true);
-      window.setTimeout(() => scrollToBlock(firstBlockId, true), 80);
+      window.setTimeout(() => scrollToActiveTarget(firstBlockId, null, true), 80);
     },
-    [player, scrollToBlock]
+    [player, scrollToActiveTarget]
   );
 
   const cycleFontSize = useCallback(() => {
@@ -402,6 +586,31 @@ export default function App() {
           <p className="mt-2 text-sm" style={{ color: "var(--ink-secondary)" }}>
             {loadError}
           </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setReloadNonce((n) => n + 1)}
+              className="h-10 cursor-pointer rounded-xl px-4 text-xs font-semibold text-white"
+              style={{ backgroundColor: "var(--accent-primary)" }}
+            >
+              重试加载
+            </button>
+            {manifest && manifest.books[0]?.chapters[0] && (
+              <button
+                type="button"
+                onClick={() => {
+                  const b = manifest.books[0];
+                  const c = b.chapters[0];
+                  setLoadError(null);
+                  setSelection({ bookId: b.book_id, chapterId: c.chapter_id });
+                }}
+                className="h-10 cursor-pointer rounded-xl px-4 text-xs font-semibold"
+                style={{ backgroundColor: "var(--bg-muted)", color: "var(--ink-primary)" }}
+              >
+                返回默认章节
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -418,7 +627,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh pb-44">
+    <div className="min-h-dvh pb-48">
       {/* Persistent native HTMLAudioElements (main chapter narration + single-term pronunciation sprite) */}
       <audio ref={player.audioRef} preload="metadata" playsInline className="hidden" />
       <audio
@@ -452,6 +661,32 @@ export default function App() {
       />
 
       <main className="mx-auto max-w-3xl px-3.5 pt-4 sm:px-5">
+        {chapterSwitchError && (
+          <div
+            role="alert"
+            className="mb-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs"
+            style={{ backgroundColor: "var(--accent-amber-bg)", color: "var(--accent-amber)" }}
+          >
+            <span>{chapterSwitchError}</span>
+            <button
+              type="button"
+              onClick={() => setChapterSwitchError(null)}
+              className="shrink-0 cursor-pointer rounded-md px-2 py-0.5 font-semibold"
+              style={{ backgroundColor: "var(--bg-surface)", color: "var(--ink-primary)" }}
+            >
+              知道了
+            </button>
+          </div>
+        )}
+        {chapterLoading && (
+          <div
+            className="mb-3 rounded-xl px-3 py-2 text-center text-xs font-medium"
+            style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent-primary)" }}
+          >
+            正在切换章节…
+          </div>
+        )}
+
         {/* Chapter Hero Cover Card */}
         <section
           className="mb-6 overflow-hidden rounded-3xl border"
@@ -533,8 +768,9 @@ export default function App() {
             color: "var(--ink-secondary)",
           }}
         >
-          提示：点击任意英文句子即可跟读；带<span className="term-inline mx-0.5">虚线下划线</span>
-          的专业术语可点开迷你悬浮窗查看释义并单独听发音。
+          提示：点击任意英文句子即可跟读，底部左下角可切换「单句循环 / 跟读停顿」；带
+          <span className="term-inline mx-0.5">虚线下划线</span>
+          的专业术语可点开悬浮窗查释义并听发音。
         </p>
 
         {/* Bilingual content stream */}
@@ -545,13 +781,18 @@ export default function App() {
               .map((id) => termMap.get(id))
               .filter((x): x is TermEntry => Boolean(x));
 
+            const isBlockOrSentenceLooping =
+              player.loopBlockId === block.block_id ||
+              (player.loopUnitId !== null && player.loopUnitId.startsWith(`${block.block_id}:`));
+
             return (
               <ContentBlockCard
                 key={block.block_id}
                 block={block}
                 isActive={isActive}
                 isPlaying={isActive && player.isPlaying}
-                isLooping={player.loopBlockId === block.block_id}
+                isLooping={isBlockOrSentenceLooping}
+                practiceMode={practiceMode}
                 activeSentenceIdx={isActive ? player.activeSentenceIdx : -1}
                 readingMode={prefs.readingMode}
                 bilingualLayout={prefs.bilingualLayout}
@@ -591,32 +832,51 @@ export default function App() {
         currentTimeMs={player.currentTimeMs}
         durationMs={player.durationMs}
         playbackRate={prefs.playbackRate}
-        isLooping={Boolean(player.loopBlockId)}
+        practiceMode={practiceMode}
+        sentenceControlsActive={sentenceControlsActive}
+        shadowCountdownMs={player.shadowCountdownMs}
+        needsUserTapResume={player.needsUserTapResume}
         audioError={player.audioError}
         showReturnToActive={showReturnToActive}
         onTogglePlay={player.togglePlayPause}
+        onResumeAfterBlock={player.resumeAfterAutoplayBlock}
         onSeekMs={player.seekMs}
-        onStepBlock={player.stepBlock}
-        onToggleLoop={player.toggleLoopActiveBlock}
+        onStepPrev={() =>
+          sentenceControlsActive ? player.stepSentence(-1) : player.stepBlock(-1)
+        }
+        onStepNext={() =>
+          sentenceControlsActive ? player.stepSentence(1) : player.stepBlock(1)
+        }
+        onReplaySentence={player.replayCurrentSentence}
+        onChangePracticeMode={setPracticeMode}
+        onSkipShadowPause={player.skipShadowPause}
         onChangeSpeed={player.setSpeed}
         onSelectSection={(sid) => {
           const sec = chapter.sections.find((s) => s.section_id === sid);
           if (sec) handleJumpToSection(sid, sec.first_block_id);
         }}
         onReturnToActive={() => {
-          if (player.activeBlock) scrollToBlock(player.activeBlock.block_id, true);
+          if (player.activeBlock) {
+            scrollToActiveTarget(player.activeBlock.block_id, player.activeUnit?.domId, true);
+          }
         }}
       />
 
       <TocDrawer
         open={tocOpen}
         onClose={() => setTocOpen(false)}
+        book={book}
         chapter={chapter}
         manifestEntry={manifestEntry}
         activeSectionId={player.activeSectionId}
         offlineStatus={offlineStatus}
-        downloadingProgress={downloadingProgress}
+        downloadingProgress={
+          downloadingState && downloadingState.chapterKey === activeChapterKey
+            ? { done: downloadingState.done, total: downloadingState.total }
+            : null
+        }
         authEnabled={authEnabled}
+        onSelectChapter={handleSelectChapter}
         onJumpToSection={handleJumpToSection}
         onDownloadOffline={handleDownloadOffline}
         onClearOffline={handleClearOffline}
@@ -652,6 +912,14 @@ export default function App() {
         autoFollow={prefs.autoFollow}
         onAutoFollowChange={(autoFollow: boolean) =>
           setPrefs((p) => ({ ...p, autoFollow }))
+        }
+        shadowPause={prefs.shadowPause}
+        onShadowPauseChange={(shadowPause: ShadowPauseMode) =>
+          setPrefs((p) => ({ ...p, shadowPause }))
+        }
+        shadowRepeats={prefs.shadowRepeats}
+        onShadowRepeatsChange={(shadowRepeats: ShadowRepeats) =>
+          setPrefs((p) => ({ ...p, shadowRepeats }))
         }
       />
 

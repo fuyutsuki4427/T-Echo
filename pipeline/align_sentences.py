@@ -3,11 +3,17 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict, deque
-import hashlib
 import json
 from pathlib import Path
 import re
 
+
+if __package__:
+    from .config import BOOK_ID, CONTENT_DIR, get_book_content_dir
+    from .manifest_utils import atomic_write, update_manifest_chapter_hash
+else:
+    from config import BOOK_ID, CONTENT_DIR, get_book_content_dir
+    from manifest_utils import atomic_write, update_manifest_chapter_hash
 
 _BOUNDARY = re.compile(r"""[。！？][”’）】》"')\]]*""")
 
@@ -78,6 +84,12 @@ def _align_block(block: dict, sentences: list[dict], overrides: dict) -> str | N
     block_id = block["block_id"]
     if block_id in overrides:
         values = overrides[block_id]
+        if isinstance(values, dict):
+            if "expected_en" in values and values["expected_en"] != (block.get("en") or "").strip():
+                raise ValueError(f"{block_id}: expected_en mismatch")
+            if "sentences_en" in values and values["sentences_en"] != [s["text"].strip() for s in sentences]:
+                raise ValueError(f"{block_id}: sentences_en mismatch")
+            values = values.get("zh")
         if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
             raise ValueError(f"{block_id}: override must be a list of strings")
         if not _assign(sentences, values):
@@ -109,10 +121,12 @@ def _align_block(block: dict, sentences: list[dict], overrides: dict) -> str | N
 
 
 def align_chapter_sentences(
-    chapter: dict, overrides: dict[str, list[str]] | None = None
+    chapter: dict, overrides: dict[str, list[str] | dict] | None = None
 ) -> tuple[dict, dict]:
     """Annotate the chapter in place and report complete and partial coverage."""
+    unused = set(overrides or {})
     stats = {
+        "unexpected_empty_zh": [],
         "total_audio_blocks": 0,
         "aligned_blocks": 0,
         "override_blocks": 0,
@@ -129,33 +143,34 @@ def align_chapter_sentences(
             continue
         stats["total_audio_blocks"] += 1
         stats["total_sentences"] += len(sentences)
+        unused.discard(block["block_id"])
         strategy = _align_block(block, sentences, overrides or {})
+        if any(
+            isinstance(s.get("zh"), str)
+            and not s["zh"].strip()
+            and not is_bare_number_sentence(s["text"])
+            for s in sentences
+        ):
+            stats["unexpected_empty_zh"].append(block["block_id"])
         if strategy:
             stats[strategy] += 1
             stats["aligned_blocks"] += 1
         else:
             stats["unresolved_blocks"].append(block["block_id"])
         stats["sentences_with_zh"] += sum(isinstance(s.get("zh"), str) for s in sentences)
+    stats["unused_overrides"] = sorted(unused)
     return chapter, stats
 
 
-def update_manifest_text_hash(manifest_path: Path, chapter_id: str, chapter_json_str: str) -> bool:
-    if not manifest_path.is_file():
-        return False
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    for book in manifest.get("books", []):
-        for entry in book.get("chapters", []):
-            if entry.get("chapter_id") == chapter_id:
-                digest = hashlib.sha256(chapter_json_str.encode("utf-8")).hexdigest()
-                entry["text_hash"] = f"sha256:{digest[:16]}"
-                manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-                return True
-    return False
+def update_manifest_text_hash(manifest_path: Path, chapter_id: str, chapter_json_str: str,
+                              book_id: str | None = None) -> bool:
+    return update_manifest_chapter_hash(manifest_path, chapter_id, chapter_json_str, book_id)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chapter")
+    parser.add_argument("--book", help=f"Book ID (default: {BOOK_ID})")
     parser.add_argument("--input", type=Path)
     parser.add_argument("--overrides", type=Path)
     parser.add_argument("--check", action="store_true", help="Check without writing, exit 2 if unresolved")
@@ -172,26 +187,29 @@ def main() -> int:
     else:
         if not args.chapter:
             parser.error("provide --chapter or --input")
-        if __package__:
-            from .config import BOOK_CONTENT_DIR, CONTENT_DIR
-        else:
-            from config import BOOK_CONTENT_DIR, CONTENT_DIR
-        path = BOOK_CONTENT_DIR / "chapters" / f"{args.chapter}.json"
+        path = get_book_content_dir(args.book or BOOK_ID) / "chapters" / f"{args.chapter}.json"
         manifest_path = CONTENT_DIR / "manifest.json"
 
     chapter = json.loads(path.read_text(encoding="utf-8"))
     overrides = json.loads(args.overrides.read_text(encoding="utf-8")) if args.overrides else None
     if overrides is not None and not isinstance(overrides, dict):
-        raise ValueError("overrides file must contain a JSON object mapping block_id to list[str]")
-    chapter, stats = align_chapter_sentences(chapter, overrides)
+        raise ValueError("overrides file must contain a JSON object mapping block_id to translations or structured overrides")
+    chapter, stats = align_chapter_sentences(chapter, overrides=overrides)
     print(json.dumps(stats, ensure_ascii=True, indent=2))
     if not (args.dry_run or args.check):
         serialized = json.dumps(chapter, ensure_ascii=False, indent=2)
-        path.write_text(serialized, encoding="utf-8")
+        atomic_write(path, serialized.encode("utf-8"))
         if args.update_manifest:
             chapter_id = chapter.get("chapter_id") or args.chapter or path.stem
-            update_manifest_text_hash(manifest_path, chapter_id, serialized)
-    return 2 if args.check and stats["unresolved_blocks"] else 0
+            book_id = args.book or chapter.get("book_id") or BOOK_ID
+            if args.input and not args.book and not chapter.get("book_id") and manifest_path.is_file():
+                # Only legacy manifests without any IDs require a positional lookup.
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if all("book_id" not in book for book in manifest.get("books", [])):
+                    book_id = None
+            update_manifest_text_hash(manifest_path, chapter_id, serialized, book_id)
+    failures = ("unresolved_blocks", "unused_overrides", "unexpected_empty_zh")
+    return 2 if args.check and any(stats[key] for key in failures) else 0
 
 
 if __name__ == "__main__":

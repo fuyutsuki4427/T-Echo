@@ -6,7 +6,13 @@ import {
   Sun,
   X,
 } from "@phosphor-icons/react";
-import type { BilingualLayout, ReadingMode, ThemeMode } from "../types";
+import type {
+  BilingualLayout,
+  ReadingMode,
+  ShadowPauseMode,
+  ShadowRepeats,
+  ThemeMode,
+} from "../types";
 
 interface SettingsDrawerProps {
   open: boolean;
@@ -21,6 +27,10 @@ interface SettingsDrawerProps {
   onThemeChange: (theme: ThemeMode) => void;
   autoFollow: boolean;
   onAutoFollowChange: (autoFollow: boolean) => void;
+  shadowPause: ShadowPauseMode;
+  onShadowPauseChange: (pause: ShadowPauseMode) => void;
+  shadowRepeats: ShadowRepeats;
+  onShadowRepeatsChange: (repeats: ShadowRepeats) => void;
 }
 
 const MODE_OPTIONS: { id: ReadingMode; label: string }[] = [
@@ -33,6 +43,12 @@ const FONT_OPTIONS: { id: "sm" | "md" | "lg"; label: string }[] = [
   { id: "sm", label: "小" },
   { id: "md", label: "标准" },
   { id: "lg", label: "大" },
+];
+
+const SHADOW_PAUSE_OPTIONS: { id: ShadowPauseMode; label: string }[] = [
+  { id: "short", label: "1.5s 短停" },
+  { id: "match", label: "与句等长" },
+  { id: "long", label: "4s 长停" },
 ];
 
 export function SettingsDrawer({
@@ -48,6 +64,10 @@ export function SettingsDrawer({
   onThemeChange,
   autoFollow,
   onAutoFollowChange,
+  shadowPause,
+  onShadowPauseChange,
+  shadowRepeats,
+  onShadowRepeatsChange,
 }: SettingsDrawerProps) {
   const dialogRef = useRef<HTMLElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -450,7 +470,7 @@ export function SettingsDrawer({
                 播放自动跟随
               </div>
               <div className="mt-0.5 text-[11px] leading-snug" style={{ color: "var(--ink-muted)" }}>
-                朗读切换段落时自动将当前内容滚动至居中
+                逐句模式下随当前句平滑居中，按段模式随段落滚动
               </div>
             </div>
             <button
@@ -471,6 +491,80 @@ export function SettingsDrawer({
                 }}
               />
             </button>
+          </section>
+
+          {/* 6. Shadowing practice settings */}
+          <section aria-labelledby="settings-shadow-heading" className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3
+                id="settings-shadow-heading"
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: "var(--ink-secondary)" }}
+              >
+                跟读练习节奏
+              </h3>
+              <span className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                底部选「跟读」生效
+              </span>
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                每句播完后留白停顿
+              </div>
+              <div
+                className="grid grid-cols-3 gap-1 rounded-xl p-1"
+                style={{ backgroundColor: "var(--bg-muted)" }}
+              >
+                {SHADOW_PAUSE_OPTIONS.map((opt) => {
+                  const active = shadowPause === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onShadowPauseChange(opt.id)}
+                      className="h-9 cursor-pointer rounded-lg text-xs font-semibold transition-colors"
+                      style={{
+                        backgroundColor: active ? "var(--bg-surface)" : "transparent",
+                        color: active ? "var(--accent-primary)" : "var(--ink-secondary)",
+                        boxShadow: active ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-1.5 text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                每句跟读次数
+              </div>
+              <div
+                className="grid grid-cols-2 gap-1 rounded-xl p-1"
+                style={{ backgroundColor: "var(--bg-muted)" }}
+              >
+                {([1, 2] as const).map((cnt) => {
+                  const active = shadowRepeats === cnt;
+                  return (
+                    <button
+                      key={cnt}
+                      type="button"
+                      onClick={() => onShadowRepeatsChange(cnt)}
+                      className="h-9 cursor-pointer rounded-lg text-xs font-semibold transition-colors"
+                      style={{
+                        backgroundColor: active ? "var(--bg-surface)" : "transparent",
+                        color: active ? "var(--accent-primary)" : "var(--ink-secondary)",
+                        boxShadow: active ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
+                      }}
+                    >
+                      {cnt === 1 ? "每句 1 遍" : "每句 2 遍"}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </section>
         </div>
 

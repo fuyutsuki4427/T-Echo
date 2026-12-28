@@ -4,16 +4,19 @@ import {
   CaretUp,
   CircleNotch,
   Crosshair,
+  MicrophoneStage,
   Minus,
   Pause,
   Play,
   Plus,
+  Repeat,
   RepeatOnce,
   SkipBack,
   SkipForward,
+  SpeakerHigh,
   X,
 } from "@phosphor-icons/react";
-import type { AudioSectionMeta } from "../types";
+import type { AudioSectionMeta, PracticeMode } from "../types";
 import {
   DEFAULT_PLAYBACK_RATE,
   formatPlaybackRate,
@@ -32,17 +35,36 @@ interface AudioDockProps {
   currentTimeMs: number;
   durationMs: number;
   playbackRate: number;
-  isLooping: boolean;
+  practiceMode: PracticeMode;
+  sentenceControlsActive: boolean;
+  shadowCountdownMs: number | null;
+  needsUserTapResume: boolean;
   audioError: string | null;
   showReturnToActive: boolean;
   onTogglePlay: () => void;
+  onResumeAfterBlock: () => void;
   onSeekMs: (ms: number) => void;
-  onStepBlock: (delta: -1 | 1) => void;
-  onToggleLoop: () => void;
+  onStepPrev: () => void;
+  onStepNext: () => void;
+  onReplaySentence: () => void;
+  onChangePracticeMode: (mode: PracticeMode) => void;
+  onSkipShadowPause: () => void;
   onChangeSpeed: (rate: number) => void;
   onSelectSection: (sectionId: string) => void;
   onReturnToActive: () => void;
 }
+
+const PRACTICE_OPTIONS: {
+  id: PracticeMode;
+  shortLabel: string;
+  title: string;
+  desc: string;
+}[] = [
+  { id: "off", shortLabel: "复读", title: "顺序连续播放", desc: "按章节自然连播，适合泛听" },
+  { id: "sentence_loop", shortLabel: "单句", title: "单句循环精听", desc: "锁定当前句反复重播" },
+  { id: "block_loop", shortLabel: "单段", title: "单段循环精听", desc: "锁定当前整段反复重播" },
+  { id: "shadow", shortLabel: "跟读", title: "停顿跟读模式", desc: "播完一句自动停顿，开口复述后续播" },
+];
 
 function fmtTime(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -59,34 +81,54 @@ export function AudioDock({
   currentTimeMs,
   durationMs,
   playbackRate,
-  isLooping,
+  practiceMode,
+  sentenceControlsActive,
+  shadowCountdownMs,
+  needsUserTapResume,
   audioError,
   showReturnToActive,
   onTogglePlay,
+  onResumeAfterBlock,
   onSeekMs,
-  onStepBlock,
-  onToggleLoop,
+  onStepPrev,
+  onStepNext,
+  onReplaySentence,
+  onChangePracticeMode,
+  onSkipShadowPause,
   onChangeSpeed,
   onSelectSection,
   onReturnToActive,
 }: AudioDockProps) {
   const [speedOpen, setSpeedOpen] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const speedPanelRef = useRef<HTMLDivElement | null>(null);
   const speedTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const practicePanelRef = useRef<HTMLDivElement | null>(null);
+  const practiceTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if (!speedOpen) return;
+    if (!speedOpen && !practiceOpen) return;
 
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
       if (!target) return;
-      if (speedPanelRef.current?.contains(target)) return;
-      if (speedTriggerRef.current?.contains(target)) return;
+      if (
+        speedPanelRef.current?.contains(target) ||
+        speedTriggerRef.current?.contains(target) ||
+        practicePanelRef.current?.contains(target) ||
+        practiceTriggerRef.current?.contains(target)
+      ) {
+        return;
+      }
       setSpeedOpen(false);
+      setPracticeOpen(false);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSpeedOpen(false);
+      if (e.key === "Escape") {
+        setSpeedOpen(false);
+        setPracticeOpen(false);
+      }
     };
 
     document.addEventListener("pointerdown", onPointerDown, true);
@@ -95,7 +137,7 @@ export function AudioDock({
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [speedOpen]);
+  }, [speedOpen, practiceOpen]);
 
   const progressPct = durationMs > 0 ? Math.min(100, (currentTimeMs / durationMs) * 100) : 0;
   const speedPct = Math.min(
@@ -108,11 +150,15 @@ export function AudioDock({
   const canDecrease = playbackRate > MIN_PLAYBACK_RATE + 0.001;
   const canIncrease = playbackRate < MAX_PLAYBACK_RATE - 0.001;
   const isCustomRate = Math.abs(playbackRate - DEFAULT_PLAYBACK_RATE) > 0.001;
+  const currentPractice =
+    PRACTICE_OPTIONS.find((x) => x.id === practiceMode) ?? PRACTICE_OPTIONS[0];
+  const isPracticeActive = practiceMode !== "off";
+  const inShadowPause = shadowCountdownMs !== null;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30">
       {/* Floating "Back to active sentence" button */}
-      {showReturnToActive && !speedOpen && (
+      {showReturnToActive && !speedOpen && !practiceOpen && (
         <div className="mx-auto mb-2 flex max-w-3xl justify-end px-4">
           <button
             type="button"
@@ -123,6 +169,82 @@ export function AudioDock({
             <Crosshair size={15} weight="bold" aria-hidden="true" />
             回到当前句
           </button>
+        </div>
+      )}
+
+      {/* Practice / Repeat / Shadowing popover docked above left button */}
+      {practiceOpen && (
+        <div className="mx-auto mb-2 flex max-w-3xl justify-start px-3 sm:px-5">
+          <div
+            ref={practicePanelRef}
+            role="dialog"
+            aria-label="精听与跟读模式"
+            className="pointer-events-auto w-full max-w-[320px] rounded-2xl border p-3 shadow-[0_12px_32px_rgba(0,0,0,0.14)] backdrop-blur-md"
+            style={{
+              backgroundColor: "color-mix(in srgb, var(--bg-surface) 97%, transparent)",
+              borderColor: "var(--border-subtle)",
+            }}
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold" style={{ color: "var(--ink-secondary)" }}>
+                精听与跟读模式
+              </span>
+              <button
+                type="button"
+                onClick={() => setPracticeOpen(false)}
+                aria-label="关闭复读模式面板"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg"
+                style={{ color: "var(--ink-muted)" }}
+              >
+                <X size={15} weight="bold" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="space-y-1.5" role="radiogroup" aria-label="精听与跟读模式选项">
+              {PRACTICE_OPTIONS.map((opt) => {
+                const active = practiceMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      onChangePracticeMode(opt.id);
+                      setPracticeOpen(false);
+                    }}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors"
+                    style={{
+                      backgroundColor: active ? "var(--bg-active)" : "var(--bg-canvas)",
+                      borderColor: active ? "var(--accent-primary)" : "var(--border-subtle)",
+                    }}
+                  >
+                    <div className="min-w-0">
+                      <div
+                        className="text-xs font-bold"
+                        style={{
+                          color: active ? "var(--accent-primary)" : "var(--ink-primary)",
+                        }}
+                      >
+                        {opt.title}
+                      </div>
+                      <div className="mt-0.5 text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                        {opt.desc}
+                      </div>
+                    </div>
+                    <span
+                      className="shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                      style={{
+                        backgroundColor: active ? "var(--accent-primary)" : "var(--bg-muted)",
+                        color: active ? "#ffffff" : "var(--ink-secondary)",
+                      }}
+                    >
+                      {opt.shortLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 
@@ -277,7 +399,57 @@ export function AudioDock({
         }}
       >
         <div className="mx-auto max-w-3xl px-3.5 pb-2.5 pt-2 sm:px-5">
-          {audioError && (
+          {/* Mobile autoplay-block recovery banner */}
+          {needsUserTapResume && (
+            <div
+              role="status"
+              className="mb-1.5 flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs"
+              style={{
+                backgroundColor: "var(--accent-amber-bg)",
+                color: "var(--accent-amber)",
+              }}
+            >
+              <span className="flex min-w-0 items-center gap-1.5 font-medium">
+                <SpeakerHigh size={14} weight="fill" className="shrink-0" aria-hidden="true" />
+                <span className="truncate">浏览器暂停了自动续播</span>
+              </span>
+              <button
+                type="button"
+                onClick={onResumeAfterBlock}
+                className="shrink-0 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-white"
+                style={{ backgroundColor: "var(--accent-primary)" }}
+              >
+                轻点继续播放
+              </button>
+            </div>
+          )}
+
+          {/* Shadowing countdown bar */}
+          {inShadowPause && (
+            <div
+              role="status"
+              className="mb-1.5 flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs"
+              style={{
+                backgroundColor: "var(--accent-soft)",
+                color: "var(--accent-primary)",
+              }}
+            >
+              <span className="tabular-nums flex items-center gap-1.5 font-semibold">
+                <MicrophoneStage size={15} weight="fill" aria-hidden="true" />
+                <span>跟读停顿中 · {(shadowCountdownMs / 1000).toFixed(1)}s</span>
+              </span>
+              <button
+                type="button"
+                onClick={onSkipShadowPause}
+                className="cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-white"
+                style={{ backgroundColor: "var(--accent-primary)" }}
+              >
+                跳过停顿
+              </button>
+            </div>
+          )}
+
+          {audioError && !needsUserTapResume && (
             <div
               className="mb-1.5 rounded-lg px-2.5 py-1 text-xs"
               style={{
@@ -337,48 +509,85 @@ export function AudioDock({
           </div>
 
           {/* Playback transport controls */}
-          <div className="mt-1 flex items-center justify-between">
-            {/* Loop single paragraph */}
+          <div className="mt-1 flex items-center justify-between gap-1.5">
+            {/* Practice / Repeat mode popover trigger */}
             <button
+              ref={practiceTriggerRef}
               type="button"
-              onClick={onToggleLoop}
-              aria-label="单段循环复读"
-              aria-pressed={isLooping}
-              className="flex h-11 min-w-[64px] cursor-pointer items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-semibold transition-colors"
+              onClick={() => {
+                setSpeedOpen(false);
+                setPracticeOpen((v) => !v);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={practiceOpen}
+              aria-label={`精听复读模式，当前 ${currentPractice.title}`}
+              className="flex h-11 min-w-[60px] cursor-pointer items-center justify-center gap-1 rounded-xl px-2 text-xs font-semibold transition-colors"
               style={{
-                backgroundColor: isLooping ? "var(--accent-amber-bg)" : "var(--bg-muted)",
-                color: isLooping ? "var(--accent-amber)" : "var(--ink-secondary)",
+                backgroundColor:
+                  practiceMode === "shadow"
+                    ? "var(--accent-soft)"
+                    : isPracticeActive
+                      ? "var(--accent-amber-bg)"
+                      : "var(--bg-muted)",
+                color:
+                  practiceMode === "shadow"
+                    ? "var(--accent-primary)"
+                    : isPracticeActive
+                      ? "var(--accent-amber)"
+                      : "var(--ink-secondary)",
               }}
             >
-              <RepeatOnce size={18} weight={isLooping ? "bold" : "regular"} aria-hidden="true" />
-              <span>循环</span>
+              {practiceMode === "shadow" ? (
+                <MicrophoneStage size={16} weight="fill" aria-hidden="true" />
+              ) : practiceMode === "sentence_loop" ? (
+                <RepeatOnce size={16} weight="bold" aria-hidden="true" />
+              ) : (
+                <Repeat size={16} weight={isPracticeActive ? "bold" : "regular"} aria-hidden="true" />
+              )}
+              <span>{currentPractice.shortLabel}</span>
             </button>
 
-            {/* Prev / Play / Next */}
-            <div className="flex items-center gap-3">
+            {/* Prev / Replay(sentence) / Play / Next */}
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <button
                 type="button"
-                onClick={() => onStepBlock(-1)}
-                aria-label="上一段"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl transition-colors"
+                onClick={onStepPrev}
+                aria-label={sentenceControlsActive ? "上一句" : "上一段"}
+                className="flex h-11 w-10 cursor-pointer items-center justify-center rounded-xl transition-colors sm:w-11"
                 style={{
                   backgroundColor: "var(--bg-muted)",
                   color: "var(--ink-primary)",
                 }}
               >
-                <SkipBack size={20} weight="fill" aria-hidden="true" />
+                <SkipBack size={19} weight="fill" aria-hidden="true" />
               </button>
+
+              {sentenceControlsActive && (
+                <button
+                  type="button"
+                  onClick={onReplaySentence}
+                  aria-label="重听本句"
+                  title="重听本句"
+                  className="flex h-11 w-10 cursor-pointer items-center justify-center rounded-xl transition-colors sm:w-11"
+                  style={{
+                    backgroundColor: "var(--bg-muted)",
+                    color: "var(--accent-primary)",
+                  }}
+                >
+                  <ArrowCounterClockwise size={18} weight="bold" aria-hidden="true" />
+                </button>
+              )}
 
               <button
                 type="button"
                 onClick={onTogglePlay}
-                aria-label={isPlaying ? "暂停播放" : "开始播放"}
-                className="flex h-12 w-14 cursor-pointer items-center justify-center rounded-2xl text-white shadow-sm transition-colors"
+                aria-label={isPlaying || inShadowPause ? "暂停播放" : "开始播放"}
+                className="flex h-12 w-13 cursor-pointer items-center justify-center rounded-2xl text-white shadow-sm transition-colors sm:w-14"
                 style={{ backgroundColor: "var(--accent-primary)" }}
               >
                 {isBuffering ? (
                   <CircleNotch size={24} className="animate-spin" aria-hidden="true" />
-                ) : isPlaying ? (
+                ) : isPlaying || inShadowPause ? (
                   <Pause size={24} weight="fill" aria-hidden="true" />
                 ) : (
                   <Play size={24} weight="fill" aria-hidden="true" />
@@ -387,15 +596,15 @@ export function AudioDock({
 
               <button
                 type="button"
-                onClick={() => onStepBlock(1)}
-                aria-label="下一段"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl transition-colors"
+                onClick={onStepNext}
+                aria-label={sentenceControlsActive ? "下一句" : "下一段"}
+                className="flex h-11 w-10 cursor-pointer items-center justify-center rounded-xl transition-colors sm:w-11"
                 style={{
                   backgroundColor: "var(--bg-muted)",
                   color: "var(--ink-primary)",
                 }}
               >
-                <SkipForward size={20} weight="fill" aria-hidden="true" />
+                <SkipForward size={19} weight="fill" aria-hidden="true" />
               </button>
             </div>
 
@@ -403,11 +612,14 @@ export function AudioDock({
             <button
               ref={speedTriggerRef}
               type="button"
-              onClick={() => setSpeedOpen((v) => !v)}
+              onClick={() => {
+                setPracticeOpen(false);
+                setSpeedOpen((v) => !v);
+              }}
               aria-haspopup="dialog"
               aria-expanded={speedOpen}
               aria-label={`调节语速，当前 ${formatPlaybackRate(playbackRate)}`}
-              className="tabular-nums flex h-11 min-w-[68px] cursor-pointer items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-bold transition-colors"
+              className="tabular-nums flex h-11 min-w-[64px] cursor-pointer items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-bold transition-colors"
               style={{
                 backgroundColor:
                   speedOpen || isCustomRate ? "var(--accent-soft)" : "var(--bg-muted)",

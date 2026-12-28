@@ -14,20 +14,19 @@ import subprocess
 import time
 from pathlib import Path
 
-import numpy as np
-import soundfile as sf
-from kokoro_onnx import Kokoro
+if __package__:
+    from . import config
+    from .manifest_utils import atomic_write, cache_key, compute_model_fingerprint, remove_superseded, write_json
+    from .tts_normalize import normalize_for_tts
+else:
+    import config
+    from manifest_utils import atomic_write, cache_key, compute_model_fingerprint, remove_superseded, write_json
+    from tts_normalize import normalize_for_tts
 
-from config import (
-    BOOK_CONTENT_DIR,
-    BOOK_ID,
-    DEFAULT_LANG,
-    DEFAULT_VOICE,
-    KOKORO_MODEL,
-    KOKORO_VOICES,
-    WORK_DIR,
-)
-from tts_normalize import normalize_for_tts
+BOOK_ID = config.BOOK_ID
+KOKORO_MODEL = config.KOKORO_MODEL
+KOKORO_VOICES = config.KOKORO_VOICES
+WORK_DIR = config.WORK_DIR
 
 SAMPLE_RATE = 24000
 TERM_GAP_MS = 260
@@ -56,6 +55,8 @@ def sha256_file(p: Path) -> str:
 
 
 def silence(ms: int, sr: int = SAMPLE_RATE) -> np.ndarray:
+    import numpy as np
+
     return np.zeros(int(sr * ms / 1000), dtype=np.float32)
 
 
@@ -87,8 +88,12 @@ def synthesize_term(
     voice: str,
     lang: str,
     speed: float,
+    fingerprint: str,
 ) -> tuple[np.ndarray, bool]:
-    key = sha256_text(f"term|{voice}|{lang}|{speed:.2f}|{tts_text}")[:20]
+    import numpy as np
+    import soundfile as sf
+
+    key = cache_key(tts_text, voice, lang, speed, fingerprint, kind="term")
     wav_path = cache_dir / f"{key}.wav"
     if wav_path.exists():
         data, sr = sf.read(wav_path, dtype="float32")
@@ -111,22 +116,29 @@ def synthesize_term(
 
 
 def build_term_audio(
-    voice: str = DEFAULT_VOICE,
-    lang: str = DEFAULT_LANG,
+    voice: str = config.DEFAULT_VOICE,
+    lang: str = config.DEFAULT_LANG,
     speed: float = DEFAULT_TERM_SPEED,
     bitrate: str = "48k",
+    book_id: str = BOOK_ID,
+    keep_old_audio: bool = False,
 ) -> None:
-    terms_path = BOOK_CONTENT_DIR / "terms.json"
+    import numpy as np
+    import soundfile as sf
+    from kokoro_onnx import Kokoro
+
+    book_dir = config.get_book_content_dir(book_id)
+    fingerprint = compute_model_fingerprint(KOKORO_MODEL, KOKORO_VOICES)
+    terms_path = book_dir / "terms.json"
     data = json.loads(terms_path.read_text(encoding="utf-8"))
     terms = data["terms"]
 
     cache_dir = WORK_DIR / "terms_wav_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
-    audio_out_dir = BOOK_CONTENT_DIR / "audio"
+    audio_out_dir = book_dir / "audio"
     audio_out_dir.mkdir(parents=True, exist_ok=True)
 
-    for old in audio_out_dir.glob("terms_pronunciation*.m4a"):
-        old.unlink(missing_ok=True)
+    previous = {Path(data.get("terms_audio_url") or "").name}
 
     t0 = time.perf_counter()
     kokoro = Kokoro(str(KOKORO_MODEL), str(KOKORO_VOICES))
@@ -149,7 +161,7 @@ def build_term_audio(
             term.pop("audio", None)
             continue
 
-        wav, hit = synthesize_term(kokoro, tts_text, cache_dir, voice, lang, speed)
+        wav, hit = synthesize_term(kokoro, tts_text, cache_dir, voice, lang, speed, fingerprint)
         if hit:
             cache_hits += 1
         else:
@@ -200,14 +212,16 @@ def build_term_audio(
     short_hash = sha256_file(tmp_m4a)[:8]
     final_name = f"terms_pronunciation.{short_hash}.m4a"
     final_path = audio_out_dir / final_name
-    final_path.write_bytes(tmp_m4a.read_bytes())
+    atomic_write(final_path, tmp_m4a.read_bytes())
     size_bytes = final_path.stat().st_size
 
     tmp_wav.unlink(missing_ok=True)
     tmp_m4a.unlink(missing_ok=True)
 
-    data["terms_audio_url"] = f"books/{BOOK_ID}/audio/{final_name}"
-    terms_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    data["terms_audio_url"] = f"books/{book_id}/audio/{final_name}"
+    write_json(terms_path, data)
+    if not keep_old_audio:
+        remove_superseded(audio_out_dir, previous, {final_name})
 
     rtf = (dur_ms / 1000) / synth_elapsed if synth_elapsed > 0 else 0
     print(
@@ -219,12 +233,17 @@ def build_term_audio(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--voice", default=DEFAULT_VOICE)
-    parser.add_argument("--lang", default=DEFAULT_LANG)
+    parser.add_argument("--voice", default=config.DEFAULT_VOICE)
+    parser.add_argument("--lang", default=config.DEFAULT_LANG)
     parser.add_argument("--speed", type=float, default=DEFAULT_TERM_SPEED)
     parser.add_argument("--bitrate", default="48k")
+    parser.add_argument("--book", default=BOOK_ID)
+    parser.add_argument("--keep-old-audio", action="store_true")
     args = parser.parse_args()
-    build_term_audio(voice=args.voice, lang=args.lang, speed=args.speed, bitrate=args.bitrate)
+    build_term_audio(
+        book_id=args.book, keep_old_audio=args.keep_old_audio,
+        voice=args.voice, lang=args.lang, speed=args.speed, bitrate=args.bitrate,
+    )
 
 
 if __name__ == "__main__":

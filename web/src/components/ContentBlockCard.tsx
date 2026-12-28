@@ -1,17 +1,24 @@
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import {
   CaretDown,
   CaretUp,
   Eye,
   Info,
   MagnifyingGlassPlus,
+  MicrophoneStage,
   Play,
   RepeatOnce,
   SpeakerHigh,
   Translate,
   Warning,
 } from "@phosphor-icons/react";
-import type { BilingualLayout, ContentBlock, ReadingMode, TermEntry } from "../types";
+import type {
+  BilingualLayout,
+  ContentBlock,
+  PracticeMode,
+  ReadingMode,
+  TermEntry,
+} from "../types";
 import { contentUrl } from "../lib/storage";
 import { findInlineTermMatches, type CompiledTermMatcher } from "../lib/termMatcher";
 import {
@@ -24,6 +31,7 @@ interface ContentBlockCardProps {
   isActive: boolean;
   isPlaying: boolean;
   isLooping: boolean;
+  practiceMode?: PracticeMode;
   activeSentenceIdx: number;
   readingMode: ReadingMode;
   bilingualLayout: BilingualLayout;
@@ -168,6 +176,7 @@ export const ContentBlockCard = memo(function ContentBlockCard({
   isActive,
   isPlaying,
   isLooping,
+  practiceMode = "off",
   activeSentenceIdx,
   readingMode,
   bilingualLayout,
@@ -180,8 +189,29 @@ export const ContentBlockCard = memo(function ContentBlockCard({
   onSelectTerm,
 }: ContentBlockCardProps) {
   const [peekZh, setPeekZh] = useState(false);
+  const [revealedSentences, setRevealedSentences] = useState<Record<string, boolean>>({});
   const [showNote, setShowNote] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
+
+  useEffect(() => {
+    setPeekZh(false);
+    setRevealedSentences({});
+  }, [readingMode, bilingualLayout]);
+
+  const toggleSentenceReveal = (key: string) => {
+    setRevealedSentences((prev) => {
+      const currentlyRevealed = peekZh ? prev[key] !== false : Boolean(prev[key]);
+      return { ...prev, [key]: !currentlyRevealed };
+    });
+  };
+
+  const isSentenceBlurred = (key: string) => {
+    if (readingMode !== "zh_mask") return false;
+    const revealed = peekZh
+      ? revealedSentences[key] !== false
+      : Boolean(revealedSentences[key]);
+    return !revealed;
+  };
 
   const scale = FONT_SCALE[fontSize];
   const hasAudio = Boolean(block.audio);
@@ -492,6 +522,7 @@ export const ContentBlockCard = memo(function ContentBlockCard({
               onClick={(e) => {
                 e.stopPropagation();
                 setPeekZh((v) => !v);
+                setRevealedSentences({});
               }}
               aria-label="查看或隐藏本段中文参考"
               className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-medium"
@@ -510,6 +541,7 @@ export const ContentBlockCard = memo(function ContentBlockCard({
               onClick={(e) => {
                 e.stopPropagation();
                 setPeekZh((v) => !v);
+                setRevealedSentences({});
               }}
               aria-label="显示或遮罩本段中文"
               className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-medium"
@@ -560,9 +592,11 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                   {leadResult.pairs.map((pair) => {
                     const isPairActive =
                       isActive && pair.sentenceIndices.includes(activeSentenceIdx);
+                    const isRowBlurred = isSentenceBlurred(pair.key);
                     return (
                       <div
                         key={pair.key}
+                        id={`sent-${block.block_id}-${pair.playIdx}`}
                         data-sentence-pair="true"
                         data-active={isPairActive ? "true" : "false"}
                         onClick={(e) => {
@@ -591,11 +625,11 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                             onClick={(e) => {
                               if (readingMode === "zh_mask") {
                                 e.stopPropagation();
-                                setPeekZh((v) => !v);
+                                toggleSentenceReveal(pair.key);
                               }
                             }}
                             className={`mt-1 ${scale.zh} ${
-                              isZhBlurred ? "zh-blurred cursor-pointer" : ""
+                              isRowBlurred ? "zh-blurred cursor-pointer" : readingMode === "zh_mask" ? "cursor-pointer" : ""
                             }`}
                             style={{
                               color: isPairActive
@@ -645,10 +679,17 @@ export const ContentBlockCard = memo(function ContentBlockCard({
               <ul className="space-y-1.5 pl-4">
                 {(block.items_en || []).map((item, idx) => {
                   const sIdx = idx + sentOffset;
+                  const itemKey = `${block.block_id}-li-${sIdx}`;
                   const isItemActive = isActive && activeSentenceIdx === sIdx;
+                  const isItemBlurred =
+                    readingMode === "zh_mask" &&
+                    (bilingualLayout === "sentence"
+                      ? isSentenceBlurred(itemKey)
+                      : !peekZh);
                   return (
                     <li
                       key={idx}
+                      id={`sent-${block.block_id}-${sIdx}`}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (hasAudio) onPlayBlock(block, sIdx);
@@ -672,10 +713,20 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                           onClick={(e) => {
                             if (readingMode === "zh_mask") {
                               e.stopPropagation();
-                              setPeekZh((v) => !v);
+                              if (bilingualLayout === "sentence") {
+                                toggleSentenceReveal(itemKey);
+                              } else {
+                                setPeekZh((v) => !v);
+                              }
                             }
                           }}
-                          className={`mt-0.5 ${scale.zh} ${isZhBlurred ? "zh-blurred" : ""}`}
+                          className={`mt-0.5 ${scale.zh} ${
+                            isItemBlurred
+                              ? "zh-blurred cursor-pointer"
+                              : readingMode === "zh_mask"
+                                ? "cursor-pointer"
+                                : ""
+                          }`}
                           style={{ color: "var(--ink-secondary)" }}
                         >
                           {block.items_zh[idx]}
@@ -704,9 +755,11 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                     nextPair != null &&
                     isActive &&
                     nextPair.sentenceIndices.includes(activeSentenceIdx);
+                  const isRowBlurred = isSentenceBlurred(pair.key);
                   return (
                     <div key={pair.key}>
                       <div
+                        id={`sent-${block.block_id}-${pair.playIdx}`}
                         data-sentence-pair="true"
                         data-active={isPairActive ? "true" : "false"}
                         onClick={(e) => {
@@ -721,6 +774,31 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                             : "transparent",
                         }}
                       >
+                        {isPairActive &&
+                          (practiceMode === "sentence_loop" || practiceMode === "shadow") && (
+                            <div className="mb-1 flex items-center gap-1">
+                              <span
+                                className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                                style={{
+                                  backgroundColor:
+                                    practiceMode === "shadow"
+                                      ? "var(--accent-soft)"
+                                      : "var(--accent-amber-bg)",
+                                  color:
+                                    practiceMode === "shadow"
+                                      ? "var(--accent-primary)"
+                                      : "var(--accent-amber)",
+                                }}
+                              >
+                                {practiceMode === "shadow" ? (
+                                  <MicrophoneStage size={11} weight="fill" aria-hidden="true" />
+                                ) : (
+                                  <RepeatOnce size={11} weight="bold" aria-hidden="true" />
+                                )}
+                                {practiceMode === "shadow" ? "跟读练习" : "单句循环"}
+                              </span>
+                            </div>
+                          )}
                         <p className={scale.en} style={{ color: "var(--ink-primary)" }}>
                           {renderTextWithTerms(
                             pair.en,
@@ -735,11 +813,15 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                             onClick={(e) => {
                               if (readingMode === "zh_mask") {
                                 e.stopPropagation();
-                                setPeekZh((v) => !v);
+                                toggleSentenceReveal(pair.key);
                               }
                             }}
                             className={`mt-1 ${scale.zh} ${
-                              isZhBlurred ? "zh-blurred cursor-pointer" : ""
+                              isRowBlurred
+                                ? "zh-blurred cursor-pointer"
+                                : readingMode === "zh_mask"
+                                  ? "cursor-pointer"
+                                  : ""
                             }`}
                             style={{
                               color: isPairActive

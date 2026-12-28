@@ -139,3 +139,80 @@ export function getListLeadSentenceCount(block: ContentBlock): number {
   }
   return block.en ? 1 : 0;
 }
+
+export interface SentencePlaybackUnit {
+  unitId: string;
+  blockId: string;
+  sectionId: string;
+  /** Audio sentence index to start playing (matches SentenceDisplayPair.playIdx) */
+  playIdx: number;
+  /** All audio sentence indices belonging to this logical unit */
+  sentenceIndices: number[];
+  startMs: number;
+  endMs: number;
+  /** Stable DOM element id for sentence-level auto-follow */
+  domId: string;
+}
+
+/**
+ * Build logical playable sentence units for a block, aligned with what the UI renders
+ * (merges bare numbering like "1." with the following sentence, and preserves list leads/items).
+ */
+export function buildBlockSentenceUnits(block: ContentBlock): SentencePlaybackUnit[] {
+  const audio = block.audio;
+  if (!audio || !audio.sentences || audio.sentences.length === 0) {
+    return [];
+  }
+
+  const sentences = audio.sentences;
+  const byIdx = new Map<number, SentenceTiming>();
+  for (const s of sentences) byIdx.set(s.idx, s);
+
+  const units: SentencePlaybackUnit[] = [];
+
+  const pushGroup = (playIdx: number, indices: number[]) => {
+    const first = byIdx.get(indices[0]);
+    const last = byIdx.get(indices[indices.length - 1]);
+    if (!first || !last) return;
+    units.push({
+      unitId: `${block.block_id}:${playIdx}`,
+      blockId: block.block_id,
+      sectionId: audio.section_id,
+      playIdx,
+      sentenceIndices: indices,
+      startMs: first.start_ms,
+      endMs: last.end_ms,
+      domId: `sent-${block.block_id}-${playIdx}`,
+    });
+  };
+
+  if (block.type === "list" && block.items_en && block.items_en.length > 0) {
+    const leadCount = getListLeadSentenceCount(block);
+    if (leadCount > 0) {
+      const leadPairs = buildSentenceDisplayPairs(block, sentences.slice(0, leadCount)).pairs;
+      for (const pair of leadPairs) {
+        pushGroup(pair.playIdx, pair.sentenceIndices);
+      }
+    }
+    for (let i = leadCount; i < sentences.length; i++) {
+      const s = sentences[i];
+      pushGroup(s.idx, [s.idx]);
+    }
+    return units;
+  }
+
+  const { pairs } = buildSentenceDisplayPairs(block);
+  for (const pair of pairs) {
+    pushGroup(pair.playIdx, pair.sentenceIndices);
+  }
+  return units;
+}
+
+export function buildChapterSentenceTimeline(blocks: ContentBlock[]): SentencePlaybackUnit[] {
+  const timeline: SentencePlaybackUnit[] = [];
+  for (const b of blocks) {
+    if (!b.audio?.sentences?.length) continue;
+    timeline.push(...buildBlockSentenceUnits(b));
+  }
+  return timeline;
+}

@@ -91,7 +91,7 @@ def normalize_for_tts(text: str) -> str:
     t = re.sub(r"-(\d+(?:\.\d+)?)\s*°\s*to\s*(\d+(?:\.\d+)?)\s*°\s*F\b", r"minus \1 to \2 degrees Fahrenheit", t)
     t = re.sub(r"(\d+(?:\.\d+)?)\s*°\s*F\b", r"\1 degrees Fahrenheit", t)
     t = re.sub(r"(\d+(?:\.\d+)?)\s*°\s*C\b", r"\1 degrees Celsius", t)
-    t = re.sub(r"(\d+(?:\.\d+)?)\s*°\b", r"\1 degrees", t)
+    t = re.sub(r"(\d+(?:\.\d+)?)\s*°(?![FC]\b)", r"\1 degrees", t)
 
     # Measurement units (with metric parentheticals)
     t = re.sub(r"\(\s*(\d+(?:\.\d+)?)\s*to\s*(\d+(?:\.\d+)?)\s*cm\s*\)", r", \1 to \2 centimeters,", t)
@@ -109,16 +109,26 @@ def normalize_for_tts(text: str) -> str:
     t = re.sub(r"(\d+(?:\.\d+)?)\s*mm\b", r"\1 millimeters", t)
     t = re.sub(r"(\d+(?:\.\d+)?)\s*lbs?\.?\b", r"\1 pounds", t, flags=re.I)
 
-    # Common fractions
-    t = t.replace("½", " and a half").replace("¼", " and a quarter").replace("¾", " and three quarters")
-    t = re.sub(r"\b1/3\b", "one third", t)
-    t = re.sub(r"\b1/2\b", "one half", t)
-    t = re.sub(r"\b2/3\b", "two thirds", t)
-    t = re.sub(r"\b3/4\b", "three quarters", t)
+    unicode_fractions = {
+        "½": ("one half", "a half"),
+        "¼": ("one quarter", "a quarter"),
+        "¾": ("three quarters", "three quarters"),
+    }
+    for symbol, (standalone, mixed) in unicode_fractions.items():
+        t = re.sub(r"(?<=\d)" + symbol, " and " + mixed, t)
+        t = t.replace(symbol, standalone)
+
+    fractions = {
+        "1/2": "one half", "1/3": "one third", "2/3": "two thirds",
+        "1/4": "one quarter", "3/4": "three quarters", "1/8": "one eighth",
+        "3/8": "three eighths", "5/8": "five eighths", "7/8": "seven eighths",
+    }
+    t = re.sub(r"(?<![\w/-])\d/\d(?![\w/-])",
+               lambda m: fractions.get(m[0], m[0]), t)
 
     # Numeric ranges like 6 to 15, 540/1000
     t = re.sub(r"\b540/1000\b", "540 or 1000", t)
-    t = re.sub(r"\b(\d+)-(\d+)\b", r"\1 to \2", t)
+    t = re.sub(r"(?<!/)\b(\d+)-(\d+)\b(?!/)", r"\1 to \2", t)
 
     # Parenthetical units
     t = re.sub(r"\(\s*rpm\s*\)", ", R P M,", t, flags=re.I)
@@ -149,7 +159,11 @@ _ABBREV_RE = re.compile(r"\b(?:Fig|Figs|No|Nos|etc|vs|approx|min|max|sec|hr|hrs|
 
 
 def split_sentences_with_offsets(text: str) -> list[dict]:
-    """Split English display text into sentences while preserving exact char_start/char_end offsets."""
+    """Keep closing quotes in the original display span.
+
+    >>> split_sentences_with_offsets("“Stop.” Restart.")[0]["char_end"]
+    7
+    """
     if not text or not text.strip():
         return []
 
@@ -162,13 +176,12 @@ def split_sentences_with_offsets(text: str) -> list[dict]:
         if ch in ".!?":
             # Consume closing quotes/parens right after punctuation
             j = i + 1
-            while j < n and text[j] in '"\')]}':
+            while j < n and text[j] in '"\')]}”’':
                 j += 1
             # Check if followed by whitespace + uppercase/digit/quote or end of text
             at_end = j >= n
             next_ws = (not at_end) and text[j].isspace()
             if at_end or next_ws:
-                candidate = text[start:j].strip()
                 # Do not split on abbreviations like "Fig." or decimal numbers like "1.5"
                 if ch == "." and _ABBREV_RE.search(text[start : i + 1]):
                     i += 1
