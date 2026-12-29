@@ -181,7 +181,7 @@ export function AudioDock({
             aria-label="精听与跟读模式"
             className="pointer-events-auto w-full max-w-[320px] rounded-2xl border p-3 shadow-[0_12px_32px_rgba(0,0,0,0.14)] backdrop-blur-md"
             style={{
-              backgroundColor: "color-mix(in srgb, var(--bg-surface) 97%, transparent)",
+              backgroundColor: "var(--bg-popover)",
               borderColor: "var(--border-subtle)",
             }}
           >
@@ -257,7 +257,7 @@ export function AudioDock({
             aria-label="语速调节"
             className="pointer-events-auto w-full max-w-[340px] rounded-2xl border p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.14)] backdrop-blur-md"
             style={{
-              backgroundColor: "color-mix(in srgb, var(--bg-surface) 97%, transparent)",
+              backgroundColor: "var(--bg-popover)",
               borderColor: "var(--border-subtle)",
             }}
           >
@@ -394,7 +394,7 @@ export function AudioDock({
       <div
         className="pointer-events-auto safe-bottom border-t shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-md"
         style={{
-          backgroundColor: "color-mix(in srgb, var(--bg-surface) 95%, transparent)",
+          backgroundColor: "var(--bg-dock)",
           borderColor: "var(--border-subtle)",
         }}
       >

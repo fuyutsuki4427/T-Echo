@@ -577,7 +577,7 @@ export default function App() {
 
   if (loadError) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center p-6 text-center">
+      <div className="flex min-h-screen-safe flex-col items-center justify-center p-6 text-center">
         <div
           className="max-w-md rounded-2xl border p-6"
           style={{ backgroundColor: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}
@@ -618,7 +618,7 @@ export default function App() {
 
   if (!authChecked || !chapter || !manifestEntry || !book) {
     return (
-      <div className="flex min-h-dvh items-center justify-center p-6">
+      <div className="flex min-h-screen-safe items-center justify-center p-6">
         <div className="text-sm font-medium" style={{ color: "var(--ink-muted)" }}>
           正在加载 T-Echo 双语手册…
         </div>
@@ -627,7 +627,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh pb-48">
+    <div className="min-h-screen-safe pb-48">
       {/* Persistent native HTMLAudioElements (main chapter narration + single-term pronunciation sprite) */}
       <audio ref={player.audioRef} preload="metadata" playsInline className="hidden" />
       <audio
@@ -710,7 +710,10 @@ export default function App() {
                 }}
               />
               <div className="absolute bottom-3.5 left-4 right-4 text-white">
-                <div className="text-xs font-semibold uppercase tracking-widest text-emerald-300">
+                <div
+                  className="text-xs font-semibold uppercase tracking-widest"
+                  style={{ color: "#6ee7b7" }}
+                >
                   T-Echo · {book.title_en} · Chapter {chapter.order}
                 </div>
                 <h1 className="mt-0.5 text-xl font-bold leading-tight sm:text-2xl">

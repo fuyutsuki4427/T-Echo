@@ -98,8 +98,248 @@ function serveContentWithRange(): Plugin {
   };
 }
 
+/**
+ * Find the index of the closing `}` matching the `{` at `openBraceIdx`,
+ * skipping CSS string literals and block comments.
+ */
+function findMatchingBrace(css: string, openBraceIdx: number): number {
+  let depth = 0;
+  let inString: string | null = null;
+  for (let i = openBraceIdx; i < css.length; i++) {
+    const ch = css[i];
+    if (inString) {
+      if (ch === "\\" && i + 1 < css.length) {
+        i++;
+        continue;
+      }
+      if (ch === inString) inString = null;
+      continue;
+    }
+    if (ch === "/" && css[i + 1] === "*") {
+      const endComment = css.indexOf("*/", i + 2);
+      if (endComment === -1) return -1;
+      i = endComment + 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      inString = ch;
+      continue;
+    }
+    if (ch === "{") {
+      depth++;
+    } else if (ch === "}") {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Unwrap CSS `@layer` blocks while preserving exact source order, and remove
+ * statement-only `@layer a, b;` declarations so WebViews older than Chrome 99
+ * / Safari 15.4 do not drop the entire Tailwind v4 stylesheet.
+ */
+function unwrapAtLayers(css: string): string {
+  let out = "";
+  let i = 0;
+  let inString: string | null = null;
+
+  while (i < css.length) {
+    const ch = css[i];
+    if (inString) {
+      out += ch;
+      if (ch === "\\" && i + 1 < css.length) {
+        out += css[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === inString) inString = null;
+      i++;
+      continue;
+    }
+    if (ch === "/" && css[i + 1] === "*") {
+      const endComment = css.indexOf("*/", i + 2);
+      if (endComment === -1) {
+        out += css.slice(i);
+        break;
+      }
+      out += css.slice(i, endComment + 2);
+      i = endComment + 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      inString = ch;
+      out += ch;
+      i++;
+      continue;
+    }
+
+    if (
+      ch === "@" &&
+      css.startsWith("@layer", i) &&
+      (i === 0 || !/[A-Za-z0-9_-]/.test(css[i - 1])) &&
+      /[\s{;]/.test(css[i + 6] || "")
+    ) {
+      let j = i + 6;
+      let headerStr: string | null = null;
+      while (j < css.length) {
+        const c = css[j];
+        if (headerStr) {
+          if (c === "\\" && j + 1 < css.length) {
+            j += 2;
+            continue;
+          }
+          if (c === headerStr) headerStr = null;
+          j++;
+          continue;
+        }
+        if (c === "/" && css[j + 1] === "*") {
+          const endComment = css.indexOf("*/", j + 2);
+          if (endComment === -1) {
+            j = css.length;
+            break;
+          }
+          j = endComment + 2;
+          continue;
+        }
+        if (c === '"' || c === "'") {
+          headerStr = c;
+          j++;
+          continue;
+        }
+        if (c === ";" || c === "{") break;
+        j++;
+      }
+
+      if (css[j] === ";") {
+        i = j + 1;
+        continue;
+      }
+      if (css[j] === "{") {
+        const closeIdx = findMatchingBrace(css, j);
+        if (closeIdx !== -1) {
+          out += unwrapAtLayers(css.slice(j + 1, closeIdx));
+          i = closeIdx + 1;
+          continue;
+        }
+      }
+    }
+
+    out += ch;
+    i++;
+  }
+
+  return out;
+}
+
+/**
+ * Unwrap Tailwind v4's Safari/Firefox-only `@supports` wrapper around the
+ * `--tw-*` fallback property initializer so older Chromium WebViews (< 85)
+ * that lack `@property` also initialize `--tw-border-style`, `--tw-shadow`, etc.
+ */
+function unwrapTwPropertiesFallback(css: string): string {
+  const marker = "@supports (((-webkit-hyphens:none))";
+  let idx = css.indexOf(marker);
+  while (idx !== -1) {
+    const openIdx = css.indexOf("{", idx);
+    if (openIdx === -1) break;
+    const closeIdx = findMatchingBrace(css, openIdx);
+    if (closeIdx === -1) break;
+    const inner = css.slice(openIdx + 1, closeIdx);
+    css = css.slice(0, idx) + inner + css.slice(closeIdx + 1);
+    idx = css.indexOf(marker, idx + inner.length);
+  }
+  return css;
+}
+
+/**
+ * Returns true if `value` contains whitespace outside parentheses (i.e. a
+ * multi-value shorthand that should not be naively duplicated).
+ */
+function hasTopLevelWhitespace(value: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < value.length; i++) {
+    const ch = value[i];
+    if (ch === "(") depth++;
+    else if (ch === ")" && depth > 0) depth--;
+    else if (depth === 0 && /\s/.test(ch)) return true;
+  }
+  return false;
+}
+
+/**
+ * Lower single-value LTR logical spacing declarations (`padding-inline`,
+ * `padding-block`, `margin-inline`, `margin-block`, `margin-block-start`,
+ * `margin-block-end`) to physical properties for Chrome 80-86 / Safari 14.0.
+ */
+function lowerLogicalSpacing(css: string): string {
+  const pairMap: Record<string, [string, string]> = {
+    "padding-inline": ["padding-left", "padding-right"],
+    "padding-block": ["padding-top", "padding-bottom"],
+    "margin-inline": ["margin-left", "margin-right"],
+    "margin-block": ["margin-top", "margin-bottom"],
+  };
+  const singleMap: Record<string, string> = {
+    "margin-block-start": "margin-top",
+    "margin-block-end": "margin-bottom",
+  };
+
+  return css.replace(
+    /([{;])((?:padding|margin)-(?:inline|block)(?:-(?:start|end))?):([^;{}]+)(?=[;}])/g,
+    (full, prefix: string, prop: string, rawVal: string) => {
+      const val = rawVal.trim();
+      if (!val) return full;
+      if (singleMap[prop]) {
+        return `${prefix}${singleMap[prop]}:${val}`;
+      }
+      if (pairMap[prop] && !hasTopLevelWhitespace(val)) {
+        const [a, b] = pairMap[prop];
+        return `${prefix}${a}:${val};${b}:${val}`;
+      }
+      return full;
+    }
+  );
+}
+
+/**
+ * Post-process emitted CSS bundles for broad messaging-app WebView compatibility
+ * (DingTalk/HiWork UWS Chrome 100, older WeChat X5/Android WebView, iOS 14-16 Safari).
+ */
+function legacyWebViewCssCompat(): Plugin {
+  return {
+    name: "legacy-webview-css-compat",
+    enforce: "post",
+    generateBundle(_options, bundle) {
+      for (const asset of Object.values(bundle)) {
+        if (asset.type !== "asset" || !asset.fileName.endsWith(".css")) continue;
+        const raw =
+          typeof asset.source === "string"
+            ? asset.source
+            : Buffer.from(asset.source).toString("utf8");
+
+        let css = unwrapAtLayers(raw);
+        css = unwrapTwPropertiesFallback(css);
+        // Safari < 15.4 drops an entire selector list when `::backdrop` is present.
+        css = css.replace(/,\s*::backdrop(?=\s*\{)/g, "");
+        // Lower logical `inset:0` and `inset-inline:0` for Chrome 80-86 / Safari 14.0.
+        css = css.replace(/([{;])inset:0([;}])/g, "$1top:0;right:0;bottom:0;left:0$2");
+        css = css.replace(/([{;])inset-inline:0([;}])/g, "$1left:0;right:0$2");
+        // Lower LTR logical spacing properties for Chrome 80-86 / Safari 14.0.
+        css = lowerLogicalSpacing(css);
+
+        asset.source = css;
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), serveContentWithRange()],
+  plugins: [react(), tailwindcss(), legacyWebViewCssCompat(), serveContentWithRange()],
+  build: {
+    target: ["chrome87", "safari14", "edge88", "firefox78"],
+    cssTarget: ["chrome80", "safari14"],
+  },
   server: {
     host: "0.0.0.0",
     port: 5173,

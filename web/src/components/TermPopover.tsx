@@ -138,7 +138,7 @@ export function TermPopover({
         top: pos ? `${pos.top}px` : `${anchor.rect.bottom + GAP_Y}px`,
         left: pos ? `${pos.left}px` : "12px",
         visibility: pos ? "visible" : "hidden",
-        backgroundColor: "color-mix(in srgb, var(--bg-surface) 95%, transparent)",
+        backgroundColor: "var(--bg-popover)",
         borderColor: "var(--border-active)",
       }}
     >
@@ -146,11 +146,12 @@ export function TermPopover({
       {pos && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute h-2.5 w-2.5 rotate-45 border"
+          className="pointer-events-none absolute h-2.5 w-2.5 border"
           style={{
             left: `${pos.arrowLeft - 5}px`,
             top: pos.placement === "below" ? "-6px" : "auto",
             bottom: pos.placement === "above" ? "-6px" : "auto",
+            transform: "rotate(45deg)",
             backgroundColor: "var(--bg-surface)",
             borderColor: "var(--border-active)",
             borderRightColor: pos.placement === "below" ? "transparent" : "var(--border-active)",

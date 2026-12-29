@@ -49,7 +49,7 @@ export function TopBar({
     <header
       className="sticky top-0 z-30 safe-top border-b backdrop-blur-md"
       style={{
-        backgroundColor: "color-mix(in srgb, var(--bg-surface) 92%, transparent)",
+        backgroundColor: "var(--bg-topbar)",
         borderColor: "var(--border-subtle)",
       }}
     >

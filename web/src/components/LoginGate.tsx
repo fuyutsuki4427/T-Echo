@@ -54,7 +54,7 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
   };
 
   return (
-    <div className="safe-top safe-bottom flex min-h-dvh items-center justify-center px-4 py-8">
+    <div className="safe-top safe-bottom flex min-h-screen-safe items-center justify-center px-4 py-8">
       <div
         className="w-full max-w-sm rounded-3xl border p-6 shadow-xl"
         style={{
@@ -113,8 +113,8 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "隐藏口令" : "显示口令"}
-                className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg"
-                style={{ color: "var(--ink-muted)" }}
+                className="absolute right-1.5 top-1/2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg"
+                style={{ color: "var(--ink-muted)", transform: "translateY(-50%)" }}
               >
                 {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
               </button>

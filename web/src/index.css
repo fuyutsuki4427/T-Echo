@@ -3,6 +3,9 @@
 :root {
   --bg-canvas: #faf9f5;
   --bg-surface: #ffffff;
+  --bg-topbar: rgba(255, 255, 255, 0.95);
+  --bg-dock: rgba(255, 255, 255, 0.96);
+  --bg-popover: rgba(255, 255, 255, 0.98);
   --bg-muted: #f1efe7;
   --bg-active: #edf6f0;
   --bg-sentence: #cdebd7;
@@ -24,6 +27,9 @@
 :root[data-theme="dark"] {
   --bg-canvas: #111613;
   --bg-surface: #19201c;
+  --bg-topbar: rgba(25, 32, 28, 0.95);
+  --bg-dock: rgba(25, 32, 28, 0.96);
+  --bg-popover: rgba(25, 32, 28, 0.98);
   --bg-muted: #222b26;
   --bg-active: #1c2e24;
   --bg-sentence: #265139;
@@ -59,9 +65,20 @@ body {
   margin: 0;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  min-height: 100dvh;
+  min-height: 100vh;
   overflow-x: clip;
   overscroll-behavior-y: none;
+}
+
+.min-h-screen-safe {
+  min-height: 100vh;
+}
+
+@supports (height: 100dvh) {
+  body,
+  .min-h-screen-safe {
+    min-height: 100dvh;
+  }
 }
 
 .tabular-nums {

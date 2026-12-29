@@ -99,8 +99,8 @@ export function GlossaryDrawer({
             <MagnifyingGlass
               size={18}
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
-              style={{ color: "var(--ink-muted)" }}
+              className="pointer-events-none absolute left-3 top-1/2"
+              style={{ color: "var(--ink-muted)", transform: "translateY(-50%)" }}
             />
             <input
               type="search"
