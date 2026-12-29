@@ -61,6 +61,7 @@ def split_chapter(chapter_id: str, dpi: int = 200) -> list[dict]:
 
     doc = fitz.open(EN_PDF_PATH)
     book_page = cfg["en_book_page_start"]
+    skip_pages = set(cfg.get("en_skip_book_pages", ()))
     records: list[dict] = []
     bundle_pdf = fitz.open()
 
@@ -83,6 +84,8 @@ def split_chapter(chapter_id: str, dpi: int = 200) -> list[dict]:
                 halves.append(("right", pil_full.crop((split_x, 0, pil_full.width, pil_full.height))))
 
         for side, crop_img in halves:
+            while book_page in skip_pages:
+                book_page += 1
             cleaned = trim_black_borders(crop_img)
             img_name = f"p{book_page:03d}.png"
             img_path = out_dir / img_name

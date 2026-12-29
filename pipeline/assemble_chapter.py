@@ -503,13 +503,39 @@ def assign_ch06_section(block: dict, state: dict) -> str:
     return sid
 
 
+def _load_extra_curated_terms() -> tuple[list[dict], dict[str, list[str]]]:
+    data_path = Path(__file__).resolve().parent / "data" / "curated_terms_ch01_04.json"
+    if not data_path.exists():
+        return [], {}
+    payload = json.loads(data_path.read_text(encoding="utf-8"))
+    return list(payload.get("new_terms", [])), dict(payload.get("shared_existing_chapters", {}))
+
+
+def _all_fmo_curated_terms() -> list[dict]:
+    extra_terms, shared_chapters = _load_extra_curated_terms()
+    merged: list[dict] = []
+    seen_ids: set[str] = set()
+    for t in CURATED_CH06_TERMS + CURATED_CH05_TERMS:
+        item = t.copy()
+        extra_chs = shared_chapters.get(item["id"])
+        if extra_chs:
+            item["chapter_ids"] = sorted(set(item.get("chapter_ids", [])) | set(extra_chs))
+        merged.append(item)
+        seen_ids.add(item["id"])
+    for t in extra_terms:
+        if t["id"] not in seen_ids:
+            merged.append(t.copy())
+            seen_ids.add(t["id"])
+    return merged
+
+
 def build_terms_json(book_id: str = BOOK_ID) -> list[dict]:
     book = get_book_config(book_id)
     terms: list[dict] = []
     seen_en: set[str] = set()
     seen_ids: set[str] = set()
 
-    curated = (CURATED_CH06_TERMS + CURATED_CH05_TERMS) if book_id == BOOK_ID else book.get("curated_terms", [])
+    curated = _all_fmo_curated_terms() if book_id == BOOK_ID else book.get("curated_terms", [])
     for t in curated:
         terms.append(t.copy())
         seen_en.add(t["en"].lower())
@@ -652,7 +678,7 @@ def assemble_chapter(chapter_id: str = "ch06", book_id: str = BOOK_ID) -> None:
         for blk in stitched
     ]
     terms = build_terms_json(book_id)
-    curated_ids = {t["id"] for t in (CURATED_CH06_TERMS + CURATED_CH05_TERMS)}
+    curated_ids = {t["id"] for t in _all_fmo_curated_terms()}
     tag_candidates = [t for t in terms if chapter_id in t["chapter_ids"]
                       and (book_id != BOOK_ID or t["id"] in curated_ids)]
 

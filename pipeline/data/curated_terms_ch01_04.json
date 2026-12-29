@@ -1,0 +1,962 @@
+{
+  "new_terms": [
+    {
+      "id": "term_standard_tread_tractor",
+      "en": "Standard-Tread Tractor",
+      "zh": "标准轮距拖拉机",
+      "aliases": [
+        "standard tread tractor",
+        "standard tread tractors",
+        "standard-tread tractor"
+      ],
+      "pages": [
+        5,
+        6
+      ],
+      "chapter_ids": [
+        "ch01"
+      ],
+      "note": "采用适合一般田间作业的轮距布置，主要用于耕地、牵引和运输。"
+    },
+    {
+      "id": "term_row_crop_tractor",
+      "en": "Row-Crop Tractor",
+      "zh": "中耕拖拉机",
+      "aliases": [
+        "row-crop tractor",
+        "row-crop tractors",
+        "row crop tractor"
+      ],
+      "pages": [
+        6
+      ],
+      "chapter_ids": [
+        "ch01"
+      ],
+      "note": "轮距可按作物行距调整，使车轮沿行间通过并便于中耕作业。"
+    },
+    {
+      "id": "term_high_clearance_tractor",
+      "en": "High-Clearance Tractor",
+      "zh": "高地隙拖拉机",
+      "aliases": [
+        "high-clearance tractor",
+        "high-clearance tractors",
+        "high clearance tractor"
+      ],
+      "pages": [
+        7,
+        8
+      ],
+      "chapter_ids": [
+        "ch01"
+      ],
+      "note": "通过提高车体离地间隙，使拖拉机越过较高作物而减少碰伤。"
+    },
+    {
+      "id": "term_front_wheel_auxiliary_drive",
+      "en": "Front-Wheel Auxiliary Drive",
+      "zh": "前轮辅助驱动",
+      "aliases": [
+        "front-wheel auxiliary drive",
+        "front wheel auxiliary drive",
+        "auxiliary drive"
+      ],
+      "pages": [
+        7,
+        10
+      ],
+      "chapter_ids": [
+        "ch01"
+      ],
+      "note": "在以后轮为主驱动的拖拉机上向前轮供给动力，以提高附着条件较差时的牵引力。"
+    },
+    {
+      "id": "term_articulated_steering",
+      "en": "Articulated Steering",
+      "zh": "铰接转向",
+      "aliases": [
+        "articulated arrangement",
+        "articulated steering"
+      ],
+      "pages": [
+        8,
+        11
+      ],
+      "chapter_ids": [
+        "ch01"
+      ],
+      "note": "通过使前后车架绕中央铰点相对偏转，改变拖拉机的行驶方向。"
+    },
+    {
+      "id": "term_compression_ratio",
+      "en": "Compression Ratio",
+      "zh": "压缩比",
+      "aliases": [
+        "compression ratio",
+        "compression ratios"
+      ],
+      "pages": [
+        17,
+        19
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "表示活塞在下止点时的气缸容积与其在上止点时的气缸容积之比。"
+    },
+    {
+      "id": "term_four_stroke_cycle",
+      "en": "Four-Stroke Cycle",
+      "zh": "四冲程循环",
+      "aliases": [
+        "four-stroke cycle",
+        "four stroke cycle"
+      ],
+      "pages": [
+        17,
+        22
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "曲轴每转两圈，活塞依次完成进气、压缩、做功和排气四个冲程。"
+    },
+    {
+      "id": "term_engine_displacement",
+      "en": "Engine Displacement",
+      "zh": "发动机排量",
+      "aliases": [
+        "engine displacement",
+        "piston displacement"
+      ],
+      "pages": [
+        19
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "等于各缸活塞从上止点到下止点扫过的容积总和。"
+    },
+    {
+      "id": "term_indicated_horsepower",
+      "en": "Indicated Horsepower",
+      "zh": "指示马力",
+      "aliases": [
+        "indicated horsepower"
+      ],
+      "pages": [
+        18
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "根据缸内气体对活塞所做的净功计算，用于表示扣除机械损失前的发动机功率。"
+    },
+    {
+      "id": "term_brake_horsepower",
+      "en": "Brake Horsepower",
+      "zh": "制动马力",
+      "aliases": [
+        "brake horsepower",
+        "flywheel horsepower"
+      ],
+      "pages": [
+        18
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "在发动机输出端用测功机测得，根据实测扭矩和转速计算有效功率。"
+    },
+    {
+      "id": "term_drawbar_power",
+      "en": "Drawbar Power",
+      "zh": "牵引功率",
+      "aliases": [
+        "drawbar power",
+        "drawbar horsepower"
+      ],
+      "pages": [
+        19
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "等于牵引杆上的牵引力乘以拖拉机的实际前进速度。"
+    },
+    {
+      "id": "term_wheel_slip",
+      "en": "Wheel Slip",
+      "zh": "驱动轮滑转",
+      "aliases": [
+        "wheel slip",
+        "wheel slippage",
+        "excessive slippage"
+      ],
+      "pages": [
+        19
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "驱动轮转过的理论距离超过实际前进距离，滑转过大会降低牵引效率。"
+    },
+    {
+      "id": "term_turbocharger",
+      "en": "Turbocharger",
+      "zh": "涡轮增压器",
+      "aliases": [
+        "turbocharger",
+        "turbochargers",
+        "turbocharged",
+        "turbo-charged"
+      ],
+      "pages": [
+        16,
+        25,
+        27
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "利用排气驱动涡轮带动压气机，提高进气压力并增加气缸充气量。"
+    },
+    {
+      "id": "term_intercooler",
+      "en": "Intercooler",
+      "zh": "中冷器",
+      "aliases": [
+        "intercooler",
+        "intercoolers"
+      ],
+      "pages": [
+        26,
+        27
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "在增压空气进入气缸前降低其温度，提高同一压力下的进气密度。"
+    },
+    {
+      "id": "term_oil_bath_air_cleaner",
+      "en": "Oil-Bath Air Cleaner",
+      "zh": "油浴式空气滤清器",
+      "aliases": [
+        "oil bath air cleaner",
+        "oil-bath air cleaner"
+      ],
+      "pages": [
+        25
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "利用油浴和沾油滤网截留进气中的尘粒，减少气缸磨损。"
+    },
+    {
+      "id": "term_carburetor",
+      "en": "Carburetor",
+      "zh": "化油器",
+      "aliases": [
+        "carburetor",
+        "carburetors",
+        "gasoline carburetor"
+      ],
+      "pages": [
+        30,
+        33,
+        34,
+        48,
+        49,
+        50
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "利用气流形成的压差计量燃料，使燃料与进气混合后送入气缸。"
+    },
+    {
+      "id": "term_engine_governor",
+      "en": "Engine Governor",
+      "zh": "发动机调速器",
+      "aliases": [
+        "engine governor",
+        "diesel engine governor",
+        "vacuum governor",
+        "centrifugal governor"
+      ],
+      "pages": [
+        34,
+        35,
+        45
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "随转速和负荷变化自动调节节气门开度或供油量，使发动机维持设定转速。"
+    },
+    {
+      "id": "term_fuel_transfer_pump",
+      "en": "Fuel Transfer Pump",
+      "zh": "输油泵",
+      "aliases": [
+        "fuel transfer pump",
+        "fuel transfer pumps"
+      ],
+      "pages": [
+        38,
+        40
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "从油箱抽取柴油并维持低压供油，使燃油经滤清器到达喷油泵。"
+    },
+    {
+      "id": "term_fuel_injection_pump",
+      "en": "Fuel Injection Pump",
+      "zh": "喷油泵",
+      "aliases": [
+        "fuel injection pump",
+        "injection pump",
+        "injection pumps",
+        "in-line injection pump",
+        "distributor injection pump"
+      ],
+      "pages": [
+        40,
+        41,
+        42
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "对柴油加压并控制供油量与供油时刻，使各缸按工作顺序获得燃油。"
+    },
+    {
+      "id": "term_fuel_injection_nozzle",
+      "en": "Fuel Injection Nozzle",
+      "zh": "喷油嘴",
+      "aliases": [
+        "fuel injection nozzle",
+        "injection nozzle",
+        "injection nozzles"
+      ],
+      "pages": [
+        43,
+        44,
+        45
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "燃油达到开启压力时，针阀开启并使高压柴油经喷孔雾化。"
+    },
+    {
+      "id": "term_aneroid",
+      "en": "Aneroid",
+      "zh": "增压供油补偿器",
+      "aliases": [
+        "aneroid"
+      ],
+      "pages": [
+        44,
+        45
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "感受进气增压压力并限制低增压时的供油量，以减少加速时的黑烟。"
+    },
+    {
+      "id": "term_lp_gas_converter",
+      "en": "LP-Gas Converter",
+      "zh": "液化石油气减压汽化器",
+      "aliases": [
+        "lp-gas converter",
+        "lp gas converter"
+      ],
+      "pages": [
+        48
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "利用发动机冷却液的热量使液化石油气汽化，并降压后供给化油器。"
+    },
+    {
+      "id": "term_full_force_feed_lubrication",
+      "en": "Full Force-Feed Lubrication",
+      "zh": "全压力润滑",
+      "aliases": [
+        "force feed lubricating system",
+        "full internal force feed lubricating system",
+        "force-feed lubrication"
+      ],
+      "pages": [
+        50,
+        51
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "由机油泵建立压力，经发动机内部油道将机油送至各主要摩擦部位。"
+    },
+    {
+      "id": "term_cooling_system_thermostat",
+      "en": "Cooling-System Thermostat",
+      "zh": "冷却系统节温器",
+      "aliases": [
+        "cooling-system thermostat",
+        "thermostat",
+        "thermostats"
+      ],
+      "pages": [
+        59
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "随冷却液温度改变通往散热器的流量，使发动机较快升温并维持工作温度。"
+    },
+    {
+      "id": "term_alternator",
+      "en": "Alternator",
+      "zh": "交流发电机",
+      "aliases": [
+        "alternator",
+        "alternators"
+      ],
+      "pages": [
+        63,
+        64
+      ],
+      "chapter_ids": [
+        "ch02"
+      ],
+      "note": "由发动机驱动产生交流电，经整流后向车载电路供电并给蓄电池充电。"
+    },
+    {
+      "id": "term_disk_clutch",
+      "en": "Disk Clutch",
+      "zh": "盘式离合器",
+      "aliases": [
+        "disk clutch",
+        "disk type clutch",
+        "disk type clutches"
+      ],
+      "pages": [
+        70,
+        71,
+        72
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "将摩擦盘压紧在驱动面上以传递扭矩，松开压紧力即可切断动力。"
+    },
+    {
+      "id": "term_overrunning_clutch",
+      "en": "Overrunning Clutch",
+      "zh": "超越离合器",
+      "aliases": [
+        "overrunning clutch",
+        "overrunning clutches",
+        "sprag-type overrunning clutches"
+      ],
+      "pages": [
+        72,
+        73
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "在主动件带动从动件时锁合，从动件超速时释放，防止负载反拖动力源。"
+    },
+    {
+      "id": "term_cone_clutch",
+      "en": "Cone Clutch",
+      "zh": "锥式离合器",
+      "aliases": [
+        "cone clutch",
+        "cone clutches",
+        "cone-type clutch"
+      ],
+      "pages": [
+        72,
+        73
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "用轴向力压合内外锥形摩擦面，依靠锥面间的摩擦传递扭矩。"
+    },
+    {
+      "id": "term_sliding_gear_transmission",
+      "en": "Sliding Gear Transmission",
+      "zh": "滑动齿轮式变速器",
+      "aliases": [
+        "sliding gear transmission",
+        "sliding gear transmissions"
+      ],
+      "pages": [
+        74,
+        75,
+        76
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "换挡时使齿轮沿轴向滑移，与选定齿轮直接啮合以改变传动比。"
+    },
+    {
+      "id": "term_collar_shift_transmission",
+      "en": "Collar-Shift Transmission",
+      "zh": "啮合套换挡变速器",
+      "aliases": [
+        "collar shift transmission",
+        "shifter collar"
+      ],
+      "pages": [
+        76
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "各挡齿轮保持常啮合，滑动啮合套将选定齿轮锁到轴上以传递扭矩。"
+    },
+    {
+      "id": "term_synchronizer",
+      "en": "Synchronizer",
+      "zh": "同步器",
+      "aliases": [
+        "synchronizer",
+        "plain synchronizer"
+      ],
+      "pages": [
+        77
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "在接合齿进入啮合前，利用摩擦使待接合齿轮与轴的转速趋于一致。"
+    },
+    {
+      "id": "term_planetary_gearset",
+      "en": "Planetary Gearset",
+      "zh": "行星齿轮组",
+      "aliases": [
+        "planetary system",
+        "two-speed planetary system",
+        "planetary gears"
+      ],
+      "pages": [
+        80,
+        88,
+        89
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "由太阳轮、行星轮、行星架和齿圈组成，可通过约束不同构件取得所需传动比。"
+    },
+    {
+      "id": "term_fluid_coupling",
+      "en": "Fluid Coupling",
+      "zh": "液力偶合器",
+      "aliases": [
+        "fluid coupling",
+        "fluid couplings"
+      ],
+      "pages": [
+        81
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "泵轮使工作液循环并推动涡轮，利用两轮之间的转速差平顺地传递扭矩。"
+    },
+    {
+      "id": "term_torque_converter",
+      "en": "Torque Converter",
+      "zh": "液力变矩器",
+      "aliases": [
+        "torque converter",
+        "torque converters"
+      ],
+      "pages": [
+        82
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "利用导轮改变涡轮回流方向，在泵轮与涡轮转速差较大时提高输出扭矩。"
+    },
+    {
+      "id": "term_hydrostatic_drive",
+      "en": "Hydrostatic Drive",
+      "zh": "静液压传动",
+      "aliases": [
+        "hydrostatic drive",
+        "hydrostatic drives"
+      ],
+      "pages": [
+        82,
+        83,
+        84
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "以容积式液压泵驱动液压马达，并通过改变泵或马达排量调节传动比。"
+    },
+    {
+      "id": "term_swashplate",
+      "en": "Swashplate",
+      "zh": "斜盘",
+      "aliases": [
+        "swashplate",
+        "swashplates",
+        "swash plate"
+      ],
+      "pages": [
+        83,
+        106
+      ],
+      "chapter_ids": [
+        "ch03",
+        "ch04"
+      ],
+      "note": "借倾斜工作面使轴向柱塞往复运动，改变倾角即可调节柱塞行程和排量。"
+    },
+    {
+      "id": "term_limited_slip_differential",
+      "en": "Limited-Slip Differential",
+      "zh": "限滑差速器",
+      "aliases": [
+        "limited slip differential",
+        "limited slip differentials",
+        "limited-slip differential"
+      ],
+      "pages": [
+        86
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "允许转弯时两侧车轮差速，并在一侧打滑时维持另一侧的驱动扭矩。"
+    },
+    {
+      "id": "term_final_drive",
+      "en": "Final Drive",
+      "zh": "最终传动",
+      "aliases": [
+        "final drive",
+        "final drives",
+        "chain final drive"
+      ],
+      "pages": [
+        87,
+        88,
+        89,
+        90
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "在动力传至驱动轮前完成末级减速增扭，可采用齿轮或链条传动。"
+    },
+    {
+      "id": "term_transmission_driven_pto",
+      "en": "Transmission-Driven PTO",
+      "zh": "变速器驱动式动力输出",
+      "aliases": [
+        "transmission driven pto",
+        "transmission-driven pto"
+      ],
+      "pages": [
+        92
+      ],
+      "chapter_ids": [
+        "ch03"
+      ],
+      "note": "动力输出轴从主离合器下游的变速器取力，分离主离合器即切断其动力。"
+    },
+    {
+      "id": "term_open_center_hydraulic_system",
+      "en": "Open-Center Hydraulic System",
+      "zh": "开中心式液压系统",
+      "aliases": [
+        "open-center hydraulic system",
+        "open-center system",
+        "open center system"
+      ],
+      "pages": [
+        100,
+        101
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "控制阀处于中位时，泵流量经阀以低压回油，换向后才流向执行元件。"
+    },
+    {
+      "id": "term_closed_center_hydraulic_system",
+      "en": "Closed-Center Hydraulic System",
+      "zh": "闭中心式液压系统",
+      "aliases": [
+        "closed-center hydraulic system",
+        "closed-center system",
+        "closed center system"
+      ],
+      "pages": [
+        101,
+        102,
+        103
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "控制阀处于中位时关闭供油通路，系统保持待命压力并按需提供流量。"
+    },
+    {
+      "id": "term_hydraulic_accumulator",
+      "en": "Hydraulic Accumulator",
+      "zh": "液压蓄能器",
+      "aliases": [
+        "accumulator",
+        "hydraulic accumulator"
+      ],
+      "pages": [
+        101,
+        102
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "储存受压油液的能量，可在泵卸荷或用油量突然增加时向系统补充流量。"
+    },
+    {
+      "id": "term_positive_displacement_pump",
+      "en": "Positive-Displacement Pump",
+      "zh": "容积式泵",
+      "aliases": [
+        "positive-displacement pump",
+        "positive-displacement pumps",
+        "positive displacement pump"
+      ],
+      "pages": [
+        104
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "借工作腔容积的周期变化吸入并排出油液，理论流量由排量和转速决定。"
+    },
+    {
+      "id": "term_variable_displacement_pump",
+      "en": "Variable-Displacement Pump",
+      "zh": "变量泵",
+      "aliases": [
+        "variable-displacement pump",
+        "variable displacement pump"
+      ],
+      "pages": [
+        83,
+        102,
+        103
+      ],
+      "chapter_ids": [
+        "ch03",
+        "ch04"
+      ],
+      "note": "通过调节每转排出的油液容积，在转速不变时改变泵的供油流量。"
+    },
+    {
+      "id": "term_vane_pump",
+      "en": "Vane Pump",
+      "zh": "叶片泵",
+      "aliases": [
+        "vane pump",
+        "vane pumps",
+        "balanced vane pump",
+        "unbalanced vane pump"
+      ],
+      "pages": [
+        105,
+        106
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "利用转子槽内滑动的叶片分隔工作腔，通过腔体容积变化完成吸油和排油。"
+    },
+    {
+      "id": "term_axial_piston_pump",
+      "en": "Axial Piston Pump",
+      "zh": "轴向柱塞泵",
+      "aliases": [
+        "axial piston pump",
+        "inline axial piston pump"
+      ],
+      "pages": [
+        106
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "柱塞大致沿驱动轴方向排列，以往复运动改变工作腔容积并输送压力油。"
+    },
+    {
+      "id": "term_hydraulic_reservoir",
+      "en": "Hydraulic Reservoir",
+      "zh": "液压油箱",
+      "aliases": [
+        "hydraulic reservoir",
+        "hydraulic reservoirs"
+      ],
+      "pages": [
+        107
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "为液压泵储备油液并容纳系统回油，同时为散热和气泡逸出提供空间。"
+    },
+    {
+      "id": "term_directional_control_valve",
+      "en": "Direction-Control Valve",
+      "zh": "方向控制阀",
+      "aliases": [
+        "direction-control valve",
+        "direction-control valves",
+        "directional control valve",
+        "spool valve"
+      ],
+      "pages": [
+        108,
+        109
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "通过切换压力口、执行元件油口和回油口的连通关系，控制执行元件的运动方向。"
+    },
+    {
+      "id": "term_flow_control_valve",
+      "en": "Flow-Control Valve",
+      "zh": "流量控制阀",
+      "aliases": [
+        "flow-control valve",
+        "flow-control valves",
+        "flow control valve"
+      ],
+      "pages": [
+        108,
+        109,
+        110
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "通过调节油路流量控制液压缸或液压马达的运动速度。"
+    },
+    {
+      "id": "term_pressure_relief_valve",
+      "en": "Pressure Relief Valve",
+      "zh": "溢流阀",
+      "aliases": [
+        "relief valve",
+        "direct-acting relief valve",
+        "pressure relief valve"
+      ],
+      "pages": [
+        109,
+        110
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "当入口压力达到设定值时开启旁通油路，使油液回流并限制系统压力。"
+    },
+    {
+      "id": "term_double_acting_cylinder",
+      "en": "Double-Acting Cylinder",
+      "zh": "双作用液压缸",
+      "aliases": [
+        "double-acting cylinder",
+        "double-acting cylinders",
+        "double acting cylinder"
+      ],
+      "pages": [
+        114,
+        115
+      ],
+      "chapter_ids": [
+        "ch04"
+      ],
+      "note": "活塞两侧均可交替通入压力油，使活塞杆在伸出和缩回时均能主动施力。"
+    }
+  ],
+  "shared_existing_chapters": {
+    "term_air_restriction_indicator": [
+      "ch02"
+    ],
+    "term_choke": [
+      "ch02"
+    ],
+    "term_crankcase": [
+      "ch02"
+    ],
+    "term_differential_lock": [
+      "ch03"
+    ],
+    "term_drawbar": [
+      "ch02",
+      "ch03",
+      "ch04"
+    ],
+    "term_excess_flow_valve": [
+      "ch02"
+    ],
+    "term_glow_plugs": [
+      "ch02"
+    ],
+    "term_high_low_shift": [
+      "ch03"
+    ],
+    "term_independent_pto": [
+      "ch03"
+    ],
+    "term_pressure_plate": [
+      "ch03"
+    ],
+    "term_pto": [
+      "ch03",
+      "ch04"
+    ],
+    "term_remote_cylinder": [
+      "ch04"
+    ],
+    "term_starting_fluid": [
+      "ch02"
+    ],
+    "term_synchronized_transmission": [
+      "ch03"
+    ],
+    "term_throw_out_bearing": [
+      "ch03"
+    ],
+    "term_tread_width": [
+      "ch01"
+    ],
+    "term_two_stage_clutch": [
+      "ch03"
+    ],
+    "term_vapor_liquid_valves": [
+      "ch02"
+    ]
+  }
+}
