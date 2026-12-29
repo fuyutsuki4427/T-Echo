@@ -23,8 +23,8 @@ CURATED_CH06_TERMS: list[dict] = [
         "en": "Power Takeoff (PTO)",
         "zh": "动力输出轴（PTO）",
         "aliases": ["PTO", "power takeoff", "PTO shaft"],
-        "pages": [90, 93, 155, 165, 166, 167, 168],
-        "chapter_ids": ["ch06"],
+        "pages": [90, 93, 128, 129, 150, 155, 165, 166, 167, 168],
+        "chapter_ids": ["ch05", "ch06"],
         "note": "将发动机动力传递至农机具的输出轴，常见标准转速 540 / 1000 rpm。",
     },
     {
@@ -32,8 +32,8 @@ CURATED_CH06_TERMS: list[dict] = [
         "en": "Rockshaft",
         "zh": "提升轴（摇臂轴）",
         "aliases": ["rockshaft", "rockshaft control lever", "rockshaft selector"],
-        "pages": [153, 155, 163, 164],
-        "chapter_ids": ["ch06"],
+        "pages": [130, 131, 133, 135, 153, 155, 163, 164],
+        "chapter_ids": ["ch05", "ch06"],
         "note": "三点悬挂液压提升机构的主轴，用于升降机具并传递牵引力/深度控制。",
     },
     {
@@ -86,8 +86,8 @@ CURATED_CH06_TERMS: list[dict] = [
         "en": "Weight Transfer",
         "zh": "重量转移",
         "aliases": ["weight transfer", "weight transfer pressure gauge"],
-        "pages": [155, 164],
-        "chapter_ids": ["ch06"],
+        "pages": [132, 137, 138, 139, 150, 155, 164],
+        "chapter_ids": ["ch05", "ch06"],
         "note": "通过悬挂机构将部分机具与前桥重量转移至后驱动轮，以增大附着牵引力。",
     },
     {
@@ -95,8 +95,8 @@ CURATED_CH06_TERMS: list[dict] = [
         "en": "Automatic Draft Control",
         "zh": "自动牵引力控制（力调节）",
         "aliases": ["draft control", "draft response", "automatic draft control"],
-        "pages": [163, 164],
-        "chapter_ids": ["ch06"],
+        "pages": [133, 134, 135, 163, 164],
+        "chapter_ids": ["ch05", "ch06"],
         "note": "根据土壤阻力和耕深变化自动微调机具高度，使拖拉机保持相对恒定的牵引负荷。",
     },
     {
@@ -245,9 +245,218 @@ CURATED_CH06_TERMS: list[dict] = [
     },
 ]
 
+# High-value Chapter 5 technical terms (curated engineering Chinese + brief notes)
+CURATED_CH05_TERMS: list[dict] = [
+    {
+        "id": "term_hydrostatic_steering",
+        "en": "Hydrostatic Steering",
+        "zh": "全液压转向（静液压转向）",
+        "aliases": ["hydrostatic steering", "hydrostatic steering system", "hydrostatic power steering"],
+        "pages": [122, 124, 125, 126, 150],
+        "chapter_ids": ["ch05"],
+        "note": "取消方向盘与前轮之间的机械转向轴和转向器，完全通过液压油路和计量泵实现转向控制。",
+    },
+    {
+        "id": "term_hydraulic_assist_steering",
+        "en": "Hydraulic Assist Steering",
+        "zh": "液压助力转向",
+        "aliases": ["hydraulic assist steering", "hydraulic assist power steering"],
+        "pages": [122, 123, 124, 150],
+        "chapter_ids": ["ch05"],
+        "note": "保留方向盘与前轮之间的机械连杆，同时利用液压执行器提供转向助力；失压时仍可手动转向。",
+    },
+    {
+        "id": "term_manual_steering",
+        "en": "Manual Steering",
+        "zh": "手动转向",
+        "aliases": ["manual steering"],
+        "pages": [122, 123],
+        "chapter_ids": ["ch05"],
+        "note": "不带液压助力的纯机械转向系统，由操作者提供全部转向力，常见于老式或小型拖拉机。",
+    },
+    {
+        "id": "term_worm_gear_ball_nut",
+        "en": "Worm Gear and Ball Nut",
+        "zh": "转向蜗杆与滚珠螺母",
+        "aliases": ["worm gear", "ball nut"],
+        "pages": [122, 123],
+        "chapter_ids": ["ch05"],
+        "note": "手动转向器壳体内的核心传动副，将方向盘旋转运动转化为转向摇臂的摆动。",
+    },
+    {
+        "id": "term_bell_crank",
+        "en": "Bell Crank",
+        "zh": "转向摇臂",
+        "aliases": ["bell crank"],
+        "pages": [122, 123],
+        "chapter_ids": ["ch05"],
+        "note": "宽前桥拖拉机上连接转向直拉杆与左右横拉杆的转角传动臂。",
+    },
+    {
+        "id": "term_tie_rod",
+        "en": "Tie Rod",
+        "zh": "转向横拉杆",
+        "aliases": ["tie rod", "tie rods"],
+        "pages": [122, 123, 141, 150],
+        "chapter_ids": ["ch05"],
+        "note": "将转向摇臂的横向运动传递至两侧转向节臂；调整宽前桥轮距后必须同步调整横拉杆长度。",
+    },
+    {
+        "id": "term_drag_link",
+        "en": "Drag Link",
+        "zh": "转向直拉杆（纵拉杆）",
+        "aliases": ["drag link"],
+        "pages": [122, 141],
+        "chapter_ids": ["ch05"],
+        "note": "将转向器输出运动传递至转向摇臂或前桥转向臂的连杆。",
+    },
+    {
+        "id": "term_band_brake",
+        "en": "Band Brake",
+        "zh": "带式制动器",
+        "aliases": ["band brake", "band brakes"],
+        "pages": [125, 126],
+        "chapter_ids": ["ch05"],
+        "note": "外缩式制动器，通过紧箍在制动鼓外圆周上的摩擦制动带实现制动。",
+    },
+    {
+        "id": "term_shoe_brake",
+        "en": "Shoe Brake",
+        "zh": "蹄式制动器",
+        "aliases": ["shoe brake", "shoe brakes"],
+        "pages": [125, 126],
+        "chapter_ids": ["ch05"],
+        "note": "内张式制动器，由两个带摩擦片的弧形制动蹄向外撑紧制动鼓内壁产生制动力。",
+    },
+    {
+        "id": "term_disk_brake",
+        "en": "Disk Brake",
+        "zh": "盘式制动器",
+        "aliases": ["disk brake", "disk brakes"],
+        "pages": [126, 127],
+        "chapter_ids": ["ch05"],
+        "note": "通过摩擦盘与压盘压紧实现制动，散热与自调性能好，现代大中型拖拉机常用湿式盘式制动。",
+    },
+    {
+        "id": "term_drawbar",
+        "en": "Drawbar",
+        "zh": "牵引杆",
+        "aliases": ["drawbar", "drawbars", "swinging drawbar", "fixed drawbar"],
+        "pages": [122, 127, 128, 129, 150],
+        "chapter_ids": ["ch05"],
+        "note": "用于牵引式机具挂接的拖拉机牵引梁；挂接 PTO 驱动机具时须固定牵引杆以防干涉传动轴。",
+    },
+    {
+        "id": "term_three_point_hitch",
+        "en": "Three-Point Hitch",
+        "zh": "三点悬挂装置",
+        "aliases": ["three-point hitch", "3-point hitch"],
+        "pages": [130, 131, 132, 133, 136, 137, 138, 150],
+        "chapter_ids": ["ch05"],
+        "note": "由两根下拉杆和一根中央上拉杆构成的标准化农机具悬挂系统，分为 I/II/III/IV 类。",
+    },
+    {
+        "id": "term_draft_link",
+        "en": "Draft Link",
+        "zh": "下拉杆",
+        "aliases": ["draft link", "draft links"],
+        "pages": [130, 131, 132, 133],
+        "chapter_ids": ["ch05"],
+        "note": "三点悬挂下方两条承载牵引拉力的拉杆，可配伸缩端或铰接端以便快速对准机具。",
+    },
+    {
+        "id": "term_sway_blocks",
+        "en": "Sway Blocks and Chains",
+        "zh": "防摆块与防摆链",
+        "aliases": ["sway blocks", "sway block", "sway chains", "sway chain"],
+        "pages": [131, 132, 150],
+        "chapter_ids": ["ch05"],
+        "note": "限制三点悬挂机具升至运输位置时的左右横向摆动，防止刮碰后轮轮胎。",
+    },
+    {
+        "id": "term_position_control",
+        "en": "Position Control",
+        "zh": "位置控制（位调节）",
+        "aliases": ["position control", "position response"],
+        "pages": [134, 135],
+        "chapter_ids": ["ch05"],
+        "note": "保持机具相对拖拉机的恒定高度位置，适用于平地作业、播种或后置刮土铲等工况。",
+    },
+    {
+        "id": "term_load_and_depth_control",
+        "en": "Load-and-Depth Control",
+        "zh": "力位综合控制",
+        "aliases": ["load-and-depth control", "load and depth control"],
+        "pages": [134, 135],
+        "chapter_ids": ["ch05"],
+        "note": "兼顾牵引力传感与位置高度控制，避免纯力调节在松软或坚硬土质中耕深剧烈波动。",
+    },
+    {
+        "id": "term_quick_attaching_coupler",
+        "en": "Quick-Attaching Coupler",
+        "zh": "快速挂接器",
+        "aliases": ["quick-attaching coupler", "quick attaching coupler", "quick coupler"],
+        "pages": [135, 136, 137],
+        "chapter_ids": ["ch05"],
+        "note": "装于三点悬挂后端的门形快挂架，操作者无需下车即可完成大型机具的挂接与脱开。",
+    },
+    {
+        "id": "term_tread_width",
+        "en": "Tread Width",
+        "zh": "轮距",
+        "aliases": ["tread width", "tread setting", "tread adjustment"],
+        "pages": [139, 140, 141, 146, 150],
+        "chapter_ids": ["ch05"],
+        "note": "左右车轮中心面之间的距离，可根据作物行距通过翻转轮辐、轮辋夹钳或齿条齿轮等方式调整。",
+    },
+    {
+        "id": "term_ballast",
+        "en": "Ballast",
+        "zh": "配重",
+        "aliases": ["ballast", "liquid ballast", "wheel weights", "frame weights", "front weighting"],
+        "pages": [122, 144, 145, 150],
+        "chapter_ids": ["ch05"],
+        "note": "通过轮胎充液或加装铸铁车轮/车架配重增大附着重量、抑制打滑；轻负荷作业时应拆除多余配重以防压实土壤。",
+    },
+    {
+        "id": "term_dual_rear_tires",
+        "en": "Dual Rear Tires",
+        "zh": "后轮双胎",
+        "aliases": ["dual rear tires", "dual rear wheels", "dual tires", "dual wheels"],
+        "pages": [145, 146, 150],
+        "chapter_ids": ["ch05"],
+        "note": "后桥每侧并装两条轮胎以增大接地面积、分散载荷并减轻土壤压实，但应避免极小半径急转弯。",
+    },
+    {
+        "id": "term_rops",
+        "en": "Rollover Protective Structure (ROPS)",
+        "zh": "翻车保护结构（ROPS / 防翻架）",
+        "aliases": ["rollover protective structure", "roll bar", "roll bars", "Roll-Gard"],
+        "pages": [147, 148, 149, 150],
+        "chapter_ids": ["ch05"],
+        "note": "拖拉机倾翻时保护操作者生存空间的防翻架或安全驾驶室；安全带仅在配备 ROPS 时方可使用。",
+    },
+]
+
 # Known index translation fixes from the original book appendix
 INDEX_ZH_FIXES = {
     "Accumulator system": "蓄能器系统",
+    "Band brakes": "带式制动器",
+    "Brake systems, methods": "制动系统与制动方式",
+    "Disk brakes": "盘式制动器",
+    "Double-acting actuator": "双作用执行器",
+    "Draft-response": "牵引力响应控制",
+    "Draft-response control": "牵引力响应控制（力调节）",
+    "Frame weighting": "车架配重",
+    "Fresh-air circulation": "新风循环",
+    "Hitch dimensions": "悬挂尺寸标准",
+    "Hydrostatic steering system": "全液压转向系统",
+    "Locking hubs": "锁紧轮毂",
+    "Manual brakes": "手动制动器",
+    "Manual steering": "手动转向",
+    "Noise-level reduction": "降噪设计",
+    "Operating safety": "操作安全",
+    "Suction control": "入土吸力控制",
 }
 
 
@@ -300,7 +509,7 @@ def build_terms_json(book_id: str = BOOK_ID) -> list[dict]:
     seen_en: set[str] = set()
     seen_ids: set[str] = set()
 
-    curated = CURATED_CH06_TERMS if book_id == BOOK_ID else book.get("curated_terms", [])
+    curated = (CURATED_CH06_TERMS + CURATED_CH05_TERMS) if book_id == BOOK_ID else book.get("curated_terms", [])
     for t in curated:
         terms.append(t.copy())
         seen_en.add(t["en"].lower())
@@ -443,9 +652,9 @@ def assemble_chapter(chapter_id: str = "ch06", book_id: str = BOOK_ID) -> None:
         for blk in stitched
     ]
     terms = build_terms_json(book_id)
-    curated_ids = {t["id"] for t in CURATED_CH06_TERMS}
+    curated_ids = {t["id"] for t in (CURATED_CH06_TERMS + CURATED_CH05_TERMS)}
     tag_candidates = [t for t in terms if chapter_id in t["chapter_ids"]
-                      and (not ch06 or t["id"] in curated_ids)]
+                      and (book_id != BOOK_ID or t["id"] in curated_ids)]
 
     final_blocks: list[dict] = []
     first_block_per_section: dict[str, str] = {}
