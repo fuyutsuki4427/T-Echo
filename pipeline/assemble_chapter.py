@@ -504,28 +504,30 @@ def assign_ch06_section(block: dict, state: dict) -> str:
 
 
 def _load_extra_curated_terms() -> tuple[list[dict], dict[str, list[str]]]:
-    data_path = Path(__file__).resolve().parent / "data" / "curated_terms_ch01_04.json"
-    if not data_path.exists():
-        return [], {}
-    payload = json.loads(data_path.read_text(encoding="utf-8"))
-    return list(payload.get("new_terms", [])), dict(payload.get("shared_existing_chapters", {}))
+    data_dir = Path(__file__).resolve().parent / "data"
+    new_terms: list[dict] = []
+    shared_chapters: dict[str, list[str]] = {}
+    for data_path in sorted(data_dir.glob("curated_terms_*.json")):
+        payload = json.loads(data_path.read_text(encoding="utf-8"))
+        new_terms.extend(payload.get("new_terms") or payload.get("terms") or [])
+        for tid, chs in (payload.get("shared_existing_chapters") or {}).items():
+            shared_chapters[tid] = sorted(set(shared_chapters.get(tid, [])) | set(chs))
+    return new_terms, shared_chapters
 
 
 def _all_fmo_curated_terms() -> list[dict]:
     extra_terms, shared_chapters = _load_extra_curated_terms()
     merged: list[dict] = []
     seen_ids: set[str] = set()
-    for t in CURATED_CH06_TERMS + CURATED_CH05_TERMS:
+    for t in CURATED_CH06_TERMS + CURATED_CH05_TERMS + extra_terms:
+        if t["id"] in seen_ids:
+            continue
         item = t.copy()
         extra_chs = shared_chapters.get(item["id"])
         if extra_chs:
             item["chapter_ids"] = sorted(set(item.get("chapter_ids", [])) | set(extra_chs))
         merged.append(item)
         seen_ids.add(item["id"])
-    for t in extra_terms:
-        if t["id"] not in seen_ids:
-            merged.append(t.copy())
-            seen_ids.add(t["id"])
     return merged
 
 

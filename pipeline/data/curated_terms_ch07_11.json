@@ -1,0 +1,836 @@
+{
+  "new_terms": [
+    {
+      "id": "term_swinging_drawbar",
+      "en": "Swinging Drawbar",
+      "zh": "摆动式牵引杆",
+      "aliases": [
+        "Swing Drawbar",
+        "摆式牵引杆"
+      ],
+      "pages": [
+        181,
+        185
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "牵引杆可在限定范围内横向摆动，并可按机具要求锁定在规定位置。"
+    },
+    {
+      "id": "term_drawbar_height",
+      "en": "Drawbar Height",
+      "zh": "牵引杆高度",
+      "aliases": [
+        "Drawbar Hitch Height",
+        "牵引点高度"
+      ],
+      "pages": [
+        182
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "牵引杆高度决定牵引力作用线的位置，并影响机具姿态和拖拉机纵向稳定性。"
+    },
+    {
+      "id": "term_drawbar_length_adjustment",
+      "en": "Drawbar Length Adjustment",
+      "zh": "牵引杆伸出长度调节",
+      "aliases": [
+        "Drawbar Extension Adjustment"
+      ],
+      "pages": [
+        184,
+        185
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "挂接动力输出驱动机具时，应按规定调整牵引销孔相对动力输出轴端的纵向距离。"
+    },
+    {
+      "id": "term_drawbar_lateral_offset",
+      "en": "Drawbar Lateral Offset",
+      "zh": "牵引杆横向偏置",
+      "aliases": [
+        "Lateral Drawbar Adjustment",
+        "牵引杆横向调节"
+      ],
+      "pages": [
+        185
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "横向偏置改变牵引点相对拖拉机纵向中心线的位置，以适应机具的作业线和挂接几何。"
+    },
+    {
+      "id": "term_drawbar_hitch_pin",
+      "en": "Drawbar Hitch Pin",
+      "zh": "牵引连接销",
+      "aliases": [
+        "Drawbar Pin",
+        "牵引销"
+      ],
+      "pages": [
+        186
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "牵引连接销穿过牵引杆与机具牵引环，并由锁销或同类锁止件防止退出。"
+    },
+    {
+      "id": "term_three_point_hitch_category",
+      "en": "Three-Point Hitch Category",
+      "zh": "三点悬挂类别",
+      "aliases": [
+        "Hitch Category",
+        "三点悬挂联接类别"
+      ],
+      "pages": [
+        187,
+        189
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "悬挂类别规定联接销尺寸和挂点几何，是核对拖拉机、机具及快速挂接器配套性的依据。"
+    },
+    {
+      "id": "term_semi_integral_implement",
+      "en": "Semi-Integral Implement",
+      "zh": "半悬挂式机具",
+      "aliases": [
+        "Semi-Mounted Implement",
+        "半悬挂机具"
+      ],
+      "pages": [
+        191
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "半悬挂式机具的重量由拖拉机挂接点和机具自身的支承轮共同承担。"
+    },
+    {
+      "id": "term_pto_stub_shaft",
+      "en": "PTO Stub Shaft",
+      "zh": "动力输出轴外伸轴端",
+      "aliases": [
+        "PTO Stub",
+        "动力输出短轴"
+      ],
+      "pages": [
+        193,
+        194
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "外伸轴端通过花键与机具传动轴接头传递扭矩，接头须在轴端锁定。"
+    },
+    {
+      "id": "term_telescoping_pto_shaft",
+      "en": "Telescoping PTO Shaft",
+      "zh": "伸缩式动力输出传动轴",
+      "aliases": [
+        "Telescoping Powershaft",
+        "伸缩式机具传动轴"
+      ],
+      "pages": [
+        195
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "传动轴随挂接距离变化而伸缩，在行程两端均需避免顶死或因搭接不足而脱开。"
+    },
+    {
+      "id": "term_pto_master_shield",
+      "en": "PTO Master Shield",
+      "zh": "动力输出轴主防护罩",
+      "aliases": [
+        "PTO Master Guard",
+        "动力输出轴主护罩"
+      ],
+      "pages": [
+        193,
+        194
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "主防护罩遮挡拖拉机侧的动力输出轴端及联接区域，降低人员接触旋转件而被卷入的风险。"
+    },
+    {
+      "id": "term_belt_pulley",
+      "en": "Belt Pulley",
+      "zh": "皮带轮",
+      "aliases": [
+        "Drive Pulley",
+        "传动皮带轮"
+      ],
+      "pages": [
+        197,
+        198
+      ],
+      "chapter_ids": [
+        "ch07"
+      ],
+      "note": "皮带轮通过皮带向机具传递动力，传动能否稳定取决于两带轮的对中和皮带张紧。"
+    },
+    {
+      "id": "term_rim_clamp",
+      "en": "Rim Clamp",
+      "zh": "轮辋夹块",
+      "aliases": [
+        "Wheel Rim Clamp",
+        "轮辋压块"
+      ],
+      "pages": [
+        210
+      ],
+      "chapter_ids": [
+        "ch08"
+      ],
+      "note": "轮辋夹块把轮辋固定在轮盘或支座上，改变其装配位置可调整后轮轮距。"
+    },
+    {
+      "id": "term_rack_and_pinion_wheel_adjustment",
+      "en": "Rack-and-Pinion Wheel Adjustment",
+      "zh": "齿条齿轮式轮距调节",
+      "aliases": [
+        "Rack and Pinion Wheel Adjustment"
+      ],
+      "pages": [
+        210
+      ],
+      "chapter_ids": [
+        "ch08"
+      ],
+      "note": "调节齿轮与车轴上的齿条啮合，使轮毂沿轴向移动至所需位置后再锁紧。"
+    },
+    {
+      "id": "term_adjustable_wheel_hub",
+      "en": "Adjustable Wheel Hub",
+      "zh": "可调式轮毂",
+      "aliases": [
+        "Axially Adjustable Wheel Hub",
+        "轴向可调轮毂"
+      ],
+      "pages": [
+        210
+      ],
+      "chapter_ids": [
+        "ch08"
+      ],
+      "note": "轮毂可沿车轴重新定位，以改变左右车轮中心平面之间的距离。"
+    },
+    {
+      "id": "term_front_wheel_toe_in",
+      "en": "Front-Wheel Toe-In",
+      "zh": "前轮前束",
+      "aliases": [
+        "Front Wheel Toe-In",
+        "前束"
+      ],
+      "pages": [
+        213
+      ],
+      "chapter_ids": [
+        "ch08"
+      ],
+      "note": "前束以两前轮后缘间距减去前缘间距表示，调整时应按规定测量并校正转向横拉杆。"
+    },
+    {
+      "id": "term_engine_lugging",
+      "en": "Engine Lugging",
+      "zh": "发动机低速重载运转",
+      "aliases": [
+        "Lugging",
+        "发动机憋转"
+      ],
+      "pages": [
+        218,
+        219,
+        220,
+        227
+      ],
+      "chapter_ids": [
+        "ch08"
+      ],
+      "note": "发动机在高负荷下转速持续下降时，可降低传动挡位或减小机具阻力，使其回到适用转速范围。"
+    },
+    {
+      "id": "term_mired_tractor_recovery",
+      "en": "Mired Tractor Recovery",
+      "zh": "陷车脱困",
+      "aliases": [
+        "Freeing a Mired Tractor",
+        "拖拉机陷车救援"
+      ],
+      "pages": [
+        223,
+        224,
+        226
+      ],
+      "chapter_ids": [
+        "ch08"
+      ],
+      "note": "脱困牵引力应通过制造商规定的牵引点传递，以控制车身俯仰并降低后翻风险。"
+    },
+    {
+      "id": "term_implement_clogging",
+      "en": "Implement Clogging",
+      "zh": "机具堵塞",
+      "aliases": [
+        "Implement Plugging",
+        "作业部件堵塞"
+      ],
+      "pages": [
+        226,
+        227
+      ],
+      "chapter_ids": [
+        "ch08"
+      ],
+      "note": "作物残茬或湿土堆积会阻塞机具并增大负荷，清堵前须切断动力并等待运动部件停稳。"
+    },
+    {
+      "id": "term_liquid_ballast",
+      "en": "Liquid Ballast",
+      "zh": "轮胎液体配重",
+      "aliases": [
+        "Tire Liquid Ballast",
+        "Calcium Chloride Ballast",
+        "氯化钙溶液配重"
+      ],
+      "pages": [
+        256
+      ],
+      "chapter_ids": [
+        "ch09"
+      ],
+      "note": "在轮胎内充入液体可增加轮荷，采用氯化钙溶液时应留意泄漏造成的轮辋腐蚀。"
+    },
+    {
+      "id": "term_wheel_weights",
+      "en": "Wheel Weights",
+      "zh": "车轮配重块",
+      "aliases": [
+        "Wheel Ballast Weights",
+        "轮式配重块"
+      ],
+      "pages": [
+        256
+      ],
+      "chapter_ids": [
+        "ch09"
+      ],
+      "note": "固定在车轮上的配重块可增加相应轴荷，装配量应符合车桥和轮胎的允许载荷。"
+    },
+    {
+      "id": "term_asabe_hand_signals",
+      "en": "Agricultural Hand Signals",
+      "zh": "农业机械作业手势信号",
+      "aliases": [
+        "Hand Signals for Agricultural Equipment",
+        "农机指挥手势"
+      ],
+      "pages": [
+        247
+      ],
+      "chapter_ids": [
+        "ch09"
+      ],
+      "note": "驾驶员与地面人员可用约定手势传达启动、停车和移动指令，以便在发动机噪声下协调作业。"
+    },
+    {
+      "id": "term_smv_emblem",
+      "en": "Slow-Moving Vehicle Emblem",
+      "zh": "慢速车辆标志",
+      "aliases": [
+        "SMV Emblem",
+        "慢行车辆三角标志"
+      ],
+      "pages": [
+        254
+      ],
+      "chapter_ids": [
+        "ch09"
+      ],
+      "note": "车尾的慢速车辆三角标志用于提示后方交通注意速度差，挂接机具后仍应保持清晰可见。"
+    },
+    {
+      "id": "term_implement_safety_chain",
+      "en": "Implement Safety Chain",
+      "zh": "机具牵引安全链",
+      "aliases": [
+        "Towing Safety Chain",
+        "拖挂安全链"
+      ],
+      "pages": [
+        256,
+        257
+      ],
+      "chapter_ids": [
+        "ch09"
+      ],
+      "note": "机具安全链为主牵引连接意外脱开时提供备用约束，留量须满足正常转向要求。"
+    },
+    {
+      "id": "term_tractor_warning_lights",
+      "en": "Tractor Warning Lights",
+      "zh": "拖拉机警示灯",
+      "aliases": [
+        "Warning Lights",
+        "道路行驶警示灯"
+      ],
+      "pages": [
+        254
+      ],
+      "chapter_ids": [
+        "ch09"
+      ],
+      "note": "道路行驶用警示灯提高拖拉机和机具组合的可见性，出车前应检查工作状态及是否被遮挡。"
+    },
+    {
+      "id": "term_implement_transport_lock",
+      "en": "Implement Transport Lock",
+      "zh": "机具运输锁",
+      "aliases": [
+        "Transport Lock",
+        "运输位置锁止装置"
+      ],
+      "pages": [
+        256
+      ],
+      "chapter_ids": [
+        "ch09"
+      ],
+      "note": "运输锁将举升或折叠的机具部件固定在运输位置，以防液压压力下降时部件移位。"
+    },
+    {
+      "id": "term_tire_inflation_pressure",
+      "en": "Tire Inflation Pressure",
+      "zh": "轮胎充气压力",
+      "aliases": [
+        "Tire Pressure",
+        "胎压"
+      ],
+      "pages": [
+        254
+      ],
+      "chapter_ids": [
+        "ch09"
+      ],
+      "note": "轮胎充气压力应根据轮胎规格、实际轮荷和运输速度确定，以控制胎体变形与发热。"
+    },
+    {
+      "id": "term_parking_brake",
+      "en": "Parking Brake",
+      "zh": "驻车制动器",
+      "aliases": [
+        "Parking Brake Lock",
+        "驻车制动锁"
+      ],
+      "pages": [
+        249,
+        254
+      ],
+      "chapter_ids": [
+        "ch09"
+      ],
+      "note": "操作者离开驾驶位置前应施加驻车制动，以限制停放车辆意外移动。"
+    },
+    {
+      "id": "term_preventive_maintenance",
+      "en": "Preventive Maintenance",
+      "zh": "预防性保养",
+      "aliases": [
+        "Scheduled Maintenance",
+        "计划保养"
+      ],
+      "pages": [
+        217,
+        264,
+        266,
+        270
+      ],
+      "chapter_ids": [
+        "ch08",
+        "ch10"
+      ],
+      "note": "按规定的日检项目和工时周期实施检查、润滑与更换，可在磨损或污染引发故障前采取措施。"
+    },
+    {
+      "id": "term_air_pre_cleaner",
+      "en": "Air Pre-Cleaner",
+      "zh": "进气预滤器",
+      "aliases": [
+        "Pre-Cleaner",
+        "空气预滤器"
+      ],
+      "pages": [
+        266
+      ],
+      "chapter_ids": [
+        "ch10"
+      ],
+      "note": "进气预滤器在空气进入主滤清器前分离较粗的尘粒，以减轻主滤清器的负荷。"
+    },
+    {
+      "id": "term_dry_element_air_cleaner",
+      "en": "Dry-Element Air Cleaner",
+      "zh": "干式滤芯空气滤清器",
+      "aliases": [
+        "Dry-Type Air Cleaner",
+        "干式空气滤清器"
+      ],
+      "pages": [
+        267
+      ],
+      "chapter_ids": [
+        "ch10"
+      ],
+      "note": "干式空气滤清器以滤芯拦截进气中的粉尘，保养时需同时检查滤芯完整性和密封状态。"
+    },
+    {
+      "id": "term_engine_oil_dipstick",
+      "en": "Engine Oil Dipstick",
+      "zh": "发动机机油尺",
+      "aliases": [
+        "Crankcase Dipstick",
+        "机油液位尺"
+      ],
+      "pages": [
+        267
+      ],
+      "chapter_ids": [
+        "ch10"
+      ],
+      "note": "在规定的停机条件下，用机油尺检查曲轴箱油位是否处于上下限刻线之间。"
+    },
+    {
+      "id": "term_grease_fitting",
+      "en": "Grease Fitting",
+      "zh": "润滑脂加注嘴",
+      "aliases": [
+        "Grease Nipple",
+        "黄油嘴"
+      ],
+      "pages": [
+        268
+      ],
+      "chapter_ids": [
+        "ch10"
+      ],
+      "note": "润滑脂加注嘴与黄油枪接合，将润滑脂压入销轴或轴承等部位。"
+    },
+    {
+      "id": "term_fuel_sediment_bowl",
+      "en": "Fuel Sediment Bowl",
+      "zh": "燃油沉淀杯",
+      "aliases": [
+        "Sediment Bowl",
+        "燃油沉淀碗"
+      ],
+      "pages": [
+        268
+      ],
+      "chapter_ids": [
+        "ch10"
+      ],
+      "note": "燃油沉淀杯收集供油系统中的沉积物和游离水，便于在日检中发现污染并及时排清。"
+    },
+    {
+      "id": "term_engine_tune_up",
+      "en": "Engine Tune-Up",
+      "zh": "发动机检查与调校",
+      "aliases": [
+        "Engine Tuneup",
+        "发动机调校"
+      ],
+      "pages": [
+        271
+      ],
+      "chapter_ids": [
+        "ch10"
+      ],
+      "note": "发动机调校依据机型规定检查并调整影响起动、怠速和负载性能的项目。"
+    },
+    {
+      "id": "term_pto_dynamometer_test",
+      "en": "PTO Dynamometer Test",
+      "zh": "动力输出轴测功试验",
+      "aliases": [
+        "Dynamometer Test",
+        "动力输出测功"
+      ],
+      "pages": [
+        272
+      ],
+      "chapter_ids": [
+        "ch10"
+      ],
+      "note": "测功机通过动力输出轴施加可控负荷，并根据实测扭矩与转速确定输出功率。"
+    },
+    {
+      "id": "term_storage_rust_inhibitor",
+      "en": "Storage Rust Inhibitor",
+      "zh": "封存防锈剂",
+      "aliases": [
+        "Rust Preventive",
+        "封存防锈油"
+      ],
+      "pages": [
+        273,
+        274
+      ],
+      "chapter_ids": [
+        "ch10"
+      ],
+      "note": "封存时可在指定金属部位施用防锈剂，以减缓长期停放期间的腐蚀。"
+    },
+    {
+      "id": "term_troubleshooting_chart",
+      "en": "Troubleshooting Chart",
+      "zh": "故障排查表",
+      "aliases": [
+        "Trouble Shooting Chart",
+        "故障诊断表"
+      ],
+      "pages": [
+        278
+      ],
+      "chapter_ids": [
+        "ch11"
+      ],
+      "note": "故障排查表将可观察的症状与可能原因及检查项目对应起来，便于逐项缩小故障范围。"
+    },
+    {
+      "id": "term_slow_cranking",
+      "en": "Slow Cranking",
+      "zh": "起动时曲轴转速过低",
+      "aliases": [
+        "Slow Engine Cranking",
+        "起动带转缓慢"
+      ],
+      "pages": [
+        282,
+        283,
+        284
+      ],
+      "chapter_ids": [
+        "ch11"
+      ],
+      "note": "起动带转缓慢时，应检查蓄电池带载电压及起动回路压降，以区分供电不足与起动机或机械负载问题。"
+    },
+    {
+      "id": "term_clutch_slippage",
+      "en": "Clutch Slippage",
+      "zh": "离合器打滑",
+      "aliases": [
+        "Clutch Slip",
+        "主离合器打滑"
+      ],
+      "pages": [
+        285
+      ],
+      "chapter_ids": [
+        "ch11"
+      ],
+      "note": "离合器接合后若发动机转速上升而车速未相应增加，应检查操纵自由行程及摩擦件状况。"
+    },
+    {
+      "id": "term_clutch_drag",
+      "en": "Clutch Drag",
+      "zh": "离合器分离不彻底",
+      "aliases": [
+        "Incomplete Clutch Release",
+        "离合器拖滞"
+      ],
+      "pages": [
+        285
+      ],
+      "chapter_ids": [
+        "ch11"
+      ],
+      "note": "离合器分离后仍传递残余扭矩会使输入轴继续转动，可能造成挂挡困难或齿轮撞击。"
+    },
+    {
+      "id": "term_transmission_jumps_out_of_gear",
+      "en": "Transmission Jumps Out of Gear",
+      "zh": "变速器自动脱挡",
+      "aliases": [
+        "Gear Jump-Out",
+        "跳挡"
+      ],
+      "pages": [
+        285
+      ],
+      "chapter_ids": [
+        "ch11"
+      ],
+      "note": "机械变速器自动脱挡时，可沿换挡操纵机构、定位件和内部啮合件检查挡位保持能力。"
+    },
+    {
+      "id": "term_torque_converter_overheating",
+      "en": "Torque Converter Overheating",
+      "zh": "液力变矩器过热",
+      "aliases": [
+        "Converter Overheating",
+        "变矩器油温过高"
+      ],
+      "pages": [
+        286
+      ],
+      "chapter_ids": [
+        "ch11"
+      ],
+      "note": "变矩器油温异常升高时，应结合负载工况检查油位、油液循环和散热状态。"
+    },
+    {
+      "id": "term_hydraulic_cylinder_drift",
+      "en": "Hydraulic Cylinder Drift",
+      "zh": "液压缸保位漂移",
+      "aliases": [
+        "Cylinder Drift",
+        "液压缸自行位移"
+      ],
+      "pages": [
+        287
+      ],
+      "chapter_ids": [
+        "ch11"
+      ],
+      "note": "控制阀处于保位状态时若负载持续下沉，应检查油缸密封和控制阀是否存在泄漏。"
+    },
+    {
+      "id": "term_brake_pull",
+      "en": "Brake Pull",
+      "zh": "制动跑偏",
+      "aliases": [
+        "Uneven Braking",
+        "左右制动力不均"
+      ],
+      "pages": [
+        288
+      ],
+      "chapter_ids": [
+        "ch11"
+      ],
+      "note": "道路制动时若拖拉机偏向一侧，应核对双踏板联锁状态并检查左右制动器调整是否一致。"
+    }
+  ],
+  "shared_existing_chapters": {
+    "term_pto": [
+      "ch07",
+      "ch08",
+      "ch10"
+    ],
+    "term_rockshaft": [
+      "ch07"
+    ],
+    "term_differential_lock": [
+      "ch08"
+    ],
+    "term_tachometer": [
+      "ch08"
+    ],
+    "term_air_restriction_indicator": [
+      "ch10"
+    ],
+    "term_weight_transfer": [
+      "ch08",
+      "ch09"
+    ],
+    "term_draft_control": [
+      "ch08"
+    ],
+    "term_remote_cylinder": [
+      "ch07"
+    ],
+    "term_universal_joint": [
+      "ch07"
+    ],
+    "term_high_low_shift": [
+      "ch08"
+    ],
+    "term_crankcase": [
+      "ch10"
+    ],
+    "term_vapor_liquid_valves": [
+      "ch08"
+    ],
+    "term_pressure_plate": [
+      "ch11"
+    ],
+    "term_throw_out_bearing": [
+      "ch11"
+    ],
+    "term_tie_rod": [
+      "ch08"
+    ],
+    "term_drawbar": [
+      "ch07",
+      "ch08",
+      "ch09"
+    ],
+    "term_three_point_hitch": [
+      "ch07"
+    ],
+    "term_draft_link": [
+      "ch07"
+    ],
+    "term_sway_blocks": [
+      "ch07"
+    ],
+    "term_position_control": [
+      "ch07",
+      "ch08"
+    ],
+    "term_quick_attaching_coupler": [
+      "ch07"
+    ],
+    "term_tread_width": [
+      "ch08"
+    ],
+    "term_ballast": [
+      "ch09"
+    ],
+    "term_rops": [
+      "ch09"
+    ],
+    "term_wheel_slip": [
+      "ch08"
+    ],
+    "term_oil_bath_air_cleaner": [
+      "ch10"
+    ],
+    "term_carburetor": [
+      "ch10",
+      "ch11"
+    ],
+    "term_fuel_injection_pump": [
+      "ch11"
+    ],
+    "term_fuel_injection_nozzle": [
+      "ch11"
+    ],
+    "term_alternator": [
+      "ch11"
+    ],
+    "term_torque_converter": [
+      "ch11"
+    ],
+    "term_hydrostatic_drive": [
+      "ch11"
+    ],
+    "term_double_acting_cylinder": [
+      "ch07"
+    ]
+  }
+}

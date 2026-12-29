@@ -11,6 +11,10 @@
     "pos": "adj.",
     "zh": "能够的；有能力的"
   },
+  "abnormal": {
+    "pos": "adj.",
+    "zh": "异常的；不正常的"
+  },
   "about": {
     "pos": "prep. / adv.",
     "zh": "关于；大约"
@@ -46,6 +50,10 @@
     "pos": "n.",
     "zh": "吸收；吸收作用"
   },
+  "abuse": {
+    "pos": "n./v.",
+    "zh": "滥用；不当使用"
+  },
   "accelerate": {
     "pos": "v.",
     "zh": "加速",
@@ -58,12 +66,24 @@
     "pos": "n.",
     "zh": "加速度；加速"
   },
+  "accentuated": {
+    "pos": "adj./v.",
+    "zh": "加剧的；突出的；强调"
+  },
   "accept": {
     "pos": "v.",
     "zh": "接受；认可",
     "forms": [
       "accepted"
     ]
+  },
+  "access": {
+    "pos": "n./v.",
+    "zh": "接近；进入；检修通道"
+  },
+  "accessible": {
+    "pos": "adj.",
+    "zh": "可接近的；便于检修的"
   },
   "accessory": {
     "pos": "n.",
@@ -102,9 +122,17 @@
       "accomplished"
     ]
   },
+  "accordance": {
+    "pos": "n.",
+    "zh": "符合；一致"
+  },
   "according": {
     "pos": "prep.",
     "zh": "根据；按照"
+  },
+  "accordingly": {
+    "pos": "adv.",
+    "zh": "相应地；因此"
   },
   "accordion": {
     "pos": "n. / adj.",
@@ -116,6 +144,14 @@
   "account": {
     "pos": "n. / v.",
     "zh": "说明；占比"
+  },
+  "accumulate": {
+    "pos": "v.",
+    "zh": "积聚；堆积"
+  },
+  "accumulated": {
+    "pos": "adj./v.",
+    "zh": "积聚的；堆积"
   },
   "accumulation": {
     "pos": "n.",
@@ -256,6 +292,10 @@
     "pos": "n.",
     "zh": "调整；调节；校准"
   },
+  "administered": {
+    "pos": "v.",
+    "zh": "施行；给予；管理"
+  },
   "admit": {
     "pos": "v.",
     "zh": "允许进入；引入",
@@ -270,6 +310,10 @@
     "forms": [
       "adopted"
     ]
+  },
+  "adults": {
+    "pos": "n.",
+    "zh": "成年人"
   },
   "advance": {
     "pos": "n. / v.",
@@ -301,6 +345,10 @@
   "adversely": {
     "pos": "adv.",
     "zh": "不利地"
+  },
+  "aerate": {
+    "pos": "v.",
+    "zh": "通气；使充气"
   },
   "aerosol": {
     "pos": "n.",
@@ -368,6 +416,10 @@
     "pos": "n.",
     "zh": "气流"
   },
+  "airtight": {
+    "pos": "adj.",
+    "zh": "气密的；不透气的"
+  },
   "alcohol": {
     "pos": "n.",
     "zh": "醇；酒精"
@@ -379,6 +431,14 @@
   "alertness": {
     "pos": "n.",
     "zh": "警觉性；专注度"
+  },
+  "align": {
+    "pos": "v.",
+    "zh": "对准；校正；使成一直线"
+  },
+  "alignment": {
+    "pos": "n.",
+    "zh": "对准；校正；对中"
   },
   "all": {
     "pos": "det. / pron.",
@@ -421,6 +481,10 @@
     "pos": "prep. / adv.",
     "zh": "沿着；向前"
   },
+  "alongside": {
+    "pos": "prep./adv.",
+    "zh": "在……旁边；并排"
+  },
   "already": {
     "pos": "adv.",
     "zh": "已经"
@@ -437,6 +501,10 @@
     "pos": "n. / adj.",
     "zh": "替代方案；可替代的"
   },
+  "alternatively": {
+    "pos": "adv.",
+    "zh": "或者；作为另一种选择"
+  },
   "alternator": {
     "pos": "n.",
     "zh": "交流发电机"
@@ -448,6 +516,10 @@
   "always": {
     "pos": "adv.",
     "zh": "总是；始终"
+  },
+  "amber": {
+    "pos": "adj./n.",
+    "zh": "琥珀色的；黄褐色"
   },
   "american": {
     "pos": "adj. / n.",
@@ -469,6 +541,10 @@
     "pos": "art.",
     "zh": "一个（用于元音音素前）"
   },
+  "anchor": {
+    "pos": "n./v.",
+    "zh": "固定装置；锚固；固定"
+  },
   "and": {
     "pos": "conj.",
     "zh": "和；并且"
@@ -488,9 +564,17 @@
     "pos": "n.",
     "zh": "角钢；角铁"
   },
+  "animals": {
+    "pos": "n.",
+    "zh": "动物；牲畜"
+  },
   "annoyance": {
     "pos": "n.",
     "zh": "烦恼；干扰；令人不快的事"
+  },
+  "annually": {
+    "pos": "adv.",
+    "zh": "每年；一年一次"
   },
   "annulus": {
     "pos": "n.",
@@ -538,6 +622,14 @@
     "pos": "det. / pron.",
     "zh": "任何；任一"
   },
+  "anyone": {
+    "pos": "pron.",
+    "zh": "任何人"
+  },
+  "anything": {
+    "pos": "pron.",
+    "zh": "任何事物；任何东西"
+  },
   "apart": {
     "pos": "adv.",
     "zh": "分开地；拆开地"
@@ -553,6 +645,10 @@
   "appearance": {
     "pos": "n.",
     "zh": "外观；出现"
+  },
+  "appendix": {
+    "pos": "n.",
+    "zh": "附录"
   },
   "application": {
     "pos": "n.",
@@ -570,9 +666,17 @@
       "applying"
     ]
   },
+  "appreciable": {
+    "pos": "adj.",
+    "zh": "显著的；可观的"
+  },
   "appreciably": {
     "pos": "adv.",
     "zh": "显著地"
+  },
+  "approaching": {
+    "pos": "v./adj.",
+    "zh": "接近；靠近的"
   },
   "appropriate": {
     "pos": "adj.",
@@ -590,6 +694,10 @@
     "pos": "adj.",
     "zh": "任意的；人为规定的"
   },
+  "arch": {
+    "pos": "n./v.",
+    "zh": "拱形；拱起"
+  },
   "arcing": {
     "pos": "n.",
     "zh": "电弧放电"
@@ -597,6 +705,10 @@
   "area": {
     "pos": "n.",
     "zh": "面积；区域"
+  },
+  "aren": {
+    "pos": "v.",
+    "zh": "are not 的缩写词干"
   },
   "arise": {
     "pos": "v.",
@@ -651,9 +763,17 @@
     "pos": "conj. / prep.",
     "zh": "当……时；如同；作为"
   },
+  "asae": {
+    "pos": "abbr.",
+    "zh": "美国农业工程师学会"
+  },
   "asbestos": {
     "pos": "n.",
     "zh": "石棉"
+  },
+  "ashes": {
+    "pos": "n.",
+    "zh": "灰烬；灰渣"
   },
   "aspect": {
     "pos": "n.",
@@ -662,6 +782,10 @@
   "aspirated": {
     "pos": "adj.",
     "zh": "吸气的；抽吸的"
+  },
+  "assembled": {
+    "pos": "adj./v.",
+    "zh": "已组装的；装配"
   },
   "assembly": {
     "pos": "n.",
@@ -720,6 +844,10 @@
     "forms": [
       "attached"
     ]
+  },
+  "attachable": {
+    "pos": "adj.",
+    "zh": "可连接的；可安装的"
   },
   "attachment": {
     "pos": "n.",
@@ -843,12 +971,24 @@
       "backwards"
     ]
   },
+  "bad": {
+    "pos": "adj.",
+    "zh": "不良的；损坏的；坏的"
+  },
+  "badly": {
+    "pos": "adv.",
+    "zh": "严重地；不良地"
+  },
   "baffle": {
     "pos": "n. / v.",
     "zh": "挡板；阻挡",
     "forms": [
       "baffles"
     ]
+  },
+  "bags": {
+    "pos": "n.",
+    "zh": "袋子；袋"
   },
   "balance": {
     "pos": "n. / v.",
@@ -857,6 +997,10 @@
   "baler": {
     "pos": "n.",
     "zh": "打捆机；打包机"
+  },
+  "baling": {
+    "pos": "n./v.",
+    "zh": "打捆；压捆"
   },
   "ball": {
     "pos": "n.",
@@ -872,6 +1016,14 @@
   "band": {
     "pos": "n.",
     "zh": "波段；带；箍"
+  },
+  "bank": {
+    "pos": "n./v.",
+    "zh": "堤岸；斜坡；成排排列"
+  },
+  "banks": {
+    "pos": "n.",
+    "zh": "堤岸；坡岸；成排装置"
   },
   "bar": {
     "pos": "n.",
@@ -963,9 +1115,17 @@
     "pos": "v.",
     "zh": "开始"
   },
+  "behavior": {
+    "pos": "n.",
+    "zh": "性能表现；行为；特性"
+  },
   "behind": {
     "pos": "prep. / adv.",
     "zh": "在后面；落后"
+  },
+  "believe": {
+    "pos": "v.",
+    "zh": "认为；相信"
   },
   "bell": {
     "pos": "n.",
@@ -1021,6 +1181,10 @@
     "pos": "n. / adj.",
     "zh": "斜面；锥形的"
   },
+  "beware": {
+    "pos": "v.",
+    "zh": "当心；谨防"
+  },
   "beyond": {
     "pos": "prep. / adv.",
     "zh": "超过；在另一侧"
@@ -1029,6 +1193,10 @@
     "pos": "adj.",
     "zh": "大的；大型的"
   },
+  "bills": {
+    "pos": "n.",
+    "zh": "账单；费用"
+  },
   "bimetallic": {
     "pos": "adj.",
     "zh": "双金属的"
@@ -1036,6 +1204,10 @@
   "binder": {
     "pos": "n.",
     "zh": "粘结剂；收割捆束机"
+  },
+  "binding": {
+    "pos": "n./adj.",
+    "zh": "卡滞；捆扎；约束性的"
   },
   "black": {
     "pos": "adj. / n.",
@@ -1061,6 +1233,10 @@
       "bled"
     ]
   },
+  "blind": {
+    "pos": "adj./v.",
+    "zh": "看不见的；使视线受阻"
+  },
   "block": {
     "pos": "n. / v.",
     "zh": "块；阻挡",
@@ -1079,9 +1255,21 @@
     "pos": "n.",
     "zh": "鼓风机；吹风装置"
   },
+  "blue": {
+    "pos": "adj./n.",
+    "zh": "蓝色的；蓝色"
+  },
   "body": {
     "pos": "n.",
     "zh": "机身；主体；身体"
+  },
+  "bog": {
+    "pos": "n./v.",
+    "zh": "泥沼；陷入泥中；使受阻"
+  },
+  "bogged": {
+    "pos": "adj./v.",
+    "zh": "陷住的；陷入泥中"
   },
   "boil": {
     "pos": "v.",
@@ -1249,6 +1437,14 @@
     "pos": "n.",
     "zh": "英国热量单位"
   },
+  "bubbles": {
+    "pos": "n./v.",
+    "zh": "气泡；冒泡"
+  },
+  "bucket": {
+    "pos": "n.",
+    "zh": "铲斗；桶"
+  },
   "buckle": {
     "pos": "v. / n.",
     "zh": "屈曲；扣件",
@@ -1278,6 +1474,10 @@
     "pos": "n.",
     "zh": "积聚；逐渐增加"
   },
+  "bulb": {
+    "pos": "n.",
+    "zh": "灯泡；球泡"
+  },
   "bulky": {
     "pos": "adj.",
     "zh": "体积大的"
@@ -1285,6 +1485,14 @@
   "bump": {
     "pos": "n. / v.",
     "zh": "颠簸；碰撞"
+  },
+  "bumpy": {
+    "pos": "adj.",
+    "zh": "颠簸的；不平坦的"
+  },
+  "bunch": {
+    "pos": "n./v.",
+    "zh": "束；堆；聚成一团"
   },
   "burn": {
     "pos": "v.",
@@ -1299,6 +1507,10 @@
     "forms": [
       "burrs"
     ]
+  },
+  "burst": {
+    "pos": "v./n.",
+    "zh": "爆裂；破裂；爆裂事故"
   },
   "bushing": {
     "pos": "n.",
@@ -1334,6 +1546,10 @@
       "bypassed"
     ]
   },
+  "bystanders": {
+    "pos": "n.",
+    "zh": "旁观者；附近人员"
+  },
   "c": {
     "pos": "n.",
     "zh": "字母C；编号C"
@@ -1349,9 +1565,21 @@
     "pos": "n.",
     "zh": "电缆；拉索"
   },
+  "cacl": {
+    "pos": "abbr.",
+    "zh": "氯化钙的缩写写法"
+  },
+  "caked": {
+    "pos": "adj./v.",
+    "zh": "结块的；结成硬层"
+  },
   "calcium": {
     "pos": "n.",
     "zh": "钙"
+  },
+  "calculated": {
+    "pos": "adj./v.",
+    "zh": "计算得出的；计算"
   },
   "call": {
     "pos": "v.",
@@ -1410,12 +1638,20 @@
     "pos": "n.",
     "zh": "容量；能力"
   },
+  "car": {
+    "pos": "n.",
+    "zh": "汽车；车辆"
+  },
   "carburetor": {
     "pos": "n.",
     "zh": "化油器",
     "forms": [
       "carburetors"
     ]
+  },
+  "cardboard": {
+    "pos": "n.",
+    "zh": "纸板；硬纸板"
   },
   "care": {
     "pos": "n. / v.",
@@ -1432,6 +1668,10 @@
   "careless": {
     "pos": "adj.",
     "zh": "粗心的；疏忽的"
+  },
+  "carelessness": {
+    "pos": "n.",
+    "zh": "粗心；疏忽"
   },
   "carry": {
     "pos": "v.",
@@ -1462,6 +1702,14 @@
     "forms": [
       "categories"
     ]
+  },
+  "cattle": {
+    "pos": "n.",
+    "zh": "牛；牛群"
+  },
+  "caught": {
+    "pos": "v.",
+    "zh": "被卷入；被卡住；抓住"
   },
   "cause": {
     "pos": "v. / n.",
@@ -1498,6 +1746,10 @@
     "pos": "n. / v.",
     "zh": "中心；居中位置"
   },
+  "centerline": {
+    "pos": "n.",
+    "zh": "中心线"
+  },
   "central": {
     "pos": "adj.",
     "zh": "中央的；中心的"
@@ -1514,12 +1766,20 @@
     "pos": "adj.",
     "zh": "某些的；确定的"
   },
+  "chaff": {
+    "pos": "n.",
+    "zh": "谷壳；秕糠；碎秸秆"
+  },
   "chain": {
     "pos": "n.",
     "zh": "链条；链",
     "forms": [
       "chains"
     ]
+  },
+  "chalk": {
+    "pos": "n./v.",
+    "zh": "粉笔；用粉笔标记"
   },
   "chalmers": {
     "pos": "n.",
@@ -1591,12 +1851,24 @@
     "pos": "n. / adj.",
     "zh": "化学品；化学的"
   },
+  "child": {
+    "pos": "n.",
+    "zh": "儿童；孩子"
+  },
+  "children": {
+    "pos": "n.",
+    "zh": "儿童；孩子们"
+  },
   "chip": {
     "pos": "n.",
     "zh": "切屑；碎片",
     "forms": [
       "chips"
     ]
+  },
+  "chisel": {
+    "pos": "n./v.",
+    "zh": "凿；深松铲；凿削"
   },
   "chloride": {
     "pos": "n.",
@@ -1624,12 +1896,20 @@
     "pos": "n.",
     "zh": "切碎机；青贮切碎机"
   },
+  "chores": {
+    "pos": "n.",
+    "zh": "日常农活；杂务"
+  },
   "churn": {
     "pos": "v.",
     "zh": "搅动；翻搅",
     "forms": [
       "churning"
     ]
+  },
+  "cigar": {
+    "pos": "n.",
+    "zh": "雪茄"
   },
   "cigarette": {
     "pos": "n.",
@@ -1739,6 +2019,14 @@
     "pos": "n.",
     "zh": "叉形接头；U形连接件"
   },
+  "climb": {
+    "pos": "v./n.",
+    "zh": "爬升；攀登；上坡"
+  },
+  "climbing": {
+    "pos": "v./n.",
+    "zh": "爬升；攀登；上坡"
+  },
   "clockwise": {
     "pos": "adj. / adv.",
     "zh": "顺时针的；顺时针地"
@@ -1761,6 +2049,10 @@
     "pos": "adv.",
     "zh": "紧密地；仔细地"
   },
+  "cloth": {
+    "pos": "n.",
+    "zh": "布；擦拭布"
+  },
   "clothing": {
     "pos": "n.",
     "zh": "衣物；服装"
@@ -1780,6 +2072,18 @@
   "cm": {
     "pos": "abbr.",
     "zh": "厘米（centimeter）"
+  },
+  "coast": {
+    "pos": "v./n.",
+    "zh": "惯性滑行；海岸"
+  },
+  "coasting": {
+    "pos": "n./v.",
+    "zh": "惯性滑行；空挡滑行"
+  },
+  "coat": {
+    "pos": "v./n.",
+    "zh": "涂覆；涂层；外套"
   },
   "cock": {
     "pos": "n.",
@@ -1833,6 +2137,10 @@
   "collector": {
     "pos": "n.",
     "zh": "集流器；收集器"
+  },
+  "collision": {
+    "pos": "n.",
+    "zh": "碰撞；撞击"
   },
   "color": {
     "pos": "n.",
@@ -1902,6 +2210,14 @@
   "commonly": {
     "pos": "adv.",
     "zh": "通常；普遍地"
+  },
+  "communicate": {
+    "pos": "v.",
+    "zh": "传达；通信；交流"
+  },
+  "communication": {
+    "pos": "n.",
+    "zh": "通信；交流；信息传递"
   },
   "commutator": {
     "pos": "n.",
@@ -2025,6 +2341,10 @@
     "pos": "n. / v.",
     "zh": "折中；妥协"
   },
+  "computed": {
+    "pos": "adj./v.",
+    "zh": "计算得出的；计算"
+  },
   "concentrate": {
     "pos": "v. / n.",
     "zh": "集中；浓缩液"
@@ -2095,6 +2415,10 @@
     "pos": "adj.",
     "zh": "受限的；封闭的"
   },
+  "congests": {
+    "pos": "v.",
+    "zh": "堵塞；使拥堵"
+  },
   "conjunction": {
     "pos": "n.",
     "zh": "结合；联合"
@@ -2112,6 +2436,10 @@
     "forms": [
       "connections"
     ]
+  },
+  "connectors": {
+    "pos": "n.",
+    "zh": "连接器；接头"
   },
   "consider": {
     "pos": "v.",
@@ -2134,6 +2462,10 @@
     "forms": [
       "consists"
     ]
+  },
+  "consistent": {
+    "pos": "adj.",
+    "zh": "一致的；稳定的"
   },
   "console": {
     "pos": "n.",
@@ -2347,6 +2679,10 @@
       "coordinated"
     ]
   },
+  "cord": {
+    "pos": "n.",
+    "zh": "电线；软线；绳索"
+  },
   "core": {
     "pos": "n.",
     "zh": "核心；芯部"
@@ -2362,9 +2698,21 @@
       "corners"
     ]
   },
+  "cornpickers": {
+    "pos": "n.",
+    "zh": "玉米摘穗机"
+  },
   "correct": {
     "pos": "adj. / v.",
     "zh": "正确的；合适的；纠正"
+  },
+  "corrective": {
+    "pos": "adj.",
+    "zh": "纠正的；矫正的"
+  },
+  "correctly": {
+    "pos": "adv.",
+    "zh": "正确地；准确地"
   },
   "corresponding": {
     "pos": "adj.",
@@ -2386,6 +2734,10 @@
     "pos": "n. / v.",
     "zh": "成本；花费"
   },
+  "costly": {
+    "pos": "adj.",
+    "zh": "代价高的；昂贵的"
+  },
   "cotton": {
     "pos": "n.",
     "zh": "棉花；棉纤维"
@@ -2393,6 +2745,22 @@
   "could": {
     "pos": "aux.",
     "zh": "可能；能够"
+  },
+  "couldn": {
+    "pos": "v.",
+    "zh": "could not 的缩写词干"
+  },
+  "count": {
+    "pos": "v./n.",
+    "zh": "计数；数量"
+  },
+  "counted": {
+    "pos": "v./adj.",
+    "zh": "计数；已计数的"
+  },
+  "counter": {
+    "pos": "n.",
+    "zh": "计数器；计数装置"
   },
   "counterbalance": {
     "pos": "v.",
@@ -2408,6 +2776,14 @@
   "countershaft": {
     "pos": "n.",
     "zh": "副轴；中间轴"
+  },
+  "counting": {
+    "pos": "n./v.",
+    "zh": "计数；清点"
+  },
+  "country": {
+    "pos": "n.",
+    "zh": "乡村；国家"
   },
   "couple": {
     "pos": "v. / n.",
@@ -2425,12 +2801,24 @@
     "pos": "n.",
     "zh": "联轴器；连接装置"
   },
+  "course": {
+    "pos": "n.",
+    "zh": "路线；过程；课程"
+  },
+  "courteous": {
+    "pos": "adj.",
+    "zh": "有礼貌的；客气的"
+  },
   "cover": {
     "pos": "v. / n.",
     "zh": "涵盖；覆盖；罩盖",
     "forms": [
       "covered"
     ]
+  },
+  "coverings": {
+    "pos": "n.",
+    "zh": "覆盖物；遮盖层"
   },
   "crab": {
     "pos": "v. / n.",
@@ -2469,9 +2857,21 @@
       "created"
     ]
   },
+  "crest": {
+    "pos": "n./v.",
+    "zh": "坡顶；顶部；到达顶端"
+  },
+  "cresting": {
+    "pos": "v./n.",
+    "zh": "越过坡顶；到达顶端"
+  },
   "critical": {
     "pos": "adj.",
     "zh": "关键的；至关重要的；临界的"
+  },
+  "crooked": {
+    "pos": "adj.",
+    "zh": "弯曲的；歪斜的"
   },
   "crop": {
     "pos": "n.",
@@ -2480,6 +2880,14 @@
   "cross": {
     "pos": "v. / adj.",
     "zh": "交叉；横向的"
+  },
+  "crossings": {
+    "pos": "n.",
+    "zh": "交叉道口；穿越处"
+  },
+  "crosswise": {
+    "pos": "adv./adj.",
+    "zh": "横向地；横向的"
   },
   "crude": {
     "pos": "adj. / n.",
@@ -2505,6 +2913,10 @@
     "pos": "adj.",
     "zh": "笨重的；繁琐的"
   },
+  "cumulative": {
+    "pos": "adj.",
+    "zh": "累积的；累计的"
+  },
   "cup": {
     "pos": "n.",
     "zh": "杯；杯形件"
@@ -2516,6 +2928,14 @@
   "currently": {
     "pos": "adv.",
     "zh": "目前；当前"
+  },
+  "curve": {
+    "pos": "n./v.",
+    "zh": "弯道；曲线；弯曲"
+  },
+  "curves": {
+    "pos": "n./v.",
+    "zh": "弯道；曲线；弯曲"
   },
   "cushion": {
     "pos": "v. / n.",
@@ -2583,13 +3003,33 @@
     "pos": "n.",
     "zh": "天；白天"
   },
+  "dead": {
+    "pos": "adj.",
+    "zh": "失效的；无电的；死亡的"
+  },
   "deaden": {
     "pos": "v.",
     "zh": "减弱；抑制"
   },
+  "deal": {
+    "pos": "v./n.",
+    "zh": "处理；交易"
+  },
   "dealer": {
     "pos": "n.",
     "zh": "经销商"
+  },
+  "deals": {
+    "pos": "v./n.",
+    "zh": "处理；交易"
+  },
+  "deaths": {
+    "pos": "n.",
+    "zh": "死亡；死亡人数"
+  },
+  "debris": {
+    "pos": "n.",
+    "zh": "碎屑；残渣；杂物"
   },
   "decelerate": {
     "pos": "v.",
@@ -2597,6 +3037,10 @@
     "forms": [
       "decelerates"
     ]
+  },
+  "deceleration": {
+    "pos": "n.",
+    "zh": "减速；减速度"
   },
   "decline": {
     "pos": "n. / v.",
@@ -2613,12 +3057,20 @@
     "pos": "adj. / adv.",
     "zh": "深的；深地"
   },
+  "deeply": {
+    "pos": "adv.",
+    "zh": "深深地；深度地"
+  },
   "deere": {
     "pos": "n.",
     "zh": "迪尔；约翰迪尔公司",
     "forms": [
       "deere's"
     ]
+  },
+  "defective": {
+    "pos": "adj.",
+    "zh": "有缺陷的；有故障的"
   },
   "definite": {
     "pos": "adj.",
@@ -2673,6 +3125,10 @@
       "depending"
     ]
   },
+  "dependent": {
+    "pos": "adj.",
+    "zh": "依赖的；取决于……的"
+  },
   "deposit": {
     "pos": "n. / v.",
     "zh": "沉积物；沉积",
@@ -2695,6 +3151,18 @@
   "depth": {
     "pos": "n.",
     "zh": "深度（如耕深）"
+  },
+  "descend": {
+    "pos": "v.",
+    "zh": "下降；下坡"
+  },
+  "descending": {
+    "pos": "v./adj.",
+    "zh": "下降；下坡的"
+  },
+  "descent": {
+    "pos": "n.",
+    "zh": "下降；下坡"
   },
   "describe": {
     "pos": "v.",
@@ -2780,6 +3248,10 @@
       "determines"
     ]
   },
+  "detonates": {
+    "pos": "v.",
+    "zh": "爆炸；引爆"
+  },
   "detonation": {
     "pos": "n.",
     "zh": "爆燃；爆震"
@@ -2803,13 +3275,25 @@
       "developments"
     ]
   },
+  "deviating": {
+    "pos": "v.",
+    "zh": "偏离；偏移"
+  },
   "device": {
     "pos": "n.",
     "zh": "装置；设备"
   },
+  "diagnosis": {
+    "pos": "n.",
+    "zh": "故障诊断；诊断"
+  },
   "dial": {
     "pos": "n. / v.",
     "zh": "刻度盘；表盘；旋钮"
+  },
+  "diam": {
+    "pos": "abbr.",
+    "zh": "直径"
   },
   "diameter": {
     "pos": "n.",
@@ -2850,12 +3334,24 @@
     "pos": "n.",
     "zh": "困难；故障"
   },
+  "dig": {
+    "pos": "v.",
+    "zh": "挖掘；掘土"
+  },
   "digger": {
     "pos": "n.",
     "zh": "挖掘机；挖掘工具",
     "forms": [
       "diggers"
     ]
+  },
+  "digging": {
+    "pos": "n./v.",
+    "zh": "挖掘；掘土"
+  },
+  "dim": {
+    "pos": "adj./v.",
+    "zh": "暗淡的；调暗"
   },
   "dimension": {
     "pos": "n.",
@@ -2936,6 +3432,10 @@
       "disconnects"
     ]
   },
+  "disconnection": {
+    "pos": "n.",
+    "zh": "断开；脱开；断接"
+  },
   "discourage": {
     "pos": "v.",
     "zh": "使泄气；阻碍",
@@ -2992,6 +3492,10 @@
     "pos": "n.",
     "zh": "排量；位移"
   },
+  "display": {
+    "pos": "n./v.",
+    "zh": "显示器；显示"
+  },
   "dissipate": {
     "pos": "v.",
     "zh": "消散；散失",
@@ -3003,6 +3507,10 @@
     "pos": "n.",
     "zh": "距离；行程"
   },
+  "distilled": {
+    "pos": "adj.",
+    "zh": "蒸馏的"
+  },
   "distinct": {
     "pos": "adj.",
     "zh": "明显的；不同的"
@@ -3010,6 +3518,10 @@
   "distinction": {
     "pos": "n.",
     "zh": "区别"
+  },
+  "distort": {
+    "pos": "v.",
+    "zh": "使变形；扭曲"
   },
   "distortion": {
     "pos": "n.",
@@ -3068,6 +3580,26 @@
       "done"
     ]
   },
+  "dock": {
+    "pos": "n./v.",
+    "zh": "码头；装卸平台；靠泊"
+  },
+  "doctor": {
+    "pos": "n.",
+    "zh": "医生；医师"
+  },
+  "doesn": {
+    "pos": "v.",
+    "zh": "does not 的缩写词干"
+  },
+  "doesn't": {
+    "pos": "v.",
+    "zh": "does not 的缩写；不"
+  },
+  "don": {
+    "pos": "v.",
+    "zh": "do not 的缩写词干；穿上"
+  },
   "don't": {
     "pos": "contr.",
     "zh": "不要；不（do not 的缩写）"
@@ -3100,9 +3632,17 @@
     "pos": "n.",
     "zh": "下吸气流；下行气流"
   },
+  "downhill": {
+    "pos": "adv./adj.",
+    "zh": "下坡；下坡的"
+  },
   "downsuck": {
     "pos": "n.",
     "zh": "向下吸入作用；下吸量"
+  },
+  "downtime": {
+    "pos": "n.",
+    "zh": "停机时间；停工时间"
   },
   "downward": {
     "pos": "adj. / adv.",
@@ -3168,6 +3708,14 @@
       "drives",
       "driving"
     ]
+  },
+  "driveline": {
+    "pos": "n.",
+    "zh": "传动系；传动轴系"
+  },
+  "drivers": {
+    "pos": "n.",
+    "zh": "驾驶员；驱动装置"
   },
   "driveshaft": {
     "pos": "n.",
@@ -3247,6 +3795,10 @@
     "pos": "adj. / adv.",
     "zh": "早期的；提前地"
   },
+  "ears": {
+    "pos": "n.",
+    "zh": "玉米穗；耳朵"
+  },
   "earthmoving": {
     "pos": "n. / adj.",
     "zh": "土方作业；土方作业的"
@@ -3273,6 +3825,10 @@
   "economic": {
     "pos": "adj.",
     "zh": "经济的；经济方面的"
+  },
+  "economical": {
+    "pos": "adj.",
+    "zh": "经济的；节省的"
   },
   "economy": {
     "pos": "n.",
@@ -3388,9 +3944,21 @@
     "pos": "n.",
     "zh": "消除；排除"
   },
+  "emblem": {
+    "pos": "n.",
+    "zh": "标志牌；徽标"
+  },
+  "emblems": {
+    "pos": "n.",
+    "zh": "标志牌；徽标"
+  },
   "emergency": {
     "pos": "n. / adj.",
     "zh": "紧急情况；应急的"
+  },
+  "emery": {
+    "pos": "n.",
+    "zh": "金刚砂；砂布磨料"
   },
   "emit": {
     "pos": "v.",
@@ -3432,13 +4000,41 @@
       "encountered"
     ]
   },
+  "encourage": {
+    "pos": "v.",
+    "zh": "促进；鼓励"
+  },
+  "encourages": {
+    "pos": "v.",
+    "zh": "促进；鼓励"
+  },
   "end": {
     "pos": "n. / v.",
     "zh": "末端；端部；结束"
   },
+  "endangered": {
+    "pos": "adj./v.",
+    "zh": "受到危及的；危及"
+  },
+  "endangering": {
+    "pos": "v.",
+    "zh": "危及；使处于危险中"
+  },
+  "endangers": {
+    "pos": "v.",
+    "zh": "危及；使处于危险中"
+  },
   "endless": {
     "pos": "adj.",
     "zh": "无端的；环形的"
+  },
+  "endorsed": {
+    "pos": "adj./v.",
+    "zh": "认可的；核准"
+  },
+  "endplay": {
+    "pos": "n.",
+    "zh": "轴向间隙；轴向窜动量"
   },
   "energy": {
     "pos": "n.",
@@ -3479,6 +4075,14 @@
   "ensure": {
     "pos": "v.",
     "zh": "确保"
+  },
+  "entangled": {
+    "pos": "adj./v.",
+    "zh": "缠住的；卷入的；缠绕"
+  },
+  "entanglement": {
+    "pos": "n.",
+    "zh": "缠绕；卷入"
   },
   "enter": {
     "pos": "v.",
@@ -3542,6 +4146,18 @@
     "pos": "adj. / v.",
     "zh": "直立的；竖起"
   },
+  "eroded": {
+    "pos": "adj./v.",
+    "zh": "受侵蚀的；侵蚀"
+  },
+  "erratically": {
+    "pos": "adv.",
+    "zh": "不稳定地；不规则地"
+  },
+  "error": {
+    "pos": "n.",
+    "zh": "误差；错误"
+  },
   "escape": {
     "pos": "v. / n.",
     "zh": "逃离；逸出"
@@ -3565,6 +4181,10 @@
       "established"
     ]
   },
+  "estimate": {
+    "pos": "v./n.",
+    "zh": "估算；估计值"
+  },
   "etc": {
     "pos": "abbr.",
     "zh": "等等（et cetera）"
@@ -3576,6 +4196,10 @@
   "ethylene": {
     "pos": "n.",
     "zh": "乙烯"
+  },
+  "evaluate": {
+    "pos": "v.",
+    "zh": "评估；评价"
   },
   "evaporate": {
     "pos": "v.",
@@ -3615,9 +4239,21 @@
     "pos": "det.",
     "zh": "每一个"
   },
+  "everybody": {
+    "pos": "pron.",
+    "zh": "每个人；所有人"
+  },
   "everyone": {
     "pos": "pron.",
     "zh": "每个人；所有人"
+  },
+  "everything": {
+    "pos": "pron.",
+    "zh": "一切；所有事物"
+  },
+  "evidence": {
+    "pos": "n.",
+    "zh": "迹象；证据"
   },
   "evolutionary": {
     "pos": "adj.",
@@ -3736,9 +4372,17 @@
       "expended"
     ]
   },
+  "expense": {
+    "pos": "n.",
+    "zh": "费用；开支"
+  },
   "expensive": {
     "pos": "adj.",
     "zh": "昂贵的"
+  },
+  "experience": {
+    "pos": "n./v.",
+    "zh": "经验；经历；遭遇"
   },
   "expert": {
     "pos": "n.",
@@ -3755,12 +4399,20 @@
     "pos": "v.",
     "zh": "爆炸；爆燃"
   },
+  "explosion": {
+    "pos": "n.",
+    "zh": "爆炸"
+  },
   "expose": {
     "pos": "v.",
     "zh": "暴露；露出",
     "forms": [
       "exposed"
     ]
+  },
+  "exposure": {
+    "pos": "n.",
+    "zh": "暴露；接触"
   },
   "express": {
     "pos": "v.",
@@ -3782,6 +4434,10 @@
     "pos": "n.",
     "zh": "延伸；加长件"
   },
+  "extensive": {
+    "pos": "adj.",
+    "zh": "广泛的；大面积的"
+  },
   "exterior": {
     "pos": "n. / adj.",
     "zh": "外部；外部的"
@@ -3793,6 +4449,10 @@
   "externally": {
     "pos": "adv.",
     "zh": "在外部；从外部"
+  },
+  "extinguish": {
+    "pos": "v.",
+    "zh": "扑灭；熄灭"
   },
   "extinguisher": {
     "pos": "n.",
@@ -3828,6 +4488,10 @@
       "faces",
       "facing"
     ]
+  },
+  "facilities": {
+    "pos": "n.",
+    "zh": "设施；设备"
   },
   "facing": {
     "pos": "n.",
@@ -3936,6 +4600,10 @@
     "pos": "n.",
     "zh": "疲劳（操作员疲劳或金属疲劳）"
   },
+  "faulty": {
+    "pos": "adj.",
+    "zh": "有故障的；有缺陷的"
+  },
   "favor": {
     "pos": "v.",
     "zh": "偏好；有利于",
@@ -3990,6 +4658,14 @@
     "pos": "n.",
     "zh": "挡泥板；翼子板"
   },
+  "fertilizer": {
+    "pos": "n.",
+    "zh": "肥料；化肥"
+  },
+  "fertilizers": {
+    "pos": "n.",
+    "zh": "肥料；化肥"
+  },
   "few": {
     "pos": "det. / adj.",
     "zh": "少数的；几个"
@@ -4008,6 +4684,14 @@
   "fig": {
     "pos": "abbr.",
     "zh": "图（Figure 的缩写）"
+  },
+  "figuratively": {
+    "pos": "adv.",
+    "zh": "比喻地；非字面地"
+  },
+  "file": {
+    "pos": "n./v.",
+    "zh": "锉刀；锉削；文件"
   },
   "fill": {
     "pos": "v.",
@@ -4068,6 +4752,10 @@
     "pos": "n.",
     "zh": "火；火灾"
   },
+  "firm": {
+    "pos": "adj./v.",
+    "zh": "牢固的；坚实的；压实"
+  },
   "firmly": {
     "pos": "adv.",
     "zh": "牢固地；稳固地"
@@ -4108,6 +4796,10 @@
       "fixtures"
     ]
   },
+  "flags": {
+    "pos": "n.",
+    "zh": "旗帜；标志旗"
+  },
   "flail": {
     "pos": "n.",
     "zh": "甩刀式（割草/粉碎机）"
@@ -4126,6 +4818,10 @@
     "forms": [
       "flashing"
     ]
+  },
+  "flashers": {
+    "pos": "n.",
+    "zh": "闪光警示灯；闪光器"
   },
   "flat": {
     "pos": "adj.",
@@ -4156,6 +4852,14 @@
     "forms": [
       "floating"
     ]
+  },
+  "flood": {
+    "pos": "n./v.",
+    "zh": "淹没；洪水；溢流"
+  },
+  "flooded": {
+    "pos": "adj./v.",
+    "zh": "被淹没的；被淹缸的"
   },
   "floor": {
     "pos": "n.",
@@ -4201,9 +4905,25 @@
     "pos": "n.",
     "zh": "飞轮"
   },
+  "fmo": {
+    "pos": "abbr.",
+    "zh": "农业机械操作"
+  },
   "foam": {
     "pos": "n.",
     "zh": "泡沫"
+  },
+  "focus": {
+    "pos": "n./v.",
+    "zh": "焦点；集中；对焦"
+  },
+  "folding": {
+    "pos": "n./adj.",
+    "zh": "折叠；可折叠的"
+  },
+  "foliage": {
+    "pos": "n.",
+    "zh": "枝叶；叶片"
   },
   "follow": {
     "pos": "v.",
@@ -4250,6 +4970,14 @@
     "pos": "adj.",
     "zh": "外来的；异物的（如杂质）"
   },
+  "forgetting": {
+    "pos": "v.",
+    "zh": "忘记；遗忘"
+  },
+  "forgotten": {
+    "pos": "v./adj.",
+    "zh": "忘记；被遗忘的"
+  },
   "fork": {
     "pos": "n.",
     "zh": "叉；叉形件"
@@ -4262,6 +4990,14 @@
     "pos": "adj.",
     "zh": "先前的；前者的"
   },
+  "formerly": {
+    "pos": "adv.",
+    "zh": "以前；从前"
+  },
+  "formula": {
+    "pos": "n.",
+    "zh": "公式；计算式"
+  },
   "forth": {
     "pos": "adv.",
     "zh": "向前；往复地"
@@ -4273,6 +5009,10 @@
   "fos": {
     "pos": "abbr.",
     "zh": "安全系数"
+  },
+  "fouled": {
+    "pos": "adj./v.",
+    "zh": "污损的；堵塞的；沾污"
   },
   "found": {
     "pos": "v.",
@@ -4288,6 +5028,10 @@
   "fourth": {
     "pos": "num.",
     "zh": "第四；四分之一"
+  },
+  "fpm": {
+    "pos": "abbr.",
+    "zh": "英尺每分钟"
   },
   "fractional": {
     "pos": "adj.",
@@ -4323,6 +5067,10 @@
       "freezing"
     ]
   },
+  "frequency": {
+    "pos": "n.",
+    "zh": "频率；频次"
+  },
   "frequent": {
     "pos": "adj.",
     "zh": "频繁的"
@@ -4347,6 +5095,10 @@
     "pos": "n.",
     "zh": "装饰；附加功能"
   },
+  "fringe": {
+    "pos": "n.",
+    "zh": "边缘；外围"
+  },
   "froelich": {
     "pos": "n.",
     "zh": "弗勒利希（人名）"
@@ -4363,6 +5115,10 @@
     "pos": "adj. / n.",
     "zh": "前轮的；前轮"
   },
+  "frost": {
+    "pos": "n./v.",
+    "zh": "霜；结霜"
+  },
   "ft": {
     "pos": "abbr.",
     "zh": "英尺"
@@ -4378,6 +5134,10 @@
   "fully": {
     "pos": "adv.",
     "zh": "完全地；充分地"
+  },
+  "fumes": {
+    "pos": "n.",
+    "zh": "烟气；有害气体"
   },
   "function": {
     "pos": "n. / v.",
@@ -4502,6 +5262,14 @@
     "pos": "adj.",
     "zh": "充足的；宽裕的"
   },
+  "gentle": {
+    "pos": "adj.",
+    "zh": "平缓的；轻柔的"
+  },
+  "gently": {
+    "pos": "adv.",
+    "zh": "轻轻地；平缓地"
+  },
   "get": {
     "pos": "v.",
     "zh": "获得；变得；使处于"
@@ -4522,6 +5290,10 @@
     "pos": "n.",
     "zh": "玻璃"
   },
+  "glazed": {
+    "pos": "adj./v.",
+    "zh": "表面光滑硬化的；上釉的"
+  },
   "glow": {
     "pos": "v. / n.",
     "zh": "炽热发光；预热（电热塞）"
@@ -4538,6 +5310,10 @@
     "pos": "adj.",
     "zh": "良好的；合适的"
   },
+  "govern": {
+    "pos": "v.",
+    "zh": "调节；控制；支配"
+  },
   "governor": {
     "pos": "n.",
     "zh": "调速器",
@@ -4549,12 +5325,20 @@
     "pos": "abbr.",
     "zh": "加仑每分钟"
   },
+  "grabs": {
+    "pos": "v./n.",
+    "zh": "抓住；突然咬合"
+  },
   "grade": {
     "pos": "n.",
     "zh": "等级；坡度",
     "forms": [
       "grades"
     ]
+  },
+  "gradual": {
+    "pos": "adj.",
+    "zh": "逐渐的；平缓的"
   },
   "gradually": {
     "pos": "adv.",
@@ -4571,9 +5355,17 @@
       "grasping"
     ]
   },
+  "grass": {
+    "pos": "n.",
+    "zh": "草；草地"
+  },
   "gravity": {
     "pos": "n.",
     "zh": "重力"
+  },
+  "gray": {
+    "pos": "adj.",
+    "zh": "灰色的"
   },
   "grease": {
     "pos": "n. / v.",
@@ -4581,6 +5373,10 @@
     "forms": [
       "greasing"
     ]
+  },
+  "greasy": {
+    "pos": "adj.",
+    "zh": "沾油脂的；油腻的"
   },
   "great": {
     "pos": "adj.",
@@ -4593,12 +5389,20 @@
     "pos": "adv.",
     "zh": "大大地；显著地"
   },
+  "grind": {
+    "pos": "v.",
+    "zh": "研磨；粉碎"
+  },
   "grinder": {
     "pos": "n.",
     "zh": "磨床；研磨机",
     "forms": [
       "grinders"
     ]
+  },
+  "grinding": {
+    "pos": "n.",
+    "zh": "研磨；粉碎"
   },
   "grindstone": {
     "pos": "n.",
@@ -4607,6 +5411,10 @@
   "grip": {
     "pos": "n.",
     "zh": "抓地力；握持"
+  },
+  "grit": {
+    "pos": "n.",
+    "zh": "磨料粒度；砂粒"
   },
   "groove": {
     "pos": "n.",
@@ -4660,9 +5468,25 @@
       "guidelines"
     ]
   },
+  "gullies": {
+    "pos": "n.",
+    "zh": "冲沟；沟壑"
+  },
+  "gully": {
+    "pos": "n.",
+    "zh": "冲沟；沟壑"
+  },
+  "gun": {
+    "pos": "n.",
+    "zh": "枪；注油枪"
+  },
   "h": {
     "pos": "abbr.",
     "zh": "小时；字母H"
+  },
+  "habit": {
+    "pos": "n.",
+    "zh": "习惯"
   },
   "hair": {
     "pos": "n.",
@@ -4683,12 +5507,28 @@
     "pos": "n.",
     "zh": "手；手动的；指针"
   },
+  "handhold": {
+    "pos": "n.",
+    "zh": "扶手；手握处"
+  },
   "handle": {
     "pos": "n. / v.",
     "zh": "手柄；操作",
     "forms": [
       "handles"
     ]
+  },
+  "handrail": {
+    "pos": "n.",
+    "zh": "扶栏；扶手"
+  },
+  "hang": {
+    "pos": "v.",
+    "zh": "悬挂；垂下"
+  },
+  "hanging": {
+    "pos": "adj.",
+    "zh": "悬挂的"
   },
   "happen": {
     "pos": "v.",
@@ -4709,6 +5549,10 @@
     "pos": "adj.",
     "zh": "有害的"
   },
+  "harrow": {
+    "pos": "n.",
+    "zh": "耙；耙地机"
+  },
   "harvest": {
     "pos": "v. / n.",
     "zh": "收获；收割",
@@ -4723,12 +5567,20 @@
       "harvesters"
     ]
   },
+  "hasn": {
+    "pos": "contraction stem",
+    "zh": "has not 的缩约词词干"
+  },
   "hasten": {
     "pos": "v.",
     "zh": "加速；促使",
     "forms": [
       "hastens"
     ]
+  },
+  "haul": {
+    "pos": "v.",
+    "zh": "运输；拖运"
   },
   "have": {
     "pos": "v. / aux.",
@@ -4750,6 +5602,10 @@
     "pos": "n.",
     "zh": "危险；安全隐患"
   },
+  "hazardous": {
+    "pos": "adj.",
+    "zh": "危险的"
+  },
   "he": {
     "pos": "pron.",
     "zh": "他",
@@ -4767,6 +5623,14 @@
     "forms": [
       "headlamps"
     ]
+  },
+  "headlight": {
+    "pos": "n.",
+    "zh": "前照灯；车头灯"
+  },
+  "heard": {
+    "pos": "v.",
+    "zh": "听见；hear 的过去式和过去分词"
   },
   "hearing": {
     "pos": "n.",
@@ -4811,6 +5675,14 @@
     "pos": "adj.",
     "zh": "有帮助的；有用的"
   },
+  "herbicide": {
+    "pos": "n.",
+    "zh": "除草剂"
+  },
+  "herd": {
+    "pos": "v.",
+    "zh": "驱赶；放牧"
+  },
   "here": {
     "pos": "adv.",
     "zh": "这里"
@@ -4818,6 +5690,18 @@
   "herringbone": {
     "pos": "adj.",
     "zh": "人字齿的"
+  },
+  "hexagon": {
+    "pos": "n.",
+    "zh": "六边形"
+  },
+  "hidden": {
+    "pos": "adj.",
+    "zh": "隐藏的；隐蔽的"
+  },
+  "hide": {
+    "pos": "v.",
+    "zh": "遮住；隐藏"
   },
   "high": {
     "pos": "adj. / adv.",
@@ -4838,6 +5722,10 @@
     "pos": "adv.",
     "zh": "高度地；非常"
   },
+  "highway": {
+    "pos": "n.",
+    "zh": "公路"
+  },
   "hill": {
     "pos": "n.",
     "zh": "山丘；坡地"
@@ -4852,6 +5740,10 @@
   "him": {
     "pos": "pron.",
     "zh": "他；他自己"
+  },
+  "hindrance": {
+    "pos": "n.",
+    "zh": "阻碍；障碍"
   },
   "hinge": {
     "pos": "n. / v.",
@@ -4887,6 +5779,18 @@
       "hitching"
     ]
   },
+  "hitchpin": {
+    "pos": "n.",
+    "zh": "牵引销；挂接销"
+  },
+  "hoe": {
+    "pos": "n.",
+    "zh": "锄；中耕机"
+  },
+  "hoist": {
+    "pos": "n.",
+    "zh": "起重机；吊具"
+  },
   "hold": {
     "pos": "v.",
     "zh": "保持；按住；托住",
@@ -4908,6 +5812,10 @@
   "hone": {
     "pos": "v.",
     "zh": "珩磨"
+  },
+  "hood": {
+    "pos": "n.",
+    "zh": "发动机罩；机罩"
   },
   "hook": {
     "pos": "v. / n.",
@@ -4986,6 +5894,10 @@
     "pos": "adj.",
     "zh": "巨大的"
   },
+  "humidity": {
+    "pos": "n.",
+    "zh": "湿度"
+  },
   "hundred": {
     "pos": "num.",
     "zh": "百（表盘常按百转计）",
@@ -5021,6 +5933,10 @@
     "pos": "adj.",
     "zh": "流体动力的"
   },
+  "hydrogen": {
+    "pos": "n.",
+    "zh": "氢；氢气"
+  },
   "hydrostatic": {
     "pos": "adj.",
     "zh": "静液压的（无级变速传动）"
@@ -5033,6 +5949,10 @@
     "pos": "n. / pron.",
     "zh": "罗马数字一；我"
   },
+  "ice": {
+    "pos": "n.",
+    "zh": "冰"
+  },
   "idea": {
     "pos": "n.",
     "zh": "想法；概念；做法"
@@ -5041,9 +5961,17 @@
     "pos": "adj.",
     "zh": "理想的"
   },
+  "ideally": {
+    "pos": "adv.",
+    "zh": "理想情况下"
+  },
   "identical": {
     "pos": "adj.",
     "zh": "完全相同的"
+  },
+  "identification": {
+    "pos": "n.",
+    "zh": "识别；标识"
   },
   "identify": {
     "pos": "v.",
@@ -5073,6 +6001,10 @@
     "pos": "n.",
     "zh": "罗马数字三"
   },
+  "ill": {
+    "pos": "adj.",
+    "zh": "生病的；不适的"
+  },
   "immediate": {
     "pos": "adj.",
     "zh": "立即的；直接的"
@@ -5088,9 +6020,17 @@
       "immersed"
     ]
   },
+  "imp": {
+    "pos": "abbr.",
+    "zh": "机具；implement 的缩写"
+  },
   "impact": {
     "pos": "n. / v.",
     "zh": "冲击；影响"
+  },
+  "impatient": {
+    "pos": "adj.",
+    "zh": "不耐烦的"
   },
   "impeller": {
     "pos": "n.",
@@ -5130,6 +6070,10 @@
   "improper": {
     "pos": "adj.",
     "zh": "不适当的"
+  },
+  "improperly": {
+    "pos": "adv.",
+    "zh": "不适当地；不正确地"
   },
   "improve": {
     "pos": "v.",
@@ -5205,6 +6149,10 @@
     "pos": "adj.",
     "zh": "不方便的"
   },
+  "incorrect": {
+    "pos": "adj.",
+    "zh": "不正确的"
+  },
   "increase": {
     "pos": "v. / n.",
     "zh": "增加；提高；增大",
@@ -5275,6 +6223,10 @@
     "pos": "adv.",
     "zh": "不可避免地"
   },
+  "infection": {
+    "pos": "n.",
+    "zh": "感染"
+  },
   "inferior": {
     "pos": "adj.",
     "zh": "较差的；低等级的"
@@ -5282,6 +6234,14 @@
   "infinite": {
     "pos": "adj.",
     "zh": "无限的；无级的"
+  },
+  "inflate": {
+    "pos": "v.",
+    "zh": "给轮胎充气；充气"
+  },
+  "inflation": {
+    "pos": "n.",
+    "zh": "轮胎充气；充气"
   },
   "information": {
     "pos": "n.",
@@ -5315,6 +6275,10 @@
     "pos": "n.",
     "zh": "喷油器；喷油嘴"
   },
+  "injure": {
+    "pos": "v.",
+    "zh": "使受伤；伤害"
+  },
   "injury": {
     "pos": "n.",
     "zh": "人身伤害；受伤",
@@ -5345,6 +6309,10 @@
     "pos": "n.",
     "zh": "输入；投入"
   },
+  "insecticide": {
+    "pos": "n.",
+    "zh": "杀虫剂"
+  },
   "insert": {
     "pos": "v.",
     "zh": "插入；嵌入",
@@ -5363,6 +6331,10 @@
   "inspection": {
     "pos": "n.",
     "zh": "检查；检验"
+  },
+  "instability": {
+    "pos": "n.",
+    "zh": "不稳定；失稳"
   },
   "install": {
     "pos": "v.",
@@ -5407,6 +6379,10 @@
     "pos": "n.",
     "zh": "仪表；仪器"
   },
+  "insufficient": {
+    "pos": "adj.",
+    "zh": "不足的"
+  },
   "insulate": {
     "pos": "v.",
     "zh": "绝缘；隔热",
@@ -5450,6 +6426,10 @@
       "intended"
     ]
   },
+  "intention": {
+    "pos": "n.",
+    "zh": "意图；打算"
+  },
   "interact": {
     "pos": "v.",
     "zh": "相互作用"
@@ -5468,6 +6448,10 @@
   "interchangeability": {
     "pos": "n.",
     "zh": "互换性"
+  },
+  "interchangeable": {
+    "pos": "adj.",
+    "zh": "可互换的"
   },
   "interchangeably": {
     "pos": "adv.",
@@ -5499,6 +6483,10 @@
     "pos": "n.",
     "zh": "兴趣；关注"
   },
+  "interfere": {
+    "pos": "v.",
+    "zh": "干涉；妨碍"
+  },
   "intermediate": {
     "pos": "adj.",
     "zh": "中间的；过渡的"
@@ -5506,6 +6494,10 @@
   "intermittent": {
     "pos": "adj.",
     "zh": "间歇的"
+  },
+  "intermittently": {
+    "pos": "adv.",
+    "zh": "间歇地；断续地"
   },
   "internal": {
     "pos": "adj.",
@@ -5534,6 +6526,10 @@
     "pos": "n.",
     "zh": "中断"
   },
+  "intersection": {
+    "pos": "n.",
+    "zh": "交叉路口"
+  },
   "interval": {
     "pos": "n.",
     "zh": "间隔；间隔时间",
@@ -5544,6 +6540,14 @@
   "into": {
     "pos": "prep.",
     "zh": "进入；挂入（挡位）"
+  },
+  "intricacies": {
+    "pos": "n.",
+    "zh": "复杂细节；错综复杂之处"
+  },
+  "intricacy": {
+    "pos": "n.",
+    "zh": "复杂细节；错综复杂之处"
   },
   "introduce": {
     "pos": "v.",
@@ -5570,6 +6574,10 @@
       "inverted"
     ]
   },
+  "invisible": {
+    "pos": "adj.",
+    "zh": "看不见的；无形的"
+  },
   "involve": {
     "pos": "v.",
     "zh": "涉及；包含",
@@ -5595,6 +6603,18 @@
     "forms": [
       "irrigated"
     ]
+  },
+  "irritate": {
+    "pos": "v.",
+    "zh": "刺激；使烦躁"
+  },
+  "irritating": {
+    "pos": "adj.",
+    "zh": "令人烦躁的；刺耳的"
+  },
+  "isn": {
+    "pos": "contraction stem",
+    "zh": "is not 的缩约词词干"
   },
   "isn't": {
     "pos": "contr.",
@@ -5642,9 +6662,25 @@
       "jackets"
     ]
   },
+  "jackknife": {
+    "pos": "v.",
+    "zh": "折叠失控；使车辆与机具折成锐角"
+  },
+  "jackknifing": {
+    "pos": "n.",
+    "zh": "车辆与机具折叠失控"
+  },
   "jam": {
     "pos": "v.",
     "zh": "卡住；堵塞"
+  },
+  "jar": {
+    "pos": "v.",
+    "zh": "震动；颠簸"
+  },
+  "jarring": {
+    "pos": "n.",
+    "zh": "震动；颠簸"
   },
   "jaw": {
     "pos": "n.",
@@ -5652,6 +6688,10 @@
     "forms": [
       "jaws"
     ]
+  },
+  "jelly": {
+    "pos": "n.",
+    "zh": "胶状物；凡士林"
   },
   "jerk": {
     "pos": "n.",
@@ -5665,6 +6705,14 @@
     "pos": "n.",
     "zh": "作业；工作任务"
   },
+  "jog": {
+    "pos": "v.",
+    "zh": "小幅转向；缓慢移动"
+  },
+  "jogging": {
+    "pos": "n.",
+    "zh": "来回小幅转向"
+  },
   "john": {
     "pos": "n.",
     "zh": "约翰"
@@ -5676,6 +6724,10 @@
   "joint": {
     "pos": "n.",
     "zh": "接头；万向节；连接处"
+  },
+  "jolt": {
+    "pos": "n.",
+    "zh": "猛然颠簸；震动"
   },
   "joule": {
     "pos": "n.",
@@ -5700,9 +6752,21 @@
     "pos": "n.",
     "zh": "钥匙；按键；键"
   },
+  "keyway": {
+    "pos": "n.",
+    "zh": "键槽"
+  },
   "kg": {
     "pos": "abbr.",
     "zh": "千克"
+  },
+  "kill": {
+    "pos": "v.",
+    "zh": "致死；杀死"
+  },
+  "killer": {
+    "pos": "n.",
+    "zh": "致命因素；杀手"
   },
   "kilowatt": {
     "pos": "n.",
@@ -5721,6 +6785,14 @@
     "forms": [
       "kits"
     ]
+  },
+  "km": {
+    "pos": "abbr.",
+    "zh": "千米；公里"
+  },
+  "knife": {
+    "pos": "n.",
+    "zh": "刀；刮刀"
   },
   "knob": {
     "pos": "n.",
@@ -5761,6 +6833,14 @@
     "pos": "abbr.",
     "zh": "缩写，具体含义依上下文而定"
   },
+  "label": {
+    "pos": "v.",
+    "zh": "标注；贴标签"
+  },
+  "labeled": {
+    "pos": "v.",
+    "zh": "已标注；贴有标签"
+  },
   "laborious": {
     "pos": "adj.",
     "zh": "费力的；费工的"
@@ -5783,6 +6863,10 @@
   "land": {
     "pos": "n.",
     "zh": "土地；地面"
+  },
+  "lane": {
+    "pos": "n.",
+    "zh": "车道"
   },
   "large": {
     "pos": "adj.",
@@ -5814,12 +6898,20 @@
     "pos": "adv.",
     "zh": "横向地；侧向地"
   },
+  "law": {
+    "pos": "n.",
+    "zh": "法律；法规"
+  },
   "lawn": {
     "pos": "n.",
     "zh": "草坪",
     "forms": [
       "lawns"
     ]
+  },
+  "lay": {
+    "pos": "v.",
+    "zh": "放置；铺放"
   },
   "layer": {
     "pos": "n.",
@@ -5873,6 +6965,14 @@
     "pos": "adj. / adv.",
     "zh": "最少的；最小程度地"
   },
+  "leave": {
+    "pos": "v.",
+    "zh": "离开；留下"
+  },
+  "leaving": {
+    "pos": "v.",
+    "zh": "离开；leave 的现在分词"
+  },
   "ledge": {
     "pos": "n.",
     "zh": "凸缘；岩架"
@@ -5900,6 +7000,10 @@
       "lengthened",
       "lengthening"
     ]
+  },
+  "lengthwise": {
+    "pos": "adv.",
+    "zh": "纵向地；沿长度方向"
   },
   "less": {
     "pos": "adj. / adv.",
@@ -5931,9 +7035,17 @@
     "pos": "n.",
     "zh": "操纵杆；手柄；杠杆"
   },
+  "leverage": {
+    "pos": "n.",
+    "zh": "杠杆作用；杠杆力"
+  },
   "liable": {
     "pos": "adj.",
     "zh": "易于……的"
+  },
+  "lid": {
+    "pos": "n.",
+    "zh": "盖；盖子"
   },
   "lie": {
     "pos": "v.",
@@ -5966,6 +7078,10 @@
       "lighters"
     ]
   },
+  "lightly": {
+    "pos": "adv.",
+    "zh": "轻轻地；轻微地"
+  },
   "lightweight": {
     "pos": "adj.",
     "zh": "轻型的"
@@ -5973,6 +7089,10 @@
   "like": {
     "pos": "prep. / v.",
     "zh": "像；例如；喜欢"
+  },
+  "likelihood": {
+    "pos": "n.",
+    "zh": "可能性"
   },
   "likely": {
     "pos": "adj. / adv.",
@@ -6018,6 +7138,10 @@
       "liners"
     ]
   },
+  "lining": {
+    "pos": "n.",
+    "zh": "衬片；衬里"
+  },
   "link": {
     "pos": "n. / v.",
     "zh": "拉杆；连杆；连接"
@@ -6029,6 +7153,10 @@
   "lint": {
     "pos": "n.",
     "zh": "绒毛；纤维屑"
+  },
+  "lintless": {
+    "pos": "adj.",
+    "zh": "不掉绒的；无绒屑的"
   },
   "liquid": {
     "pos": "n. / adj.",
@@ -6082,6 +7210,10 @@
       "lobes"
     ]
   },
+  "local": {
+    "pos": "adj.",
+    "zh": "当地的；地方的"
+  },
   "locate": {
     "pos": "v.",
     "zh": "位于；定位；布置",
@@ -6104,6 +7236,10 @@
       "locks"
     ]
   },
+  "lodge": {
+    "pos": "v.",
+    "zh": "卡住；陷住"
+  },
   "long": {
     "pos": "adj. / adv.",
     "zh": "长的；长时间地",
@@ -6114,6 +7250,10 @@
   "look": {
     "pos": "v. / n.",
     "zh": "看；观察；检查"
+  },
+  "lookout": {
+    "pos": "n.",
+    "zh": "警戒；留意"
   },
   "loop": {
     "pos": "n.",
@@ -6259,6 +7399,14 @@
       "making"
     ]
   },
+  "makeshift": {
+    "pos": "adj.",
+    "zh": "临时代用的；凑合的"
+  },
+  "maladjustment": {
+    "pos": "n.",
+    "zh": "调整不当；失调"
+  },
   "malfunction": {
     "pos": "n. / v.",
     "zh": "故障；失灵"
@@ -6269,6 +7417,10 @@
     "forms": [
       "men"
     ]
+  },
+  "maneuver": {
+    "pos": "v.",
+    "zh": "操纵；使机动行驶"
   },
   "maneuverability": {
     "pos": "n.",
@@ -6308,6 +7460,10 @@
     "pos": "n.",
     "zh": "制造；制造业"
   },
+  "manure": {
+    "pos": "n.",
+    "zh": "粪肥；厩肥"
+  },
   "many": {
     "pos": "det. / adj.",
     "zh": "许多的"
@@ -6320,6 +7476,14 @@
     "pos": "n.",
     "zh": "市场"
   },
+  "marking": {
+    "pos": "n.",
+    "zh": "标记；标识"
+  },
+  "mast": {
+    "pos": "n.",
+    "zh": "支架；立柱"
+  },
   "master": {
     "pos": "adj. / n.",
     "zh": "总的；主控的（如总开关/主离合器）"
@@ -6331,6 +7495,14 @@
   "material": {
     "pos": "n.",
     "zh": "物料；材料（如化肥、种子）"
+  },
+  "mathematical": {
+    "pos": "adj.",
+    "zh": "数学的"
+  },
+  "mathematically": {
+    "pos": "adv.",
+    "zh": "用数学方法"
   },
   "mating": {
     "pos": "adj.",
@@ -6352,6 +7524,10 @@
     "pos": "aux.",
     "zh": "可能；可以"
   },
+  "me": {
+    "pos": "pron.",
+    "zh": "我；我的宾格"
+  },
   "mean": {
     "pos": "v. / n.",
     "zh": "意味着；方法/手段",
@@ -6365,6 +7541,10 @@
     "forms": [
       "measuring"
     ]
+  },
+  "measurement": {
+    "pos": "n.",
+    "zh": "测量；测量值"
   },
   "mechanical": {
     "pos": "adj.",
@@ -6385,6 +7565,10 @@
       "mechanized"
     ]
   },
+  "medical": {
+    "pos": "adj.",
+    "zh": "医疗的"
+  },
   "medium": {
     "pos": "adj. / n.",
     "zh": "中等的；介质"
@@ -6402,6 +7586,14 @@
     "forms": [
       "members"
     ]
+  },
+  "mere": {
+    "pos": "adj.",
+    "zh": "仅仅的"
+  },
+  "merely": {
+    "pos": "adv.",
+    "zh": "仅仅；只"
   },
   "mesh": {
     "pos": "v. / n.",
@@ -6438,6 +7630,10 @@
       "mills"
     ]
   },
+  "mind": {
+    "pos": "n.",
+    "zh": "头脑；注意力"
+  },
   "miniature": {
     "pos": "adj. / n.",
     "zh": "微型的；缩小模型"
@@ -6461,6 +7657,10 @@
     "pos": "n.",
     "zh": "分钟"
   },
+  "mire": {
+    "pos": "n.",
+    "zh": "泥潭；泥沼"
+  },
   "mirror": {
     "pos": "n.",
     "zh": "镜子；后视镜",
@@ -6468,13 +7668,45 @@
       "mirrors"
     ]
   },
+  "misaligned": {
+    "pos": "adj.",
+    "zh": "未对准的；错位的"
+  },
   "miscellaneous": {
     "pos": "adj.",
     "zh": "其他的；杂项的"
   },
+  "misfire": {
+    "pos": "v.",
+    "zh": "发动机缺火；点火不良"
+  },
+  "misfiring": {
+    "pos": "n.",
+    "zh": "发动机缺火；点火不良"
+  },
+  "misjudge": {
+    "pos": "v.",
+    "zh": "误判"
+  },
+  "misjudgment": {
+    "pos": "n.",
+    "zh": "误判；判断失误"
+  },
+  "miss": {
+    "pos": "v.",
+    "zh": "遗漏；错过"
+  },
+  "missing": {
+    "pos": "adj.",
+    "zh": "缺失的；遗漏的"
+  },
   "mist": {
     "pos": "n.",
     "zh": "雾；雾滴"
+  },
+  "mistake": {
+    "pos": "n.",
+    "zh": "错误；失误"
   },
   "mix": {
     "pos": "v.",
@@ -6484,6 +7716,10 @@
       "mixes",
       "mixing"
     ]
+  },
+  "mixer": {
+    "pos": "n.",
+    "zh": "混合机；搅拌机"
   },
   "mixture": {
     "pos": "n.",
@@ -6517,6 +7753,10 @@
       "modifying"
     ]
   },
+  "moisture": {
+    "pos": "n.",
+    "zh": "水分；潮气"
+  },
   "mold": {
     "pos": "v.",
     "zh": "模制；成型",
@@ -6524,9 +7764,17 @@
       "molded"
     ]
   },
+  "moldboard": {
+    "pos": "n.",
+    "zh": "犁壁；翻土板"
+  },
   "momentum": {
     "pos": "n.",
     "zh": "动量"
+  },
+  "money": {
+    "pos": "n.",
+    "zh": "钱；资金"
   },
   "monitor": {
     "pos": "v.",
@@ -6538,6 +7786,14 @@
   "monotonous": {
     "pos": "adj.",
     "zh": "单调的"
+  },
+  "month": {
+    "pos": "n.",
+    "zh": "月；月份"
+  },
+  "monthly": {
+    "pos": "adv.",
+    "zh": "每月"
   },
   "more": {
     "pos": "adj. / adv.",
@@ -6554,6 +7810,14 @@
   "motor": {
     "pos": "n.",
     "zh": "电动机；液压马达"
+  },
+  "motorist": {
+    "pos": "n.",
+    "zh": "机动车驾驶人"
+  },
+  "mound": {
+    "pos": "n.",
+    "zh": "土堆；土丘"
   },
   "mount": {
     "pos": "v. / n.",
@@ -6581,9 +7845,25 @@
     "pos": "n.",
     "zh": "移动；行程；行驶"
   },
+  "mow": {
+    "pos": "v.",
+    "zh": "割草；刈割"
+  },
   "mower": {
     "pos": "n.",
     "zh": "割草机"
+  },
+  "mowing": {
+    "pos": "n.",
+    "zh": "割草；刈割"
+  },
+  "mph": {
+    "pos": "abbr.",
+    "zh": "英里每小时"
+  },
+  "mpm": {
+    "pos": "abbr.",
+    "zh": "米每分钟"
   },
   "much": {
     "pos": "det. / adv.",
@@ -6622,6 +7902,10 @@
   "multiply": {
     "pos": "v.",
     "zh": "倍增；相乘"
+  },
+  "multipurpose": {
+    "pos": "adj.",
+    "zh": "多用途的"
   },
   "muscle": {
     "pos": "n.",
@@ -6675,6 +7959,10 @@
     "pos": "adj.",
     "zh": "必要的；必需的"
   },
+  "neck": {
+    "pos": "n.",
+    "zh": "加注口颈部；颈部"
+  },
   "need": {
     "pos": "v. / n.",
     "zh": "需要；必要",
@@ -6710,6 +7998,10 @@
     "pos": "adj. / adv.",
     "zh": "下一个；接着"
   },
+  "night": {
+    "pos": "n.",
+    "zh": "夜间；夜晚"
+  },
   "no": {
     "pos": "det. / adv.",
     "zh": "没有；不"
@@ -6742,6 +8034,10 @@
     "pos": "pron.",
     "zh": "没有一个；毫无"
   },
+  "nonexistent": {
+    "pos": "adj.",
+    "zh": "不存在的；没有的"
+  },
   "nonpowered": {
     "pos": "adj.",
     "zh": "无动力的"
@@ -6766,6 +8062,10 @@
     "pos": "adv.",
     "zh": "通常；正常情况下"
   },
+  "nose": {
+    "pos": "n.",
+    "zh": "鼻子"
+  },
   "not": {
     "pos": "adv.",
     "zh": "不；没有"
@@ -6784,6 +8084,10 @@
     "forms": [
       "nozzles"
     ]
+  },
+  "nuisance": {
+    "pos": "n.",
+    "zh": "麻烦；令人讨厌的事物"
   },
   "nullify": {
     "pos": "v.",
@@ -6811,9 +8115,29 @@
     "pos": "symbol",
     "zh": "字母 O"
   },
+  "obey": {
+    "pos": "v.",
+    "zh": "遵守；服从"
+  },
+  "object": {
+    "pos": "n.",
+    "zh": "物体；障碍物"
+  },
+  "objection": {
+    "pos": "n.",
+    "zh": "异议；反对意见"
+  },
+  "observe": {
+    "pos": "v.",
+    "zh": "遵守；观察"
+  },
   "obstacle": {
     "pos": "n.",
     "zh": "障碍物"
+  },
+  "obstruct": {
+    "pos": "v.",
+    "zh": "阻挡；堵塞"
   },
   "obstruction": {
     "pos": "n.",
@@ -6837,6 +8161,14 @@
     "pos": "adv.",
     "zh": "显然"
   },
+  "occasional": {
+    "pos": "adj.",
+    "zh": "偶尔的"
+  },
+  "occasionally": {
+    "pos": "adv.",
+    "zh": "偶尔；不时"
+  },
   "occupy": {
     "pos": "v.",
     "zh": "占用；占据",
@@ -6847,6 +8179,18 @@
   "occur": {
     "pos": "v.",
     "zh": "发生；出现"
+  },
+  "octane": {
+    "pos": "n.",
+    "zh": "辛烷；辛烷值"
+  },
+  "odor": {
+    "pos": "n.",
+    "zh": "气味；异味"
+  },
+  "odorless": {
+    "pos": "adj.",
+    "zh": "无气味的"
   },
   "of": {
     "pos": "prep.",
@@ -6866,6 +8210,10 @@
     "forms": [
       "offered"
     ]
+  },
+  "office": {
+    "pos": "n.",
+    "zh": "办事处；办公室"
   },
   "official": {
     "pos": "adj.",
@@ -6900,6 +8248,10 @@
       "older"
     ]
   },
+  "omit": {
+    "pos": "v.",
+    "zh": "省略；不安装"
+  },
   "on": {
     "pos": "prep. / adv.",
     "zh": "开启；接通；在……上"
@@ -6907,6 +8259,10 @@
   "once": {
     "pos": "adv. / conj.",
     "zh": "一旦；一次"
+  },
+  "oncoming": {
+    "pos": "adj.",
+    "zh": "迎面驶来的"
   },
   "one": {
     "pos": "num. / pron.",
@@ -7008,6 +8364,14 @@
       "orchards"
     ]
   },
+  "order": {
+    "pos": "n.",
+    "zh": "顺序；次序"
+  },
+  "organization": {
+    "pos": "n.",
+    "zh": "组织；机构"
+  },
   "orifice": {
     "pos": "n.",
     "zh": "节流孔；计量孔；孔口"
@@ -7042,6 +8406,10 @@
   "outlet": {
     "pos": "n.",
     "zh": "液压输出口；插座；出口"
+  },
+  "outline": {
+    "pos": "v.",
+    "zh": "概述；列出要点"
   },
   "output": {
     "pos": "n. / v.",
@@ -7081,6 +8449,14 @@
       "overcoming"
     ]
   },
+  "overfeed": {
+    "pos": "v.",
+    "zh": "过量喂料；进料过多"
+  },
+  "overfill": {
+    "pos": "v.",
+    "zh": "加注过满；装得过满"
+  },
   "overflow": {
     "pos": "n.",
     "zh": "溢流"
@@ -7089,6 +8465,10 @@
     "pos": "v.",
     "zh": "大修"
   },
+  "overhead": {
+    "pos": "adj.",
+    "zh": "上方的；架空的"
+  },
   "overheat": {
     "pos": "v.",
     "zh": "过热；温度过高",
@@ -7096,6 +8476,14 @@
       "overheating",
       "overheats"
     ]
+  },
+  "overinflate": {
+    "pos": "v.",
+    "zh": "给轮胎充气过度"
+  },
+  "overland": {
+    "pos": "adj.",
+    "zh": "陆地行驶的；越野的"
   },
   "overlie": {
     "pos": "v.",
@@ -7113,6 +8501,18 @@
       "overloads"
     ]
   },
+  "overlook": {
+    "pos": "v.",
+    "zh": "忽视；遗漏"
+  },
+  "overlubricate": {
+    "pos": "v.",
+    "zh": "润滑过度"
+  },
+  "overnight": {
+    "pos": "adv.",
+    "zh": "整夜；一夜之间"
+  },
   "overrun": {
     "pos": "v.",
     "zh": "超速运转；惯性滑行",
@@ -7127,6 +8527,14 @@
     "forms": [
       "overstressed"
     ]
+  },
+  "overtake": {
+    "pos": "v.",
+    "zh": "超车；赶上"
+  },
+  "overtaking": {
+    "pos": "adj.",
+    "zh": "正在超车的"
   },
   "overtighten": {
     "pos": "v.",
@@ -7170,6 +8578,10 @@
     "pos": "n.",
     "zh": "衬垫；填充物"
   },
+  "page": {
+    "pos": "n.",
+    "zh": "页；页码"
+  },
   "paint": {
     "pos": "n.",
     "zh": "涂料；漆"
@@ -7185,6 +8597,10 @@
   "panel": {
     "pos": "n.",
     "zh": "仪表板；控制面板"
+  },
+  "panic": {
+    "pos": "n.",
+    "zh": "惊慌；恐慌"
   },
   "paper": {
     "pos": "n.",
@@ -7259,6 +8675,14 @@
       "paved"
     ]
   },
+  "pavement": {
+    "pos": "n.",
+    "zh": "铺装路面"
+  },
+  "pay": {
+    "pos": "v.",
+    "zh": "有好处；产生效益"
+  },
   "peak": {
     "pos": "n.",
     "zh": "峰值"
@@ -7271,9 +8695,29 @@
     "pos": "n.",
     "zh": "底座；支座"
   },
+  "pedestrian": {
+    "pos": "n.",
+    "zh": "行人"
+  },
+  "peel": {
+    "pos": "v.",
+    "zh": "剥落；剥离"
+  },
+  "peeling": {
+    "pos": "n.",
+    "zh": "剥落；脱皮"
+  },
+  "penetrate": {
+    "pos": "v.",
+    "zh": "穿透；渗入"
+  },
   "penetration": {
     "pos": "n.",
     "zh": "穿透；入土深度"
+  },
+  "people": {
+    "pos": "n.",
+    "zh": "人们"
   },
   "per": {
     "pos": "prep.",
@@ -7316,6 +8760,10 @@
       "periods"
     ]
   },
+  "periodic": {
+    "pos": "adj.",
+    "zh": "定期的；周期性的"
+  },
   "periodically": {
     "pos": "adv.",
     "zh": "定期地"
@@ -7342,6 +8790,10 @@
   "perpendicular": {
     "pos": "adj.",
     "zh": "垂直的；成直角的"
+  },
+  "person": {
+    "pos": "n.",
+    "zh": "人；人员"
   },
   "personal": {
     "pos": "adj.",
@@ -7402,6 +8854,10 @@
     "pos": "n. / v.",
     "zh": "销钉；插销；锁销"
   },
+  "pinhole": {
+    "pos": "n.",
+    "zh": "针孔；微孔"
+  },
   "pinion": {
     "pos": "n.",
     "zh": "小齿轮"
@@ -7425,12 +8881,20 @@
     "pos": "n.",
     "zh": "活塞"
   },
+  "pit": {
+    "pos": "v.",
+    "zh": "使表面产生点蚀"
+  },
   "pitch": {
     "pos": "v. / n.",
     "zh": "俯仰；间距",
     "forms": [
       "pitching"
     ]
+  },
+  "pitted": {
+    "pos": "adj.",
+    "zh": "有点蚀的；有麻点的"
   },
   "pivot": {
     "pos": "n. / v.",
@@ -7452,6 +8916,10 @@
     "pos": "v. / n.",
     "zh": "规划；计划"
   },
+  "plane": {
+    "pos": "n.",
+    "zh": "平面"
+  },
   "planet": {
     "pos": "n.",
     "zh": "行星；行星齿轮",
@@ -7472,6 +8940,10 @@
     "forms": [
       "planting"
     ]
+  },
+  "planter": {
+    "pos": "n.",
+    "zh": "播种机；种植机"
   },
   "plastic": {
     "pos": "n. / adj.",
@@ -7538,6 +9010,10 @@
     "pos": "prep.",
     "zh": "加上"
   },
+  "ply": {
+    "pos": "n.",
+    "zh": "轮胎帘布层；层"
+  },
   "pneumatic": {
     "pos": "adj.",
     "zh": "气动的；充气的"
@@ -7546,12 +9022,24 @@
     "pos": "n. / v.",
     "zh": "点；位置；要点；指向"
   },
+  "poison": {
+    "pos": "v.",
+    "zh": "使中毒；毒害"
+  },
+  "poisonous": {
+    "pos": "adj.",
+    "zh": "有毒的"
+  },
   "pole": {
     "pos": "n.",
     "zh": "极；杆",
     "forms": [
       "poles"
     ]
+  },
+  "police": {
+    "pos": "n.",
+    "zh": "警察；警方"
   },
   "polyethylene": {
     "pos": "n.",
@@ -7560,6 +9048,10 @@
   "poor": {
     "pos": "adj.",
     "zh": "差的；不足的"
+  },
+  "poorly": {
+    "pos": "adv.",
+    "zh": "不良地；差劲地"
   },
   "pop": {
     "pos": "v.",
@@ -7591,6 +9083,10 @@
     "pos": "n.",
     "zh": "部分；一段"
   },
+  "pose": {
+    "pos": "v.",
+    "zh": "造成；带来"
+  },
   "position": {
     "pos": "n. / v.",
     "zh": "位置；挡位；定位"
@@ -7615,6 +9111,18 @@
     "pos": "n.",
     "zh": "柱；杆"
   },
+  "potential": {
+    "pos": "adj.",
+    "zh": "潜在的；可能的"
+  },
+  "potentially": {
+    "pos": "adv.",
+    "zh": "潜在地；可能"
+  },
+  "pound": {
+    "pos": "n.",
+    "zh": "磅"
+  },
   "power": {
     "pos": "n. / v.",
     "zh": "动力；功率；电源；驱动"
@@ -7622,6 +9130,10 @@
   "powerful": {
     "pos": "adj.",
     "zh": "功率大的；强劲的"
+  },
+  "powershaft": {
+    "pos": "n.",
+    "zh": "动力输出轴；传动轴"
   },
   "practical": {
     "pos": "adj.",
@@ -7647,6 +9159,10 @@
     "pos": "adj.",
     "zh": "精确的"
   },
+  "precision": {
+    "pos": "adj.",
+    "zh": "精密的"
+  },
   "precleaner": {
     "pos": "n.",
     "zh": "预滤器（空气粗滤器）"
@@ -7657,6 +9173,10 @@
     "forms": [
       "predetermined"
     ]
+  },
+  "predictable": {
+    "pos": "adj.",
+    "zh": "可预测的"
   },
   "predominantly": {
     "pos": "adv.",
@@ -7691,9 +9211,21 @@
       "premixing"
     ]
   },
+  "preoperation": {
+    "pos": "n.",
+    "zh": "作业前准备；操作前检查"
+  },
   "preparation": {
     "pos": "n.",
     "zh": "准备；预备"
+  },
+  "prepare": {
+    "pos": "v.",
+    "zh": "准备；做好准备"
+  },
+  "preparing": {
+    "pos": "v.",
+    "zh": "准备；prepare 的现在分词"
   },
   "presence": {
     "pos": "n.",
@@ -7737,6 +9269,10 @@
       "prevents"
     ]
   },
+  "preventive": {
+    "pos": "adj.; n.",
+    "zh": "预防性的；防护剂"
+  },
   "previously": {
     "pos": "adv.",
     "zh": "先前"
@@ -7748,6 +9284,10 @@
       "prices"
     ]
   },
+  "pride": {
+    "pos": "n.",
+    "zh": "自豪；自豪感"
+  },
   "primarily": {
     "pos": "adv.",
     "zh": "主要地"
@@ -7755,6 +9295,10 @@
   "primary": {
     "pos": "adj.",
     "zh": "主要的；首要的"
+  },
+  "prime": {
+    "pos": "v.",
+    "zh": "涂底漆；打底"
   },
   "primer": {
     "pos": "n.",
@@ -7774,6 +9318,10 @@
   "priority": {
     "pos": "n.",
     "zh": "优先权；重点"
+  },
+  "privilege": {
+    "pos": "n.",
+    "zh": "特权；特殊权利"
   },
   "probably": {
     "pos": "adv.",
@@ -7808,6 +9356,10 @@
   "production": {
     "pos": "n.",
     "zh": "生产；产量"
+  },
+  "productivity": {
+    "pos": "n.",
+    "zh": "生产率；作业效率"
   },
   "profile": {
     "pos": "n.",
@@ -7846,6 +9398,10 @@
     "forms": [
       "promises"
     ]
+  },
+  "pronounced": {
+    "pos": "adj.",
+    "zh": "显著的；明显的"
   },
   "prony": {
     "pos": "adj.",
@@ -7940,6 +9496,10 @@
     "pos": "adj.",
     "zh": "由动力输出轴（PTO）驱动的"
   },
+  "public": {
+    "pos": "adj.",
+    "zh": "公共的"
+  },
   "pull": {
     "pos": "v. / n.",
     "zh": "拉动；牵引；拉出",
@@ -8000,6 +9560,10 @@
     "pos": "n.",
     "zh": "腻子；密封胶泥"
   },
+  "qualified": {
+    "pos": "adj.",
+    "zh": "具备资格的；合格的"
+  },
   "quality": {
     "pos": "n.",
     "zh": "质量；品质"
@@ -8027,6 +9591,10 @@
     "pos": "adj.",
     "zh": "安静的"
   },
+  "quite": {
+    "pos": "adv",
+    "zh": "相当；完全"
+  },
   "quiz": {
     "pos": "n.",
     "zh": "测验；小测试"
@@ -8034,6 +9602,10 @@
   "r": {
     "pos": "abbr.",
     "zh": "倒挡；半径"
+  },
+  "race": {
+    "pos": "n",
+    "zh": "轴承座圈；滚道；比赛"
   },
   "rack": {
     "pos": "n.",
@@ -8070,6 +9642,10 @@
       "rails"
     ]
   },
+  "railway": {
+    "pos": "n",
+    "zh": "铁路"
+  },
   "rain": {
     "pos": "n. / v.",
     "zh": "雨；下雨"
@@ -8089,6 +9665,10 @@
     "forms": [
       "rakes"
     ]
+  },
+  "ram": {
+    "pos": "n/v",
+    "zh": "液压缸活塞杆；撞击；压入"
   },
   "ramp": {
     "pos": "n.",
@@ -8135,6 +9715,10 @@
     "pos": "n.",
     "zh": "传动比；速比；比率"
   },
+  "rattle": {
+    "pos": "n/v",
+    "zh": "咔嗒声；发出咔嗒声"
+  },
   "raw": {
     "pos": "adj.",
     "zh": "未经加工的；原始的"
@@ -8149,6 +9733,10 @@
     "forms": [
       "reached"
     ]
+  },
+  "react": {
+    "pos": "v",
+    "zh": "反应；起作用"
   },
   "reaction": {
     "pos": "n.",
@@ -8173,6 +9761,10 @@
   "real": {
     "pos": "adj.",
     "zh": "真实的；实际的"
+  },
+  "realign": {
+    "pos": "v",
+    "zh": "重新对齐；重新校正"
   },
   "reality": {
     "pos": "n.",
@@ -8240,6 +9832,14 @@
     "pos": "adv.",
     "zh": "最近"
   },
+  "recharge": {
+    "pos": "v",
+    "zh": "重新充电；重新充注"
+  },
+  "recheck": {
+    "pos": "v",
+    "zh": "重新检查"
+  },
   "reciprocate": {
     "pos": "v.",
     "zh": "往复运动"
@@ -8262,6 +9862,22 @@
       "recommended"
     ]
   },
+  "recommendation": {
+    "pos": "n",
+    "zh": "建议；推荐做法"
+  },
+  "recondition": {
+    "pos": "v",
+    "zh": "翻修；修复"
+  },
+  "reconnect": {
+    "pos": "v",
+    "zh": "重新连接"
+  },
+  "record": {
+    "pos": "n/v",
+    "zh": "记录；记录数据"
+  },
   "rectifier": {
     "pos": "n.",
     "zh": "整流器"
@@ -8276,6 +9892,10 @@
   "red": {
     "pos": "adj. / n.",
     "zh": "红色的；红色警示区"
+  },
+  "redesign": {
+    "pos": "v",
+    "zh": "重新设计"
   },
   "reduce": {
     "pos": "v.",
@@ -8304,6 +9924,14 @@
       "refers"
     ]
   },
+  "reference": {
+    "pos": "n/v",
+    "zh": "参考资料；参照；引用"
+  },
+  "refill": {
+    "pos": "v/n",
+    "zh": "重新加注；补充装填"
+  },
   "refinement": {
     "pos": "n.",
     "zh": "改进；优化",
@@ -8318,6 +9946,10 @@
       "reflectors"
     ]
   },
+  "refrigerant": {
+    "pos": "n",
+    "zh": "制冷剂"
+  },
   "refuel": {
     "pos": "v.",
     "zh": "加注燃油",
@@ -8328,6 +9960,10 @@
   "regain": {
     "pos": "v.",
     "zh": "恢复；重新获得"
+  },
+  "regap": {
+    "pos": "v",
+    "zh": "重新调整间隙"
   },
   "regard": {
     "pos": "v.",
@@ -8454,6 +10090,10 @@
       "remains"
     ]
   },
+  "remedy": {
+    "pos": "n/v",
+    "zh": "补救措施；排除故障"
+  },
   "remember": {
     "pos": "v.",
     "zh": "记住；切记"
@@ -8474,6 +10114,14 @@
     "pos": "adv.",
     "zh": "远程地"
   },
+  "removable": {
+    "pos": "adj",
+    "zh": "可拆卸的"
+  },
+  "removal": {
+    "pos": "n",
+    "zh": "拆卸；移除"
+  },
   "remove": {
     "pos": "v.",
     "zh": "拆卸；移除；消除",
@@ -8481,6 +10129,10 @@
       "removed",
       "removing"
     ]
+  },
+  "repack": {
+    "pos": "v",
+    "zh": "重新填装润滑脂；重新填装"
   },
   "repair": {
     "pos": "n. / v.",
@@ -8524,6 +10176,10 @@
   "report": {
     "pos": "n.",
     "zh": "报告"
+  },
+  "reposition": {
+    "pos": "v",
+    "zh": "重新定位；调整位置"
   },
   "represent": {
     "pos": "v.",
@@ -8595,6 +10251,10 @@
     "pos": "n.",
     "zh": "响应速度；反应"
   },
+  "responsibility": {
+    "pos": "n",
+    "zh": "责任；职责"
+  },
   "responsive": {
     "pos": "adj.",
     "zh": "反应灵敏的"
@@ -8605,6 +10265,14 @@
     "forms": [
       "rests"
     ]
+  },
+  "restore": {
+    "pos": "v",
+    "zh": "恢复；修复"
+  },
+  "restrain": {
+    "pos": "v",
+    "zh": "约束；固定；限制"
   },
   "restrict": {
     "pos": "v.",
@@ -8634,6 +10302,14 @@
   "retard": {
     "pos": "v.",
     "zh": "延迟；推迟"
+  },
+  "retighten": {
+    "pos": "v",
+    "zh": "重新拧紧"
+  },
+  "retime": {
+    "pos": "v",
+    "zh": "重新调整正时"
   },
   "retract": {
     "pos": "v.",
@@ -8729,6 +10405,10 @@
     "pos": "v. / n.",
     "zh": "乘驾；把脚一直搁在（离合踏板上）；行驶平顺性"
   },
+  "rig": {
+    "pos": "n/v",
+    "zh": "装置；装备；装配"
+  },
   "right": {
     "pos": "adj. / adv. / n.",
     "zh": "右侧的；正确的；正好"
@@ -8736,6 +10416,10 @@
   "rigid": {
     "pos": "adj.",
     "zh": "刚性的；坚硬的"
+  },
+  "rigidity": {
+    "pos": "n",
+    "zh": "刚度；刚性"
   },
   "rigidly": {
     "pos": "adv.",
@@ -8766,12 +10450,20 @@
       "risks"
     ]
   },
+  "risky": {
+    "pos": "adj",
+    "zh": "有风险的；危险的"
+  },
   "road": {
     "pos": "n.",
     "zh": "道路",
     "forms": [
       "roads"
     ]
+  },
+  "roadway": {
+    "pos": "n",
+    "zh": "道路；车行道"
   },
   "rock": {
     "pos": "v.",
@@ -8821,6 +10513,10 @@
   "room": {
     "pos": "n.",
     "zh": "空间；房间"
+  },
+  "rope": {
+    "pos": "n",
+    "zh": "绳索"
   },
   "rops": {
     "pos": "abbr.",
@@ -8915,6 +10611,10 @@
     "pos": "n.",
     "zh": "破裂"
   },
+  "rural": {
+    "pos": "adj",
+    "zh": "乡村的；农村的"
+  },
   "rush": {
     "pos": "v.",
     "zh": "急速流动",
@@ -8929,6 +10629,10 @@
   "rusty": {
     "pos": "adj.",
     "zh": "生锈的；锈蚀的"
+  },
+  "rut": {
+    "pos": "n",
+    "zh": "车辙；轮辙"
   },
   "s": {
     "pos": "abbr.",
@@ -8965,6 +10669,10 @@
     "pos": "n.",
     "zh": "安全；安全防护"
   },
+  "sag": {
+    "pos": "v/n",
+    "zh": "下垂；挠度"
+  },
   "sale": {
     "pos": "n.",
     "zh": "销售",
@@ -8976,6 +10684,10 @@
     "pos": "adj. / pron.",
     "zh": "相同的；同样的"
   },
+  "sample": {
+    "pos": "n/v",
+    "zh": "样品；取样"
+  },
   "sand": {
     "pos": "n.",
     "zh": "砂"
@@ -8983,6 +10695,10 @@
   "sandy": {
     "pos": "adj.",
     "zh": "多沙的；沙质的"
+  },
+  "satisfaction": {
+    "pos": "n",
+    "zh": "满意；满足"
   },
   "satisfactorily": {
     "pos": "adv.",
@@ -9003,6 +10719,14 @@
   "scale": {
     "pos": "n.",
     "zh": "刻度；比例"
+  },
+  "scan": {
+    "pos": "v/n",
+    "zh": "扫描；查看"
+  },
+  "schedule": {
+    "pos": "n/v",
+    "zh": "保养计划；安排"
   },
   "scoop": {
     "pos": "n.",
@@ -9047,9 +10771,17 @@
       "seals"
     ]
   },
+  "search": {
+    "pos": "v/n",
+    "zh": "搜索；查找"
+  },
   "season": {
     "pos": "n.",
     "zh": "季节"
+  },
+  "seasonly": {
+    "pos": "adv",
+    "zh": "按季节；每季"
   },
   "seat": {
     "pos": "n. / v.",
@@ -9084,6 +10816,10 @@
       "secured"
     ]
   },
+  "securely": {
+    "pos": "adv.",
+    "zh": "牢固地；安全地；可靠地"
+  },
   "sediment": {
     "pos": "n.",
     "zh": "沉积物"
@@ -9092,12 +10828,20 @@
     "pos": "v.",
     "zh": "看见；查看；参考"
   },
+  "seemingly": {
+    "pos": "adv",
+    "zh": "表面上；看似"
+  },
   "segment": {
     "pos": "n.",
     "zh": "段；扇形块",
     "forms": [
       "segments"
     ]
+  },
+  "seldom": {
+    "pos": "adv",
+    "zh": "很少；不常"
   },
   "select": {
     "pos": "v.",
@@ -9158,6 +10902,10 @@
   "sensitivity": {
     "pos": "n.",
     "zh": "灵敏度；敏感度"
+  },
+  "separable": {
+    "pos": "adj",
+    "zh": "可分离的；可拆开的"
   },
   "separate": {
     "pos": "adj. / v.",
@@ -9236,6 +10984,10 @@
     "pos": "adj.",
     "zh": "剧烈的；严重的；严苛的"
   },
+  "severely": {
+    "pos": "adv.",
+    "zh": "严重地；剧烈地"
+  },
   "shade": {
     "pos": "n. / v.",
     "zh": "遮阳；阴影"
@@ -9243,6 +10995,10 @@
   "shaft": {
     "pos": "n.",
     "zh": "轴；传动轴"
+  },
+  "shallow": {
+    "pos": "adj",
+    "zh": "浅的"
   },
   "shape": {
     "pos": "n. / v.",
@@ -9254,6 +11010,10 @@
   "share": {
     "pos": "n. / v.",
     "zh": "份额；共用；犁铧"
+  },
+  "sharp": {
+    "pos": "adj",
+    "zh": "锋利的；急剧的"
   },
   "sharply": {
     "pos": "adv.",
@@ -9269,6 +11029,10 @@
   "sheet": {
     "pos": "n.",
     "zh": "薄板；片"
+  },
+  "sheriff": {
+    "pos": "n",
+    "zh": "郡治安官"
   },
   "shield": {
     "pos": "n. / v.",
@@ -9308,6 +11072,10 @@
       "shooting"
     ]
   },
+  "shop": {
+    "pos": "n",
+    "zh": "维修车间；工场"
+  },
   "short": {
     "pos": "adj.",
     "zh": "短的；短时间的；短路"
@@ -9329,6 +11097,10 @@
   "should": {
     "pos": "aux.",
     "zh": "应该；应当"
+  },
+  "shoulder": {
+    "pos": "n",
+    "zh": "轴肩；路肩；肩部"
   },
   "show": {
     "pos": "v.",
@@ -9357,6 +11129,10 @@
     "pos": "n. / adj.",
     "zh": "熄火开关；燃油切断装置"
   },
+  "sickle": {
+    "pos": "n",
+    "zh": "割刀；镰刀"
+  },
   "side": {
     "pos": "n.",
     "zh": "侧边；一侧"
@@ -9365,13 +11141,25 @@
     "pos": "adj. / adv.",
     "zh": "左右方向的；左右地"
   },
+  "sidedraft": {
+    "pos": "n",
+    "zh": "侧向牵引力；侧向偏拉"
+  },
   "sideslip": {
     "pos": "n. / v.",
     "zh": "侧滑"
   },
+  "sidewall": {
+    "pos": "n",
+    "zh": "轮胎侧壁；侧壁"
+  },
   "sideways": {
     "pos": "adv. / adj.",
     "zh": "向侧面；侧向的"
+  },
+  "sight": {
+    "pos": "n/v",
+    "zh": "观察；瞄准；视线"
   },
   "sign": {
     "pos": "n.",
@@ -9444,6 +11232,14 @@
     "pos": "adj.",
     "zh": "单个的；单作用的"
   },
+  "sink": {
+    "pos": "v",
+    "zh": "下沉；陷入"
+  },
+  "sit": {
+    "pos": "v",
+    "zh": "坐；处于；停放"
+  },
   "situation": {
     "pos": "n.",
     "zh": "情况；状况",
@@ -9458,6 +11254,10 @@
   "size": {
     "pos": "n.",
     "zh": "尺寸；大小"
+  },
+  "skid": {
+    "pos": "v/n",
+    "zh": "打滑；侧滑；滑橇"
   },
   "skill": {
     "pos": "n.",
@@ -9485,6 +11285,10 @@
   "slave": {
     "pos": "adj., n.",
     "zh": "从动的；从动部件"
+  },
+  "sleepy": {
+    "pos": "adj",
+    "zh": "困倦的"
   },
   "sleeve": {
     "pos": "n.",
@@ -9517,6 +11321,10 @@
     "pos": "n.",
     "zh": "打滑；滑移"
   },
+  "slippery": {
+    "pos": "adj",
+    "zh": "湿滑的；易打滑的"
+  },
   "slope": {
     "pos": "n. / v.",
     "zh": "坡面；倾斜",
@@ -9544,6 +11352,14 @@
   "sludge": {
     "pos": "n.",
     "zh": "油泥；沉积泥"
+  },
+  "sluggish": {
+    "pos": "adj",
+    "zh": "反应迟缓的；运转无力的"
+  },
+  "slush": {
+    "pos": "n",
+    "zh": "雪泥；泥浆"
   },
   "small": {
     "pos": "adj.",
@@ -9578,6 +11394,14 @@
     "pos": "n.",
     "zh": "平滑度；平稳性"
   },
+  "smother": {
+    "pos": "v",
+    "zh": "闷熄；使窒息"
+  },
+  "smv": {
+    "pos": "abbr",
+    "zh": "慢速行驶车辆；慢速车辆标志"
+  },
   "snap-on": {
     "pos": "adj.",
     "zh": "卡扣式的"
@@ -9589,6 +11413,10 @@
   "snug": {
     "pos": "adj.",
     "zh": "贴合的；紧密的"
+  },
+  "snugly": {
+    "pos": "adv.",
+    "zh": "紧贴地；合身地；严密地"
   },
   "so": {
     "pos": "conj. / adv.",
@@ -9644,13 +11472,25 @@
     "pos": "v.",
     "zh": "解决"
   },
+  "solvent": {
+    "pos": "n",
+    "zh": "溶剂；清洗剂"
+  },
   "some": {
     "pos": "det. / pron.",
     "zh": "一些；某些"
   },
+  "someone": {
+    "pos": "pron",
+    "zh": "某人"
+  },
   "something": {
     "pos": "pron.",
     "zh": "某物；某事"
+  },
+  "sometime": {
+    "pos": "adv",
+    "zh": "某个时候"
   },
   "sometimes": {
     "pos": "adv.",
@@ -9732,6 +11572,10 @@
       "specified"
     ]
   },
+  "specs": {
+    "pos": "n",
+    "zh": "规格；技术参数"
+  },
   "speed": {
     "pos": "n.",
     "zh": "速度；转速；挡速"
@@ -9757,6 +11601,10 @@
     "forms": [
       "spent"
     ]
+  },
+  "spike": {
+    "pos": "n/v",
+    "zh": "尖齿；尖钉；突增"
   },
   "spill": {
     "pos": "v., n.",
@@ -9806,6 +11654,10 @@
       "splitting"
     ]
   },
+  "spongy": {
+    "pos": "adj",
+    "zh": "松软的；有弹软感的"
+  },
   "spool": {
     "pos": "n.",
     "zh": "阀芯；线轴"
@@ -9846,6 +11698,10 @@
       "spreads"
     ]
   },
+  "spreader": {
+    "pos": "n",
+    "zh": "撒布机；撒播器"
+  },
   "spring": {
     "pos": "n.",
     "zh": "弹簧"
@@ -9858,12 +11714,24 @@
     "pos": "adj., n.",
     "zh": "直齿的；凸齿"
   },
+  "square": {
+    "pos": "adj/n/v",
+    "zh": "成直角的；方形的；校正垂直"
+  },
+  "squarely": {
+    "pos": "adv.",
+    "zh": "端正地；平稳地；垂直对齐地"
+  },
   "squat": {
     "pos": "v.",
     "zh": "蹲下；下沉",
     "forms": [
       "squatting"
     ]
+  },
+  "squeak": {
+    "pos": "n/v",
+    "zh": "吱吱声；发出吱吱声"
   },
   "squeeze": {
     "pos": "v.",
@@ -9906,6 +11774,10 @@
     "pos": "n.",
     "zh": "级；阶段（如双级离合器）"
   },
+  "stake": {
+    "pos": "n/v",
+    "zh": "桩；立柱；用桩固定"
+  },
   "stall": {
     "pos": "v., n.",
     "zh": "熄火；失速；堵转",
@@ -9942,6 +11814,10 @@
     "pos": "n., adj.",
     "zh": "待机；备用的"
   },
+  "standpipe": {
+    "pos": "n",
+    "zh": "立管"
+  },
   "standpoint": {
     "pos": "n.",
     "zh": "立场；角度"
@@ -9959,6 +11835,10 @@
     "pos": "n.",
     "zh": "起动机；启动开关"
   },
+  "state": {
+    "pos": "n/v",
+    "zh": "状态；说明；州"
+  },
   "static": {
     "pos": "adj.",
     "zh": "静态的"
@@ -9970,6 +11850,10 @@
   "stationary": {
     "pos": "adj.",
     "zh": "静止的；固定原地作业的"
+  },
+  "statistic": {
+    "pos": "n",
+    "zh": "统计数据"
   },
   "stator": {
     "pos": "n.",
@@ -9993,6 +11877,10 @@
   "steel": {
     "pos": "n.",
     "zh": "钢"
+  },
+  "steep": {
+    "pos": "adj",
+    "zh": "陡峭的；坡度大的"
   },
   "steer": {
     "pos": "v.",
@@ -10074,6 +11962,10 @@
     "pos": "n.",
     "zh": "带；箍带"
   },
+  "stray": {
+    "pos": "adj/v",
+    "zh": "游离的；偏离；走失"
+  },
   "stream": {
     "pos": "n.",
     "zh": "流；流束",
@@ -10088,6 +11980,10 @@
   "stress": {
     "pos": "n. / v.",
     "zh": "应力；施加压力"
+  },
+  "stretch": {
+    "pos": "v/n",
+    "zh": "拉伸；伸长量"
   },
   "strike": {
     "pos": "v.",
@@ -10137,12 +12033,20 @@
     "pos": "adj.",
     "zh": "卡住的；粘住的"
   },
+  "stud": {
+    "pos": "n",
+    "zh": "双头螺柱；凸耳"
+  },
   "study": {
     "pos": "v. / n.",
     "zh": "仔细研读；学习；研究",
     "forms": [
       "studies"
     ]
+  },
+  "stump": {
+    "pos": "n",
+    "zh": "树桩"
   },
   "sturdy": {
     "pos": "adj.",
@@ -10165,6 +12069,10 @@
   "subject": {
     "pos": "n.",
     "zh": "主题；内容"
+  },
+  "subsequent": {
+    "pos": "adj",
+    "zh": "随后的；后续的"
   },
   "substance": {
     "pos": "n.",
@@ -10223,9 +12131,21 @@
     "pos": "adv.",
     "zh": "充分地；足够地"
   },
+  "suffocate": {
+    "pos": "v",
+    "zh": "使窒息；窒息"
+  },
   "sugar": {
     "pos": "n.",
     "zh": "糖"
+  },
+  "suggest": {
+    "pos": "v",
+    "zh": "建议；表明"
+  },
+  "suggestion": {
+    "pos": "n",
+    "zh": "建议"
   },
   "suit": {
     "pos": "v.",
@@ -10254,6 +12174,10 @@
   "superior": {
     "pos": "adj.",
     "zh": "更好的；优越的"
+  },
+  "supplemental": {
+    "pos": "adj",
+    "zh": "补充的；辅助的"
   },
   "supplier": {
     "pos": "n.",
@@ -10304,6 +12228,10 @@
       "surrounds"
     ]
   },
+  "susceptible": {
+    "pos": "adj",
+    "zh": "易受影响的；易受损的"
+  },
   "suspension": {
     "pos": "n.",
     "zh": "悬架；悬浮"
@@ -10314,6 +12242,10 @@
     "forms": [
       "sustained"
     ]
+  },
+  "swag": {
+    "pos": "n",
+    "zh": "下垂量；垂弧"
   },
   "swash": {
     "pos": "n.",
@@ -10326,9 +12258,17 @@
       "swashplates"
     ]
   },
+  "swath": {
+    "pos": "n",
+    "zh": "割幅；草条；作业幅宽"
+  },
   "sway": {
     "pos": "v. / n.",
     "zh": "摇摆；侧摆"
+  },
+  "swerve": {
+    "pos": "v/n",
+    "zh": "突然转向；偏驶"
   },
   "swing": {
     "pos": "v. / n.",
@@ -10367,9 +12307,17 @@
     "pos": "n.",
     "zh": "系统；装置"
   },
+  "t": {
+    "pos": "fragment",
+    "zh": "缩约词残片"
+  },
   "tachometer": {
     "pos": "n.",
     "zh": "转速表"
+  },
+  "tail": {
+    "pos": "n",
+    "zh": "尾部；后端"
   },
   "tailor": {
     "pos": "v.",
@@ -10412,6 +12360,10 @@
       "tangs"
     ]
   },
+  "tangle": {
+    "pos": "v/n",
+    "zh": "缠结；缠绕"
+  },
   "tank": {
     "pos": "n.",
     "zh": "油箱；储液罐"
@@ -10435,6 +12387,10 @@
     "pos": "n.",
     "zh": "挺柱；挺杆"
   },
+  "tarpaulin": {
+    "pos": "n",
+    "zh": "防水油布；篷布"
+  },
   "task": {
     "pos": "n.",
     "zh": "任务"
@@ -10454,6 +12410,14 @@
   "technically": {
     "pos": "adv.",
     "zh": "从技术上"
+  },
+  "technique": {
+    "pos": "n",
+    "zh": "技术；操作方法"
+  },
+  "telephone": {
+    "pos": "n/v",
+    "zh": "电话；打电话"
   },
   "telescope": {
     "pos": "v.",
@@ -10479,6 +12443,10 @@
     "pos": "adv.",
     "zh": "暂时地"
   },
+  "ten": {
+    "pos": "num",
+    "zh": "十"
+  },
   "tend": {
     "pos": "v.",
     "zh": "倾向于"
@@ -10490,6 +12458,10 @@
   "tension": {
     "pos": "n.",
     "zh": "张力；拉力"
+  },
+  "tenth": {
+    "pos": "num",
+    "zh": "第十；十分之一"
   },
   "term": {
     "pos": "n.",
@@ -10505,6 +12477,10 @@
       "terminals"
     ]
   },
+  "terrace": {
+    "pos": "n",
+    "zh": "梯田；坡地梯埂"
+  },
   "terrain": {
     "pos": "n.",
     "zh": "地形；地势"
@@ -10516,6 +12492,10 @@
       "testing",
       "tests"
     ]
+  },
+  "text": {
+    "pos": "n",
+    "zh": "正文；文本"
   },
   "texture": {
     "pos": "n.",
@@ -10555,6 +12535,10 @@
   "there": {
     "pos": "adv. / pron.",
     "zh": "在那里；存在（there is/are）"
+  },
+  "thereafter": {
+    "pos": "adv",
+    "zh": "此后"
   },
   "thereby": {
     "pos": "adv.",
@@ -10598,6 +12582,10 @@
       "thicker"
     ]
   },
+  "thicken": {
+    "pos": "v",
+    "zh": "增稠；变厚"
+  },
   "thickness": {
     "pos": "n.",
     "zh": "厚度"
@@ -10614,6 +12602,10 @@
     "pos": "n.",
     "zh": "事情；物件"
   },
+  "think": {
+    "pos": "v",
+    "zh": "思考；认为"
+  },
   "third": {
     "pos": "num. / adj.",
     "zh": "第三；三分之一；三挡"
@@ -10625,6 +12617,10 @@
   "this": {
     "pos": "det. / pron.",
     "zh": "这个"
+  },
+  "thorough": {
+    "pos": "adj",
+    "zh": "彻底的；全面的"
   },
   "thoroughly": {
     "pos": "adv.",
@@ -10691,6 +12687,10 @@
     "pos": "n.",
     "zh": "推力；轴向力"
   },
+  "thumb": {
+    "pos": "n",
+    "zh": "拇指"
+  },
   "thus": {
     "pos": "adv.",
     "zh": "因此；从而"
@@ -10715,6 +12715,14 @@
     "pos": "adv.",
     "zh": "紧紧地；牢固地"
   },
+  "tightness": {
+    "pos": "n",
+    "zh": "紧固程度；松紧度"
+  },
+  "tillage": {
+    "pos": "n",
+    "zh": "耕作；整地"
+  },
   "tilt": {
     "pos": "v. / n.",
     "zh": "倾斜；俯仰调节（方向盘/座椅）"
@@ -10726,6 +12734,10 @@
   "tip": {
     "pos": "v. / n.",
     "zh": "倾翻；倾斜；顶端；提示"
+  },
+  "tipover": {
+    "pos": "n",
+    "zh": "翻车；倾覆"
   },
   "tire": {
     "pos": "n. / v.",
@@ -10746,6 +12758,10 @@
       "today's"
     ]
   },
+  "toe": {
+    "pos": "n",
+    "zh": "车轮前束；脚趾"
+  },
   "together": {
     "pos": "adv.",
     "zh": "一起；共同；联锁"
@@ -10753,6 +12769,10 @@
   "tolerance": {
     "pos": "n.",
     "zh": "公差"
+  },
+  "tolerate": {
+    "pos": "v",
+    "zh": "承受；容许"
   },
   "tone": {
     "pos": "n.",
@@ -10806,6 +12826,14 @@
   "total": {
     "pos": "adj. / n.",
     "zh": "总计的；全部的"
+  },
+  "touch": {
+    "pos": "v/n",
+    "zh": "接触；触摸"
+  },
+  "tough": {
+    "pos": "adj",
+    "zh": "坚韧的；难处理的"
   },
   "tow": {
     "pos": "v.",
@@ -10894,6 +12922,10 @@
       "transforms"
     ]
   },
+  "transit": {
+    "pos": "n/v",
+    "zh": "运输；通过"
+  },
   "transmission": {
     "pos": "n.",
     "zh": "变速箱；传动系统"
@@ -10920,6 +12952,10 @@
       "trapped"
     ]
   },
+  "trash": {
+    "pos": "n",
+    "zh": "作物残茬；杂物；垃圾"
+  },
   "travel": {
     "pos": "v. / n.",
     "zh": "行驶；行程；移动"
@@ -10930,6 +12966,14 @@
     "forms": [
       "treads"
     ]
+  },
+  "treatment": {
+    "pos": "n",
+    "zh": "处理；治疗"
+  },
+  "tree": {
+    "pos": "n",
+    "zh": "树；树木"
   },
   "tremendous": {
     "pos": "adj.",
@@ -10942,6 +12986,10 @@
   "tricycle": {
     "pos": "n. / adj.",
     "zh": "三轮车；三轮式的"
+  },
+  "trip": {
+    "pos": "v/n",
+    "zh": "脱扣；绊倒；行程"
   },
   "triple": {
     "pos": "adj. / v.",
@@ -10988,12 +13036,20 @@
     "pos": "n.",
     "zh": "管材；管路"
   },
+  "tubular": {
+    "pos": "adj",
+    "zh": "管状的"
+  },
   "tug": {
     "pos": "v.",
     "zh": "用力拉；拖拽",
     "forms": [
       "tugging"
     ]
+  },
+  "tune": {
+    "pos": "v",
+    "zh": "调校；调整"
   },
   "turbine": {
     "pos": "n.",
@@ -11033,6 +13089,10 @@
       "turns"
     ]
   },
+  "turnbuckle": {
+    "pos": "n",
+    "zh": "花篮螺栓；拉紧螺套"
+  },
   "tv": {
     "pos": "abbr.",
     "zh": "电视"
@@ -11040,6 +13100,10 @@
   "twenty": {
     "pos": "num.",
     "zh": "二十"
+  },
+  "twice": {
+    "pos": "adv",
+    "zh": "两次；两倍"
   },
   "twin": {
     "pos": "adj.",
@@ -11059,6 +13123,10 @@
   "two-point": {
     "pos": "adj.",
     "zh": "两点式的"
+  },
+  "tying": {
+    "pos": "v",
+    "zh": "系紧；捆扎"
   },
   "type": {
     "pos": "n.",
@@ -11087,6 +13155,10 @@
     "pos": "adj.",
     "zh": "不能的；无法的"
   },
+  "unattended": {
+    "pos": "adj",
+    "zh": "无人看管的"
+  },
   "unbalanced": {
     "pos": "adj.",
     "zh": "不平衡的"
@@ -11094,6 +13166,10 @@
   "unburned": {
     "pos": "adj.",
     "zh": "未燃烧的"
+  },
+  "unchanged": {
+    "pos": "adj",
+    "zh": "未改变的"
   },
   "uncoil": {
     "pos": "v.",
@@ -11118,13 +13194,29 @@
     "pos": "n.",
     "zh": "减速传动；低速挡"
   },
+  "underground": {
+    "pos": "adj/adv",
+    "zh": "地下的；在地下"
+  },
+  "underinflation": {
+    "pos": "n",
+    "zh": "充气不足；轮胎气压过低"
+  },
   "underline": {
     "pos": "v.",
     "zh": "在下方画线；强调"
   },
+  "underneath": {
+    "pos": "prep/adv",
+    "zh": "在……下面；在下方"
+  },
   "underside": {
     "pos": "n.",
     "zh": "底面；下侧"
+  },
+  "undersize": {
+    "pos": "adj",
+    "zh": "尺寸偏小的；小于标准尺寸的"
   },
   "underslung": {
     "pos": "adj.",
@@ -11150,13 +13242,25 @@
     "pos": "adj.",
     "zh": "不平的；不均匀的"
   },
+  "unevenly": {
+    "pos": "adv",
+    "zh": "不均匀地；不平整地"
+  },
   "unexpectedly": {
     "pos": "adv.",
     "zh": "意外地"
   },
+  "unfamiliar": {
+    "pos": "adj",
+    "zh": "不熟悉的"
+  },
   "unfiltered": {
     "pos": "adj.",
     "zh": "未经滤清的"
+  },
+  "unfortunately": {
+    "pos": "adv",
+    "zh": "不幸地；遗憾的是"
   },
   "unhitch": {
     "pos": "v.",
@@ -11164,6 +13268,10 @@
     "forms": [
       "unhitching"
     ]
+  },
+  "unhook": {
+    "pos": "v",
+    "zh": "解开挂钩；脱钩"
   },
   "uniform": {
     "pos": "adj.",
@@ -11237,9 +13345,21 @@
     "pos": "adj.",
     "zh": "未被察觉的"
   },
+  "unroll": {
+    "pos": "v",
+    "zh": "展开；解卷"
+  },
+  "unsafe": {
+    "pos": "adj",
+    "zh": "不安全的"
+  },
   "unseat": {
     "pos": "v.",
     "zh": "使离开阀座；使脱座"
+  },
+  "unshielded": {
+    "pos": "adj",
+    "zh": "无防护罩的；未屏蔽的"
   },
   "unstable": {
     "pos": "adj.",
@@ -11261,6 +13381,10 @@
     "pos": "adj.",
     "zh": "未被捕集的"
   },
+  "unusual": {
+    "pos": "adj",
+    "zh": "异常的；不寻常的"
+  },
   "unwanted": {
     "pos": "adj.",
     "zh": "不需要的"
@@ -11276,6 +13400,10 @@
   "updraft": {
     "pos": "n., adj.",
     "zh": "上升气流；上吸式的"
+  },
+  "uphill": {
+    "pos": "adj/adv",
+    "zh": "上坡的；向坡上"
   },
   "upon": {
     "pos": "prep.",
@@ -11316,6 +13444,10 @@
   "usefulness": {
     "pos": "n.",
     "zh": "实用性"
+  },
+  "useless": {
+    "pos": "adj",
+    "zh": "无用的；失效的"
   },
   "usual": {
     "pos": "adj.",
@@ -11388,6 +13520,10 @@
       "varies"
     ]
   },
+  "vegetation": {
+    "pos": "n",
+    "zh": "植被；植物"
+  },
   "vehicle": {
     "pos": "n.",
     "zh": "车辆"
@@ -11421,6 +13557,10 @@
     "pos": "n.",
     "zh": "文丘里管"
   },
+  "versa": {
+    "pos": "adv",
+    "zh": "反之；反过来"
+  },
   "versatile": {
     "pos": "adj.",
     "zh": "多用途的；用途广泛的"
@@ -11448,9 +13588,17 @@
     "pos": "adv.",
     "zh": "非常；很"
   },
+  "vibrate": {
+    "pos": "v",
+    "zh": "振动"
+  },
   "vibration": {
     "pos": "n.",
     "zh": "振动"
+  },
+  "vice": {
+    "pos": "n/adv",
+    "zh": "台虎钳；反过来"
   },
   "view": {
     "pos": "n. / v.",
@@ -11464,9 +13612,17 @@
     "pos": "n.",
     "zh": "能见度；可视性"
   },
+  "visible": {
+    "pos": "adj",
+    "zh": "可见的"
+  },
   "vital": {
     "pos": "adj.",
     "zh": "至关重要的"
+  },
+  "vocal": {
+    "pos": "adj",
+    "zh": "声音的；口头的"
   },
   "voltage": {
     "pos": "n.",
@@ -11483,6 +13639,10 @@
   "vs": {
     "pos": "abbr.",
     "zh": "与……相比；对"
+  },
+  "wagon": {
+    "pos": "n",
+    "zh": "农用拖车；货车"
   },
   "wait": {
     "pos": "v.",
@@ -11509,6 +13669,10 @@
       "warms"
     ]
   },
+  "warn": {
+    "pos": "v",
+    "zh": "警告；提醒"
+  },
   "warning": {
     "pos": "n. / adj.",
     "zh": "警告；警示（灯/区）"
@@ -11516,6 +13680,10 @@
   "warp": {
     "pos": "v.",
     "zh": "翘曲；受热变形（离合器压盘/气缸盖）"
+  },
+  "wash": {
+    "pos": "v",
+    "zh": "清洗；冲洗"
   },
   "washer": {
     "pos": "n.",
@@ -11535,6 +13703,10 @@
     "pos": "v. / n.",
     "zh": "留意；观察；监视"
   },
+  "watchful": {
+    "pos": "adj",
+    "zh": "警觉的；留意的"
+  },
   "water": {
     "pos": "n.",
     "zh": "水"
@@ -11542,6 +13714,10 @@
   "waterloo": {
     "pos": "n.",
     "zh": "滑铁卢；地名"
+  },
+  "wave": {
+    "pos": "n/v",
+    "zh": "波；挥手"
   },
   "way": {
     "pos": "n.",
@@ -11573,6 +13749,18 @@
   "wedge": {
     "pos": "n., v.",
     "zh": "楔块；楔紧"
+  },
+  "weed": {
+    "pos": "n",
+    "zh": "杂草"
+  },
+  "week": {
+    "pos": "n",
+    "zh": "周；星期"
+  },
+  "weekly": {
+    "pos": "adj/adv",
+    "zh": "每周的；每周"
   },
   "weight": {
     "pos": "n.",
@@ -11637,6 +13825,18 @@
     "pos": "conj.",
     "zh": "当……时；而"
   },
+  "whip": {
+    "pos": "v/n",
+    "zh": "甩动；鞭打"
+  },
+  "whirl": {
+    "pos": "v/n",
+    "zh": "旋转；旋转运动"
+  },
+  "white": {
+    "pos": "adj/n",
+    "zh": "白色的；白色"
+  },
   "who": {
     "pos": "pron.",
     "zh": "谁；……的人"
@@ -11668,6 +13868,10 @@
     "pos": "adj.",
     "zh": "广泛的"
   },
+  "wideswing": {
+    "pos": "n/adj",
+    "zh": "大幅摆动；大摆幅的"
+  },
   "width": {
     "pos": "n.",
     "zh": "宽度",
@@ -11678,6 +13882,10 @@
   "will": {
     "pos": "aux.",
     "zh": "将；会"
+  },
+  "winch": {
+    "pos": "n/v",
+    "zh": "绞盘；用绞盘牵引"
   },
   "wind": {
     "pos": "v.",
@@ -11692,6 +13900,10 @@
     "pos": "n.",
     "zh": "车窗；驾驶室窗户"
   },
+  "windrow": {
+    "pos": "n",
+    "zh": "条铺作物；草条"
+  },
   "windshield": {
     "pos": "n.",
     "zh": "挡风玻璃"
@@ -11699,6 +13911,10 @@
   "winter": {
     "pos": "n.",
     "zh": "冬季"
+  },
+  "wipe": {
+    "pos": "v",
+    "zh": "擦拭；擦净"
   },
   "wiper": {
     "pos": "n.",
@@ -11743,9 +13959,25 @@
     "pos": "v.",
     "zh": "承受；抵抗"
   },
+  "wobble": {
+    "pos": "v/n",
+    "zh": "摆动；晃动"
+  },
+  "won": {
+    "pos": "fragment",
+    "zh": "缩约词残片；won't 中的词干"
+  },
   "won't": {
     "pos": "contr.",
     "zh": "不会；不愿（will not 的缩写）"
+  },
+  "wood": {
+    "pos": "n",
+    "zh": "木材；木头"
+  },
+  "woodruff": {
+    "pos": "adj",
+    "zh": "半圆键的"
   },
   "wool": {
     "pos": "n.",
@@ -11763,9 +13995,25 @@
     "pos": "n.",
     "zh": "蜗杆；蠕虫"
   },
+  "worsen": {
+    "pos": "v",
+    "zh": "恶化；加重"
+  },
+  "worth": {
+    "pos": "adj/n",
+    "zh": "值得的；价值"
+  },
   "would": {
     "pos": "aux.",
     "zh": "将会；会"
+  },
+  "wouldn": {
+    "pos": "fragment",
+    "zh": "缩约词残片；wouldn't 中的词干"
+  },
+  "wrap": {
+    "pos": "v",
+    "zh": "包裹；缠绕"
   },
   "wrench": {
     "pos": "n.",
@@ -11778,6 +14026,10 @@
   "year": {
     "pos": "n.",
     "zh": "年；年份"
+  },
+  "yearly": {
+    "pos": "adj/adv",
+    "zh": "每年的；每年"
   },
   "yellow": {
     "pos": "adj. / n.",
@@ -11801,6 +14053,10 @@
     "forms": [
       "your"
     ]
+  },
+  "yourself": {
+    "pos": "pron",
+    "zh": "你自己"
   },
   "zero": {
     "pos": "num. / n.",
