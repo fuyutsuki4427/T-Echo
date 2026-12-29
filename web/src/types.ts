@@ -36,6 +36,7 @@ export interface BookManifestEntry {
   title_zh: string;
   subtitle: string;
   terms_url: string;
+  vocab_url?: string;
   chapters: ChapterManifestEntry[];
 }
 
@@ -135,6 +136,59 @@ export interface TermsData {
   book_id: string;
   terms_audio_url?: string;
   terms: TermEntry[];
+}
+
+export interface VocabAudioTiming {
+  start_ms: number;
+  end_ms: number;
+}
+
+export interface VocabEntry {
+  id: string;
+  kind: "word" | "phrase";
+  en: string;
+  ipa?: string;
+  pos?: string;
+  zh: string;
+  note?: string;
+  forms?: string[];
+  chapter_ids?: string[];
+  audio?: VocabAudioTiming;
+}
+
+export interface PhraseOccurrence {
+  entry_id: string;
+  spans: Array<[number, number]>;
+}
+
+export interface VocabData {
+  book_id: string;
+  vocab_audio_url?: string;
+  entries: VocabEntry[];
+  phrase_spans: Record<string, Record<string, PhraseOccurrence[]>>;
+}
+
+export type LookupTriggerMode = "dblclick" | "longpress";
+
+export type LookupTarget =
+  | {
+      kind: "term";
+      term: TermEntry;
+    }
+  | {
+      kind: "vocab";
+      entry: VocabEntry;
+      surfaceText: string;
+      fallbackWord?: {
+        entry: VocabEntry;
+        surfaceText: string;
+      };
+    };
+
+export interface ActiveHighlightTarget {
+  blockId: string;
+  fieldKey: string;
+  spans: Array<[number, number]>;
 }
 
 export type ReadingMode = "bilingual" | "en_only" | "zh_mask";

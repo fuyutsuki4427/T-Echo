@@ -13,8 +13,10 @@ import {
   Warning,
 } from "@phosphor-icons/react";
 import type {
+  ActiveHighlightTarget,
   BilingualLayout,
   ContentBlock,
+  LookupTriggerMode,
   PracticeMode,
   ReadingMode,
   TermEntry,
@@ -39,7 +41,10 @@ interface ContentBlockCardProps {
   matchedTerms: TermEntry[];
   termMatcher: CompiledTermMatcher;
   activeTermId: string | null;
+  activeHighlight: ActiveHighlightTarget | null;
+  lookupTrigger: LookupTriggerMode;
   onPlayBlock: (block: ContentBlock, sentenceIdx?: number) => void;
+  onPlayableClick: (e: React.MouseEvent, onSinglePlay: () => void) => void;
   onOpenFigure: (block: ContentBlock) => void;
   onSelectTerm: (term: TermEntry, rect: DOMRect) => void;
 }
@@ -50,30 +55,106 @@ const FONT_SCALE = {
   lg: { en: "text-[18.5px] leading-[1.72]", zh: "text-[16px] leading-[1.68]" },
 };
 
+function renderPlainSlice(
+  sliceText: string,
+  globalStart: number,
+  highlightSpans: Array<[number, number]> | null,
+  keyPrefix: string
+): React.ReactNode {
+  if (!sliceText) return null;
+  if (!highlightSpans || highlightSpans.length === 0 || globalStart < 0) {
+    return (
+      <span key={keyPrefix} data-char-offset={globalStart >= 0 ? globalStart : undefined}>
+        {sliceText}
+      </span>
+    );
+  }
+
+  const globalEnd = globalStart + sliceText.length;
+  const overlapping = highlightSpans
+    .map(([s, e]) => [Math.max(s, globalStart), Math.min(e, globalEnd)] as [number, number])
+    .filter(([s, e]) => e > s)
+    .sort((a, b) => a[0] - b[0]);
+
+  if (overlapping.length === 0) {
+    return (
+      <span key={keyPrefix} data-char-offset={globalStart}>
+        {sliceText}
+      </span>
+    );
+  }
+
+  const out: React.ReactNode[] = [];
+  let cursor = globalStart;
+  for (let i = 0; i < overlapping.length; i++) {
+    const [hs, he] = overlapping[i];
+    if (hs > cursor) {
+      out.push(
+        <span key={`${keyPrefix}-p-${i}`} data-char-offset={cursor}>
+          {sliceText.slice(cursor - globalStart, hs - globalStart)}
+        </span>
+      );
+    }
+    out.push(
+      <mark
+        key={`${keyPrefix}-m-${i}`}
+        data-vocab-mark="true"
+        data-char-offset={hs}
+        className="vocab-highlight"
+      >
+        {sliceText.slice(hs - globalStart, he - globalStart)}
+      </mark>
+    );
+    cursor = Math.max(cursor, he);
+  }
+  if (cursor < globalEnd) {
+    out.push(
+      <span key={`${keyPrefix}-tail`} data-char-offset={cursor}>
+        {sliceText.slice(cursor - globalStart)}
+      </span>
+    );
+  }
+  return out;
+}
+
 function renderTextWithTerms(
   text: string,
   termMatcher: CompiledTermMatcher,
   activeTermId: string | null,
   onSelectTerm: (term: TermEntry, rect: DOMRect) => void,
-  keyPrefix: string
+  keyPrefix: string,
+  baseOffset = 0,
+  highlightSpans: Array<[number, number]> | null = null
 ): React.ReactNode {
   const matches = findInlineTermMatches(text, termMatcher);
-  if (matches.length === 0) return text;
+  if (matches.length === 0) {
+    return renderPlainSlice(text, baseOffset, highlightSpans, `${keyPrefix}-plain`);
+  }
 
   const nodes: React.ReactNode[] = [];
   let cursor = 0;
   for (let i = 0; i < matches.length; i++) {
     const m = matches[i];
     if (m.start > cursor) {
-      nodes.push(text.slice(cursor, m.start));
+      const seg = text.slice(cursor, m.start);
+      nodes.push(
+        renderPlainSlice(
+          seg,
+          baseOffset >= 0 ? baseOffset + cursor : -1,
+          highlightSpans,
+          `${keyPrefix}-g-${i}`
+        )
+      );
     }
     const word = text.slice(m.start, m.end);
+    const termOffset = baseOffset >= 0 ? baseOffset + m.start : undefined;
     nodes.push(
       <span
         key={`${keyPrefix}-t-${i}`}
         role="button"
         tabIndex={0}
         data-term-trigger="true"
+        data-char-offset={termOffset}
         data-active={activeTermId === m.term.id ? "true" : "false"}
         className="term-inline"
         onClick={(e) => {
@@ -94,7 +175,14 @@ function renderTextWithTerms(
     cursor = m.end;
   }
   if (cursor < text.length) {
-    nodes.push(text.slice(cursor));
+    nodes.push(
+      renderPlainSlice(
+        text.slice(cursor),
+        baseOffset >= 0 ? baseOffset + cursor : -1,
+        highlightSpans,
+        `${keyPrefix}-tail`
+      )
+    );
   }
   return nodes;
 }
@@ -105,14 +193,23 @@ function renderHighlightedEnglish(
   activeSentenceIdx: number,
   termMatcher: CompiledTermMatcher,
   activeTermId: string | null,
-  onPlaySentence: (idx: number) => void,
+  highlightSpans: Array<[number, number]> | null,
+  onPlaySentence: (e: React.MouseEvent, idx: number) => void,
   onSelectTerm: (term: TermEntry, rect: DOMRect) => void
 ) {
   const sentences = block.audio?.sentences;
   if (!sentences || sentences.length === 0) {
     return (
       <span>
-        {renderTextWithTerms(block.en, termMatcher, activeTermId, onSelectTerm, block.block_id)}
+        {renderTextWithTerms(
+          block.en,
+          termMatcher,
+          activeTermId,
+          onSelectTerm,
+          block.block_id,
+          0,
+          highlightSpans
+        )}
       </span>
     );
   }
@@ -129,7 +226,9 @@ function renderHighlightedEnglish(
             termMatcher,
             activeTermId,
             onSelectTerm,
-            `gap-${s.idx}`
+            `gap-${s.idx}`,
+            cursor,
+            highlightSpans
           )}
         </span>
       );
@@ -141,7 +240,7 @@ function renderHighlightedEnglish(
         key={`s-${s.idx}`}
         onClick={(e) => {
           e.stopPropagation();
-          onPlaySentence(s.idx);
+          onPlaySentence(e, s.idx);
         }}
         className="cursor-pointer rounded px-0.5 transition-colors"
         style={{
@@ -150,7 +249,15 @@ function renderHighlightedEnglish(
           WebkitBoxDecorationBreak: "clone",
         }}
       >
-        {renderTextWithTerms(segText, termMatcher, activeTermId, onSelectTerm, `s-${s.idx}`)}
+        {renderTextWithTerms(
+          segText,
+          termMatcher,
+          activeTermId,
+          onSelectTerm,
+          `s-${s.idx}`,
+          s.char_start,
+          highlightSpans
+        )}
       </span>
     );
     cursor = s.char_end;
@@ -163,7 +270,9 @@ function renderHighlightedEnglish(
           termMatcher,
           activeTermId,
           onSelectTerm,
-          "tail"
+          "tail",
+          cursor,
+          highlightSpans
         )}
       </span>
     );
@@ -184,7 +293,10 @@ export const ContentBlockCard = memo(function ContentBlockCard({
   matchedTerms,
   termMatcher,
   activeTermId,
+  activeHighlight,
+  lookupTrigger,
   onPlayBlock,
+  onPlayableClick,
   onOpenFigure,
   onSelectTerm,
 }: ContentBlockCardProps) {
@@ -192,6 +304,13 @@ export const ContentBlockCard = memo(function ContentBlockCard({
   const [revealedSentences, setRevealedSentences] = useState<Record<string, boolean>>({});
   const [showNote, setShowNote] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
+
+  const lookupClass =
+    lookupTrigger === "longpress" ? "lookup-text lookup-longpress" : "lookup-text";
+  const getHighlightSpans = (fieldKey: string): Array<[number, number]> | null => {
+    if (!activeHighlight || activeHighlight.fieldKey !== fieldKey) return null;
+    return activeHighlight.spans;
+  };
 
   useEffect(() => {
     setPeekZh(false);
@@ -257,7 +376,10 @@ export const ContentBlockCard = memo(function ContentBlockCard({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div
-                className="text-sm font-semibold leading-snug"
+                data-lookup-block={block.block_id}
+                data-lookup-field="en"
+                onClick={(e) => onPlayableClick(e, () => {})}
+                className={`text-sm font-semibold leading-snug ${lookupClass}`}
                 style={{ color: "var(--ink-primary)" }}
               >
                 {renderTextWithTerms(
@@ -265,7 +387,9 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                   termMatcher,
                   activeTermId,
                   onSelectTerm,
-                  `${block.block_id}-cap`
+                  `${block.block_id}-cap`,
+                  0,
+                  getHighlightSpans("en")
                 )}
               </div>
               {showZhNormally && (
@@ -318,13 +442,21 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                       className="rounded-lg px-2.5 py-1.5"
                       style={{ backgroundColor: "var(--bg-canvas)" }}
                     >
-                      <div className="font-medium" style={{ color: "var(--ink-primary)" }}>
+                      <div
+                        data-lookup-block={block.block_id}
+                        data-lookup-field={`item:${idx}`}
+                        onClick={(e) => onPlayableClick(e, () => {})}
+                        className={`font-medium ${lookupClass}`}
+                        style={{ color: "var(--ink-primary)" }}
+                      >
                         {renderTextWithTerms(
                           enItem,
                           termMatcher,
                           activeTermId,
                           onSelectTerm,
-                          `${block.block_id}-leg-${idx}`
+                          `${block.block_id}-leg-${idx}`,
+                          0,
+                          getHighlightSpans(`item:${idx}`)
                         )}
                       </div>
                       {readingMode !== "en_only" && block.items_zh?.[idx] && (
@@ -353,7 +485,7 @@ export const ContentBlockCard = memo(function ContentBlockCard({
     return (
       <div
         id={`block-${block.block_id}`}
-        onClick={() => hasAudio && onPlayBlock(block)}
+        onClick={(e) => onPlayableClick(e, () => hasAudio && onPlayBlock(block))}
         className={`group relative cursor-pointer rounded-2xl border-l-4 px-3.5 py-2.5 transition-colors ${
           isMajor ? "mt-8 mb-3" : isSub ? "mt-6 mb-2" : "mt-4 mb-1.5"
         }`}
@@ -369,7 +501,9 @@ export const ContentBlockCard = memo(function ContentBlockCard({
         <div className="flex items-start justify-between gap-2">
           <div>
             <div
-              className={`font-bold tracking-tight ${
+              data-lookup-block={block.block_id}
+              data-lookup-field="en"
+              className={`font-bold tracking-tight ${lookupClass} ${
                 isMajor
                   ? "text-lg sm:text-xl"
                   : isSub
@@ -383,7 +517,9 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                 termMatcher,
                 activeTermId,
                 onSelectTerm,
-                `${block.block_id}-h`
+                `${block.block_id}-h`,
+                0,
+                getHighlightSpans("en")
               )}
             </div>
             {(showZhNormally || peekZh) && (
@@ -431,7 +567,7 @@ export const ContentBlockCard = memo(function ContentBlockCard({
   return (
     <article
       id={`block-${block.block_id}`}
-      onClick={() => hasAudio && onPlayBlock(block)}
+      onClick={(e) => onPlayableClick(e, () => hasAudio && onPlayBlock(block))}
       className={`my-2.5 rounded-2xl border px-4 py-3.5 transition-colors ${
         hasAudio ? "cursor-pointer" : ""
       }`}
@@ -601,7 +737,7 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                         data-active={isPairActive ? "true" : "false"}
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (hasAudio) onPlayBlock(block, pair.playIdx);
+                          onPlayableClick(e, () => hasAudio && onPlayBlock(block, pair.playIdx));
                         }}
                         className="-mx-2 cursor-pointer rounded-xl border-l-[3px] px-2.5 py-1.5 transition-colors"
                         style={{
@@ -611,13 +747,20 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                             : "transparent",
                         }}
                       >
-                        <p className="font-medium" style={{ color: "var(--ink-primary)" }}>
+                        <p
+                          data-lookup-block={block.block_id}
+                          data-lookup-field="en"
+                          className={`font-medium ${lookupClass}`}
+                          style={{ color: "var(--ink-primary)" }}
+                        >
                           {renderTextWithTerms(
                             pair.en,
                             termMatcher,
                             activeTermId,
                             onSelectTerm,
-                            `${block.block_id}-lead-sp-${pair.playIdx}`
+                            `${block.block_id}-lead-sp-${pair.playIdx}`,
+                            pair.charStart,
+                            getHighlightSpans("en")
                           )}
                         </p>
                         {(showZhNormally || peekZh) && pair.zh && (
@@ -665,13 +808,19 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                 </div>
               ) : (
                 block.en && (
-                  <p className="mb-2 font-medium">
+                  <p
+                    data-lookup-block={block.block_id}
+                    data-lookup-field="en"
+                    className={`mb-2 font-medium ${lookupClass}`}
+                  >
                     {renderTextWithTerms(
                       block.en,
                       termMatcher,
                       activeTermId,
                       onSelectTerm,
-                      `${block.block_id}-lead`
+                      `${block.block_id}-lead`,
+                      0,
+                      getHighlightSpans("en")
                     )}
                   </p>
                 )
@@ -692,20 +841,26 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                       id={`sent-${block.block_id}-${sIdx}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (hasAudio) onPlayBlock(block, sIdx);
+                        onPlayableClick(e, () => hasAudio && onPlayBlock(block, sIdx));
                       }}
                       className="list-disc rounded px-1 py-0.5 transition-colors"
                       style={{
                         backgroundColor: isItemActive ? "var(--bg-sentence)" : "transparent",
                       }}
                     >
-                      <span>
+                      <span
+                        data-lookup-block={block.block_id}
+                        data-lookup-field={`item:${idx}`}
+                        className={lookupClass}
+                      >
                         {renderTextWithTerms(
                           item,
                           termMatcher,
                           activeTermId,
                           onSelectTerm,
-                          `${block.block_id}-li-${idx}`
+                          `${block.block_id}-li-${idx}`,
+                          0,
+                          getHighlightSpans(`item:${idx}`)
                         )}
                       </span>
                       {(showZhNormally || peekZh) && block.items_zh?.[idx] && (
@@ -764,7 +919,7 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                         data-active={isPairActive ? "true" : "false"}
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (hasAudio) onPlayBlock(block, pair.playIdx);
+                          onPlayableClick(e, () => hasAudio && onPlayBlock(block, pair.playIdx));
                         }}
                         className="-mx-2 cursor-pointer rounded-xl border-l-[3px] px-2.5 py-2 transition-colors"
                         style={{
@@ -799,13 +954,20 @@ export const ContentBlockCard = memo(function ContentBlockCard({
                               </span>
                             </div>
                           )}
-                        <p className={scale.en} style={{ color: "var(--ink-primary)" }}>
+                        <p
+                          data-lookup-block={block.block_id}
+                          data-lookup-field="en"
+                          className={`${scale.en} ${lookupClass}`}
+                          style={{ color: "var(--ink-primary)" }}
+                        >
                           {renderTextWithTerms(
                             pair.en,
                             termMatcher,
                             activeTermId,
                             onSelectTerm,
-                            `${block.block_id}-sp-${pair.playIdx}`
+                            `${block.block_id}-sp-${pair.playIdx}`,
+                            pair.charStart,
+                            getHighlightSpans("en")
                           )}
                         </p>
                         {(showZhNormally || peekZh) && pair.zh && (
@@ -873,14 +1035,20 @@ export const ContentBlockCard = memo(function ContentBlockCard({
         })()
       ) : (
         <>
-          <p className={scale.en} style={{ color: "var(--ink-primary)" }}>
+          <p
+            data-lookup-block={block.block_id}
+            data-lookup-field="en"
+            className={`${scale.en} ${lookupClass}`}
+            style={{ color: "var(--ink-primary)" }}
+          >
             {renderHighlightedEnglish(
               block,
               isActive,
               activeSentenceIdx,
               termMatcher,
               activeTermId,
-              (sIdx) => onPlayBlock(block, sIdx),
+              getHighlightSpans("en"),
+              (e, sIdx) => onPlayableClick(e, () => onPlayBlock(block, sIdx)),
               onSelectTerm
             )}
           </p>

@@ -10,11 +10,13 @@ content/
   books/
     fmo_tractor/
       terms.json
+      vocab.json
       chapters/
         ch06.json
       audio/
         ch06_s01.<hash>.m4a
         terms_pronunciation.<hash>.m4a
+        vocab_pronunciation.<hash>.m4a
       images/
         ch06_cover.webp
         ch06_fig01.webp
@@ -39,6 +41,7 @@ content/
       "title_zh": "FMO 拖拉机操作手册",
       "subtitle": "Fundamentals of Machine Operation · FMO-10102B",
       "terms_url": "books/fmo_tractor/terms.json",
+      "vocab_url": "books/fmo_tractor/vocab.json",
       "chapters": [
         {
           "chapter_id": "ch06",
@@ -69,6 +72,8 @@ content/
   ]
 }
 ```
+
+`BookManifestEntry.vocab_url` 是可选字符串，路径相对于 `content/`。发布词汇表时默认更新对应书籍的路径，重新发布章节时保留已有值。
 
 ## 2. `chapters/<chapter_id>.json`
 
@@ -131,3 +136,45 @@ content/
   ]
 }
 ```
+
+## 4. `books/<book_id>/vocab.json`
+
+`pipeline/build_vocab.py` 扫描所有章节的英文正文和列表项，按 ID 排序输出实际出现的短语和单词。以下示例对应原文 `Shut the engine off`。
+
+```json
+{
+  "book_id": "fmo_tractor",
+  "vocab_audio_url": "books/fmo_tractor/audio/vocab_pronunciation.1a2b3c4d.m4a",
+  "entries": [
+    {
+      "id": "p:shut_off",
+      "kind": "phrase",
+      "en": "shut off",
+      "pos": "phr. v.",
+      "zh": "关闭",
+      "ipa": "/ˈʃʌt ɔːf/",
+      "chapter_ids": ["ch06"],
+      "audio": {"start_ms": 120, "end_ms": 900}
+    },
+    {
+      "id": "w:engine",
+      "kind": "word",
+      "en": "engine",
+      "pos": "n.",
+      "zh": "发动机",
+      "forms": [],
+      "chapter_ids": ["ch06"],
+      "audio": {"start_ms": 1140, "end_ms": 1900}
+    }
+  ],
+  "phrase_spans": {
+    "ch06_b025": {
+      "en": [{"entry_id": "p:shut_off", "spans": [[0, 4], [16, 19]]}]
+    }
+  }
+}
+```
+
+- 两类词条均可省略 `ipa`、`note`。`chapter_ids` 去重并排序。单词 ID 为 `w:<lemma>`，仅单词包含 `forms`，记录正文中出现的非原形词形，转小写后去重并排序。
+- `phrase_spans[block_id][field_key]` 只记录命中字段。`en` 对应正文，`item:0` 对应 `items_en[0]`，依此类推。偏移量按该字段原文的 UTF-16 代码单元从零计数（与 JavaScript 字符串切片及 DOM 光标偏移完全对齐），左闭右开。同字段内各区间互不重叠。连续短语有一个区间，分离短语的两个区间共用一个词条，中间的词不高亮。
+- `vocab_audio_url` 相对于 `content/`，文件名含音频 SHA-256 的前八位十六进制字符。每个 `audio` 是整段音频中的毫秒区间，不含词条间的 240 毫秒静音。使用 `--no-audio` 或无词条时省略音频路径和所有时间区间。

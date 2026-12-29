@@ -42,12 +42,26 @@ def upsert_manifest_chapter(manifest_path: Path, book_cfg: dict, chapter_entry: 
         if key in book_cfg:
             book[key] = book_cfg[key]
     book.setdefault("terms_url", f"books/{book_id}/terms.json")
+    if "vocab_url" in book_cfg:
+        book.setdefault("vocab_url", book_cfg["vocab_url"])
     chapters = [c for c in book.get("chapters", []) if c["chapter_id"] != chapter_entry["chapter_id"]]
     chapters.append(chapter_entry)
     book["chapters"] = sorted(chapters, key=lambda c: (c.get("order", 0), c["chapter_id"]))
     books.sort(key=lambda b: b["book_id"])
     write_json(manifest_path, manifest)
     return manifest
+
+
+def update_manifest_book_vocab_url(manifest_path: Path, book_id: str, vocab_url: str) -> bool:
+    if not manifest_path.is_file():
+        return False
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for book in manifest.get("books", []):
+        if book.get("book_id") == book_id:
+            book["vocab_url"] = vocab_url
+            write_json(manifest_path, manifest)
+            return True
+    return False
 
 
 def update_manifest_chapter_hash(manifest_path: Path, chapter_id: str, chapter_json_str: str,

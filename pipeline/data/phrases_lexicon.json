@@ -1,0 +1,554 @@
+[
+  {
+    "id": "p:keep_a_close_watch_on",
+    "en": "keep a close watch on",
+    "pos": "phr.",
+    "zh": "密切留意；严密监视",
+    "variants": ["keep a close watch on", "keeps a close watch on", "keeping a close watch on"]
+  },
+  {
+    "id": "p:revolutions_per_minute",
+    "en": "revolutions per minute",
+    "pos": "phr.",
+    "zh": "每分钟转数（rpm）",
+    "variants": ["revolutions per minute"]
+  },
+  {
+    "id": "p:miles_per_hour",
+    "en": "miles per hour",
+    "pos": "phr.",
+    "zh": "英里/小时（速度单位）",
+    "variants": ["miles per hour"]
+  },
+  {
+    "id": "p:out_of_gear",
+    "en": "out of gear",
+    "pos": "phr.",
+    "zh": "脱挡；摘挡（挂入空挡）",
+    "variants": ["out of gear"]
+  },
+  {
+    "id": "p:in_gear",
+    "en": "in gear",
+    "pos": "phr.",
+    "zh": "挂着挡；处于接合挡位",
+    "variants": ["in gear"]
+  },
+  {
+    "id": "p:in_neutral",
+    "en": "in neutral",
+    "pos": "phr.",
+    "zh": "处于空挡位置",
+    "variants": ["in neutral"]
+  },
+  {
+    "id": "p:in_reverse",
+    "en": "in reverse",
+    "pos": "phr.",
+    "zh": "处于倒挡；倒车行驶",
+    "variants": ["in reverse"]
+  },
+  {
+    "id": "p:on_the_go",
+    "en": "on the go",
+    "pos": "phr.",
+    "zh": "在行进中；不停车（换挡/操作）",
+    "note": "拖拉机换挡场景常指“行进间不停车换挡”",
+    "variants": ["on the go"]
+  },
+  {
+    "id": "p:under_heavy_load",
+    "en": "under heavy load",
+    "pos": "phr.",
+    "zh": "在重负荷下；重载工况下",
+    "variants": ["under heavy load"]
+  },
+  {
+    "id": "p:under_full_load",
+    "en": "under full load",
+    "pos": "phr.",
+    "zh": "在满负荷下；全载工况下",
+    "variants": ["under full load"]
+  },
+  {
+    "id": "p:under_load",
+    "en": "under load",
+    "pos": "phr.",
+    "zh": "带负荷；在负载状态下",
+    "variants": ["under load", "under a load"]
+  },
+  {
+    "id": "p:back_and_forth",
+    "en": "back and forth",
+    "pos": "phr.",
+    "zh": "来回地；往复地",
+    "variants": ["back and forth", "back-and-forth"]
+  },
+  {
+    "id": "p:up_and_down",
+    "en": "up and down",
+    "pos": "phr.",
+    "zh": "上上下下；上下往复",
+    "variants": ["up and down"]
+  },
+  {
+    "id": "p:side_by_side",
+    "en": "side by side",
+    "pos": "phr.",
+    "zh": "并排地；并列地",
+    "variants": ["side by side"]
+  },
+  {
+    "id": "p:in_addition_to",
+    "en": "in addition to",
+    "pos": "phr.",
+    "zh": "除……之外（还）",
+    "variants": ["in addition to"]
+  },
+  {
+    "id": "p:in_front_of",
+    "en": "in front of",
+    "pos": "phr.",
+    "zh": "在……前面",
+    "variants": ["in front of"]
+  },
+  {
+    "id": "p:in_advance",
+    "en": "in advance",
+    "pos": "phr.",
+    "zh": "提前；预先",
+    "variants": ["in advance"]
+  },
+  {
+    "id": "p:in_place",
+    "en": "in place",
+    "pos": "phr.",
+    "zh": "到位；在原位固定好",
+    "variants": ["in place"]
+  },
+  {
+    "id": "p:as_well_as",
+    "en": "as well as",
+    "pos": "phr.",
+    "zh": "以及；既……又……",
+    "variants": ["as well as"]
+  },
+  {
+    "id": "p:prior_to",
+    "en": "prior to",
+    "pos": "phr.",
+    "zh": "在……之前",
+    "variants": ["prior to"]
+  },
+  {
+    "id": "p:instead_of",
+    "en": "instead of",
+    "pos": "phr.",
+    "zh": "代替；而不是",
+    "variants": ["instead of"]
+  },
+  {
+    "id": "p:rather_than",
+    "en": "rather than",
+    "pos": "phr.",
+    "zh": "而不是；宁可……也不",
+    "variants": ["rather than"]
+  },
+  {
+    "id": "p:at_any_time",
+    "en": "at any time",
+    "pos": "phr.",
+    "zh": "随时；在任何时候",
+    "variants": ["at any time"]
+  },
+  {
+    "id": "p:at_least",
+    "en": "at least",
+    "pos": "phr.",
+    "zh": "至少；起码",
+    "variants": ["at least"]
+  },
+  {
+    "id": "p:for_example",
+    "en": "for example",
+    "pos": "phr.",
+    "zh": "例如；举例来说",
+    "variants": ["for example"]
+  },
+  {
+    "id": "p:for_instance",
+    "en": "for instance",
+    "pos": "phr.",
+    "zh": "例如；比如",
+    "variants": ["for instance"]
+  },
+  {
+    "id": "p:such_as",
+    "en": "such as",
+    "pos": "phr.",
+    "zh": "例如；诸如",
+    "variants": ["such as"]
+  },
+  {
+    "id": "p:so_that",
+    "en": "so that",
+    "pos": "conj.",
+    "zh": "以便；为了；以至于",
+    "variants": ["so that"]
+  },
+  {
+    "id": "p:even_if",
+    "en": "even if",
+    "pos": "conj.",
+    "zh": "即使；纵然",
+    "variants": ["even if"]
+  },
+  {
+    "id": "p:even_though",
+    "en": "even though",
+    "pos": "conj.",
+    "zh": "尽管；虽然",
+    "variants": ["even though"]
+  },
+  {
+    "id": "p:more_than",
+    "en": "more than",
+    "pos": "phr.",
+    "zh": "超过；多于",
+    "variants": ["more than"]
+  },
+  {
+    "id": "p:less_than",
+    "en": "less than",
+    "pos": "phr.",
+    "zh": "少于；低于",
+    "variants": ["less than"]
+  },
+  {
+    "id": "p:up_to",
+    "en": "up to",
+    "pos": "phr.",
+    "zh": "多达；直到；取决于",
+    "variants": ["up to"]
+  },
+  {
+    "id": "p:plenty_of",
+    "en": "plenty of",
+    "pos": "phr.",
+    "zh": "大量的；充足的",
+    "variants": ["plenty of"]
+  },
+  {
+    "id": "p:a_few",
+    "en": "a few",
+    "pos": "phr.",
+    "zh": "几个；少数几（分钟/项）",
+    "variants": ["a few"]
+  },
+  {
+    "id": "p:make_sure",
+    "en": "make sure",
+    "pos": "phr. v.",
+    "zh": "确保；务必确认",
+    "variants": ["make sure", "makes sure", "making sure"]
+  },
+  {
+    "id": "p:result_in",
+    "en": "result in",
+    "pos": "phr. v.",
+    "zh": "导致；造成……后果",
+    "variants": ["result in", "results in", "resulting in"]
+  },
+  {
+    "id": "p:based_on",
+    "en": "based on",
+    "pos": "phr.",
+    "zh": "基于；根据",
+    "variants": ["based on"]
+  },
+  {
+    "id": "p:depending_on",
+    "en": "depending on",
+    "pos": "phr.",
+    "zh": "取决于；视……而定",
+    "variants": ["depending on"]
+  },
+  {
+    "id": "p:shut_off",
+    "en": "shut off",
+    "pos": "phr. v.",
+    "zh": "关闭；关停（发动机、油路等）",
+    "note": "也常拆开使用，如 shut the engine off",
+    "variants": ["shut off", "shuts off", "shutting off", "shut-off"],
+    "split": {
+      "verb_forms": ["shut", "shuts", "shutting"],
+      "particle": "off",
+      "max_gap_words": 4
+    }
+  },
+  {
+    "id": "p:turn_off",
+    "en": "turn off",
+    "pos": "phr. v.",
+    "zh": "关掉；切断（开关/电源/发动机）",
+    "variants": ["turn off", "turns off", "turning off", "turned off"],
+    "split": {
+      "verb_forms": ["turn", "turns", "turning", "turned"],
+      "particle": "off",
+      "max_gap_words": 4
+    }
+  },
+  {
+    "id": "p:turn_on",
+    "en": "turn on",
+    "pos": "phr. v.",
+    "zh": "打开；接通（开关/电源）",
+    "variants": ["turn on", "turns on", "turning on", "turned on"],
+    "split": {
+      "verb_forms": ["turn", "turns", "turning", "turned"],
+      "particle": "on",
+      "max_gap_words": 5
+    }
+  },
+  {
+    "id": "p:taper_off",
+    "en": "taper off",
+    "pos": "phr. v.",
+    "zh": "逐渐减弱；逐步下降",
+    "note": "本手册指充电电流在启动后逐渐减小到较低值",
+    "variants": ["taper off", "tapers off", "tapering off", "tapered off"]
+  },
+  {
+    "id": "p:warm_up",
+    "en": "warm up",
+    "pos": "phr. v.",
+    "zh": "预热；暖机（达到工作温度）",
+    "variants": ["warm up", "warms up", "warming up", "warmed up"],
+    "split": {
+      "verb_forms": ["warm", "warms", "warming", "warmed"],
+      "particle": "up",
+      "max_gap_words": 3
+    }
+  },
+  {
+    "id": "p:run_low",
+    "en": "run low",
+    "pos": "phr. v.",
+    "zh": "快用完了；存量不足",
+    "variants": ["run low", "runs low", "running low"]
+  },
+  {
+    "id": "p:run_dry",
+    "en": "run dry",
+    "pos": "phr. v.",
+    "zh": "耗干；燃油用尽",
+    "variants": ["run dry", "runs dry", "running dry"]
+  },
+  {
+    "id": "p:hook_up",
+    "en": "hook up",
+    "pos": "phr. v.",
+    "zh": "挂接；连接（农具或液压管路）",
+    "variants": ["hook up", "hooks up", "hooking up", "hooked up"],
+    "split": {
+      "verb_forms": ["hook", "hooks", "hooking", "hooked"],
+      "particle": "up",
+      "max_gap_words": 3
+    }
+  },
+  {
+    "id": "p:line_up",
+    "en": "line up",
+    "pos": "phr. v.",
+    "zh": "对齐；对准（销孔或接合件）",
+    "variants": ["line up", "lines up", "lining up", "lined up"],
+    "split": {
+      "verb_forms": ["line", "lines", "lining", "lined"],
+      "particle": "up",
+      "max_gap_words": 3
+    }
+  },
+  {
+    "id": "p:lock_out",
+    "en": "lock out",
+    "pos": "phr. v.",
+    "zh": "锁止；使……失效/锁定不工作",
+    "note": "如差速锁锁止差速器作用",
+    "variants": ["lock out", "locks out", "locking out", "locked out"]
+  },
+  {
+    "id": "p:lock_together",
+    "en": "lock together",
+    "pos": "phr. v.",
+    "zh": "联锁在一起；同步锁定",
+    "variants": ["lock together", "locks together", "locking together", "locked together"]
+  },
+  {
+    "id": "p:wear_out",
+    "en": "wear out",
+    "pos": "phr. v.",
+    "zh": "磨损殆尽；用坏",
+    "variants": ["wear out", "wears out", "wearing out"]
+  },
+  {
+    "id": "p:burn_out",
+    "en": "burn out",
+    "pos": "phr. v.",
+    "zh": "烧毁；烧坏（电器/离合器等）",
+    "variants": ["burn out", "burns out", "burning out", "burned out"]
+  },
+  {
+    "id": "p:clean_out",
+    "en": "clean out",
+    "pos": "phr. v.",
+    "zh": "清理干净；清除内部积垢",
+    "variants": ["clean out", "cleans out", "cleaning out", "cleaned out"]
+  },
+  {
+    "id": "p:find_out",
+    "en": "find out",
+    "pos": "phr. v.",
+    "zh": "查明；弄清楚",
+    "variants": ["find out", "finds out", "finding out", "found out"]
+  },
+  {
+    "id": "p:take_apart",
+    "en": "take apart",
+    "pos": "phr. v.",
+    "zh": "拆开；解体（检修）",
+    "variants": ["take apart", "takes apart", "taking apart", "taken apart"]
+  },
+  {
+    "id": "p:build_up",
+    "en": "build up",
+    "pos": "phr. v.",
+    "zh": "建立；积聚（压力/热量/转速）",
+    "variants": ["build up", "builds up", "building up", "built up"]
+  },
+  {
+    "id": "p:carry_away",
+    "en": "carry away",
+    "pos": "phr. v.",
+    "zh": "带走；排走（热量/杂质）",
+    "variants": ["carry away", "carries away", "carrying away", "carried away"]
+  },
+  {
+    "id": "p:come_off",
+    "en": "come off",
+    "pos": "phr. v.",
+    "zh": "脱落；松脱",
+    "variants": ["come off", "comes off", "coming off"]
+  },
+  {
+    "id": "p:tip_over",
+    "en": "tip over",
+    "pos": "phr. v.",
+    "zh": "倾翻；翻倒",
+    "variants": ["tip over", "tips over", "tipping over"]
+  },
+  {
+    "id": "p:start_up",
+    "en": "start up",
+    "pos": "phr. v.",
+    "zh": "启动；发动（发动机/机具）",
+    "variants": ["start up", "starts up", "starting up", "started up"]
+  },
+  {
+    "id": "p:break_down",
+    "en": "break down",
+    "pos": "phr. v.",
+    "zh": "出故障；损坏；分解",
+    "variants": ["break down", "breaks down", "breaking down"]
+  },
+  {
+    "id": "p:throttle_down",
+    "en": "throttle down",
+    "pos": "phr. v.",
+    "zh": "减小油门；降速",
+    "variants": ["throttle down", "throttles down", "throttling down"]
+  },
+  {
+    "id": "p:feed_back",
+    "en": "feed back",
+    "pos": "phr. v.",
+    "zh": "反馈；回传（信号/载荷变化）",
+    "variants": ["feed back", "feeds back", "feeding back"]
+  },
+  {
+    "id": "p:throw_out",
+    "en": "throw out",
+    "pos": "phr.",
+    "zh": "分离（常用于 throw-out bearing 分离轴承）；甩出",
+    "variants": ["throw out", "throw-out"]
+  },
+  {
+    "id": "p:pull_out",
+    "en": "pull out",
+    "pos": "phr. v.",
+    "zh": "拉出；拔出（操纵旋钮/拉杆）",
+    "variants": ["pull out", "pulls out", "pulling out", "pulled out"],
+    "split": {
+      "verb_forms": ["pull", "pulls", "pulling", "pulled"],
+      "particle": "out",
+      "max_gap_words": 4
+    }
+  },
+  {
+    "id": "p:push_in",
+    "en": "push in",
+    "pos": "phr. v.",
+    "zh": "推入；按回（阻风门旋钮等）",
+    "variants": ["push in", "pushes in", "pushing in", "pushed in"],
+    "split": {
+      "verb_forms": ["push", "pushes", "pushing", "pushed"],
+      "particle": "in",
+      "max_gap_words": 4
+    }
+  },
+  {
+    "id": "p:press_down",
+    "en": "press down",
+    "pos": "phr. v.",
+    "zh": "踩下；向下压（踏板/操纵杆）",
+    "variants": ["press down", "presses down", "pressing down", "pressed down"],
+    "split": {
+      "verb_forms": ["press", "presses", "pressing", "pressed"],
+      "particle": "down",
+      "max_gap_words": 4
+    }
+  },
+  {
+    "id": "p:put_strain_on",
+    "en": "put strain on",
+    "pos": "phr. v.",
+    "zh": "使……承受（过大）负荷/应力",
+    "variants": ["put strain on", "puts strain on", "putting strain on", "put a severe strain on", "puts a tremendous strain on"]
+  },
+  {
+    "id": "p:bleed_of_air",
+    "en": "bleed of air",
+    "pos": "phr. v.",
+    "zh": "排空空气；放气（燃油管路）",
+    "note": "柴油机燃油耗干后需排除油路空气才能启动",
+    "variants": ["bleed of air", "bled of air", "bleeding of air"]
+  },
+  {
+    "id": "p:bring_up_to_speed",
+    "en": "bring up to speed",
+    "pos": "phr. v.",
+    "zh": "使转速升至规定值；逐步提速",
+    "variants": ["bring up to speed", "brings up to speed"],
+    "split": {
+      "verb_forms": ["bring", "brings", "bringing"],
+      "particle": "up to speed",
+      "max_gap_words": 4
+    }
+  },
+  {
+    "id": "p:out_of",
+    "en": "out of",
+    "pos": "prep.",
+    "zh": "从……中出来；脱离；缺少",
+    "variants": ["out of"]
+  }
+]

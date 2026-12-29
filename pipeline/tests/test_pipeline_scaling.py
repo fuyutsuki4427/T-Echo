@@ -41,6 +41,15 @@ class PublishingTests(unittest.TestCase):
         self.assertEqual(result["voice"], {"speed": 1})
         self.assertEqual(result["content_version"], "v1")
 
+    def test_chapter_preserves_published_vocab_url(self):
+        path = self.root / "manifest.json"
+        url = "books/a/vocab.json"
+        upsert_manifest_chapter(path, dict(book_id="a", vocab_url=url), dict(chapter_id="c"))
+        for cfg in [dict(book_id="a"), dict(book_id="a", vocab_url="stale")]:
+            upsert_manifest_chapter(path, cfg, dict(chapter_id="c"))
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(manifest["books"][0]["vocab_url"], url)
+
     def test_fingerprint_and_caches(self):
         model, voices = self.root / "model", self.root / "voices"
 

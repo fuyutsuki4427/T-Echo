@@ -121,6 +121,26 @@ body {
   text-decoration-color: var(--accent-primary);
 }
 
+.lookup-text {
+  touch-action: manipulation;
+}
+
+.lookup-longpress {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.vocab-highlight {
+  background-color: var(--accent-amber-bg);
+  color: inherit;
+  border-radius: 5px;
+  padding: 0 2px;
+  box-shadow: inset 0 -2px 0 var(--accent-amber);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 @keyframes termPopoverIn {
   from {
     opacity: 0;

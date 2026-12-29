@@ -10,7 +10,7 @@
   - 逐句毫秒级高亮自动跟随、点句即播、单段循环复读；
   - **双语对照布局切换 & 逐句精听跟读**：在右上角「阅读设置」抽屉中可随时切换 **按段对照**（默认，整段英文配整段中文）与 **逐句对照**（按语音分句，一句英文紧跟一句中文），并统一管理译文模式、正文字号（小/标准/大）、浅色/深色主题、句级自动跟随与跟读停顿节奏；底栏支持 **单句循环 / 单段循环 / 停顿跟读（Shadowing）**、**重听本句**、上一句/下一句、移动端自动续播拦截恢复提示，以及遮罩模式下的**逐句独立点开/收起译文**；
   - **轻量语速调节面板**：`0.6x–1.25x` 精听区间，支持 `0.7x / 0.8x / 0.9x / 1.0x / 1.2x` 一键直选、`±0.05x` 滑块微调与一键恢复原速（全程保持音高不变调）；
-  - **行内术语虚线下划线 + 迷你悬浮释义**：点击正文中带虚线的术语，在不遮挡正文的悬浮卡内查看双语释义与单独朗读单词，术语库内同样支持逐词朗读与生词本收藏；
+  - **行内术语虚线下划线 + 全文双击/长按查词与短语整组识别**：点击正文中带虚线的专业术语直接查看双语释义与发音；双击或长按（可在「阅读设置」自由切换触发方式及自动朗读）任意英文单词或短语即可零延迟查释义与 Kokoro 离线发音，连续短语与分离式短语动词（如 `shut the engine off`）默认整组高亮不强行拆开（并支持一键切换单查单词），查到的术语、短语与普通单词均可一键收藏进生词本；
   - **多章节切换 & Service Worker 离线缓存（`v5`）**：前端支持按 `(book_id, chapter_id)` 动态切章与本地记忆；目录抽屉展示已缓存资源数与同步时间，自动识别译文/音频哈希更新并清理旧缓存残留（更新单章不影响其他已缓存章节）；音频支持离线 `206` Range 切片，`/content/*.json` 在线优先、断网或 `5xx` 时降级离线缓存（不吞掉 `401/403` 鉴权响应）。
 - **高质量离线内容管线（`pipeline/`）**：
   - 支持多书/多章配置（`BOOKS`）与确定性 `manifest.json` 聚合（`manifest_utils.py`），按书/章更新元数据与文本哈希，避免单章构建互相覆盖；
@@ -74,7 +74,10 @@ kokoro_demo/.venv/Scripts/python.exe pipeline/tts_build.py --chapter ch06 --voic
 # 2. 合成术语库单词发音拼图并写入 terms.json 时间戳
 kokoro_demo/.venv/Scripts/python.exe pipeline/build_term_audio.py
 
-# 3. 句级中英译文对齐（无需重跑音频；支持 --dry-run / --check 预检与 --overrides 人工覆盖表）
+# 3. 抽取全书离线词典/短语区间并合成 Kokoro 词汇语音拼图（自动写入 manifest.json vocab_url）
+kokoro_demo/.venv/Scripts/python.exe pipeline/build_vocab.py --book fmo_tractor --check-coverage
+
+# 4. 句级中英译文对齐（无需重跑音频；支持 --dry-run / --check 预检与 --overrides 人工覆盖表）
 python pipeline/align_sentences.py --chapter ch06 --overrides pipeline/work/ch06_sentence_zh_overrides.json --update-manifest
 ```
 

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BookOpenText, Headphones, SpeakerHigh } from "@phosphor-icons/react";
 import type {
+  ActiveHighlightTarget,
   BilingualLayout,
   BookManifestEntry,
   ChapterData,
   ChapterManifestEntry,
   ContentBlock,
+  LookupTriggerMode,
   Manifest,
   PracticeMode,
   ReadingMode,
@@ -14,6 +16,7 @@ import type {
   TermEntry,
   TermsData,
   ThemeMode,
+  VocabData,
 } from "./types";
 import {
   clearChapterOffline,
@@ -32,9 +35,11 @@ import {
   type ReaderPrefs,
 } from "./lib/storage";
 import { compileTermMatcher } from "./lib/termMatcher";
+import { buildVocabIndex, resolveLookupAtOffset } from "./lib/vocabLookup";
 import { clampShadowPauseSec } from "./lib/shadowPause";
 import { useAudioPlayer } from "./hooks/useAudioPlayer";
 import { useTermPronouncer } from "./hooks/useTermPronouncer";
+import { useWordLookupGesture, type LookupGestureHit } from "./hooks/useWordLookupGesture";
 import { TopBar } from "./components/TopBar";
 import { ContentBlockCard } from "./components/ContentBlockCard";
 import { AudioDock } from "./components/AudioDock";
@@ -42,7 +47,7 @@ import { TocDrawer } from "./components/TocDrawer";
 import { GlossaryDrawer } from "./components/GlossaryDrawer";
 import { SettingsDrawer } from "./components/SettingsDrawer";
 import { FigureLightbox } from "./components/FigureLightbox";
-import { TermPopover, type ActiveTermAnchor } from "./components/TermPopover";
+import { TermPopover, type ActiveLookupAnchor } from "./components/TermPopover";
 import { LoginGate } from "./components/LoginGate";
 
 const EMPTY_OFFLINE_STATUS: OfflineStatus = {
@@ -63,6 +68,7 @@ export default function App() {
   const [chapter, setChapter] = useState<ChapterData | null>(null);
   const [terms, setTerms] = useState<TermEntry[]>([]);
   const [termsAudioUrl, setTermsAudioUrl] = useState<string | undefined>(undefined);
+  const [vocabData, setVocabData] = useState<VocabData | null>(null);
   const [starredTermIds, setStarredTermIds] = useState<string[]>(loadStarredTerms);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [chapterSwitchError, setChapterSwitchError] = useState<string | null>(null);
@@ -77,7 +83,8 @@ export default function App() {
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [glossaryInitialQuery, setGlossaryInitialQuery] = useState("");
-  const [activeTermAnchor, setActiveTermAnchor] = useState<ActiveTermAnchor | null>(null);
+  const [activeLookupAnchor, setActiveLookupAnchor] = useState<ActiveLookupAnchor | null>(null);
+  const [activeHighlight, setActiveHighlight] = useState<ActiveHighlightTarget | null>(null);
   const [lightboxFigure, setLightboxFigure] = useState<ContentBlock | null>(null);
 
   const [offlineStatus, setOfflineStatus] = useState<OfflineStatus>(EMPTY_OFFLINE_STATUS);
@@ -91,6 +98,8 @@ export default function App() {
   const userScrolledRef = useRef(false);
   const scrollTimerRef = useRef<number | null>(null);
   const lastPopoverCloseRef = useRef<number>(0);
+  const dismissedByOutsidePointerRef = useRef<boolean>(false);
+  const lastTermClickRef = useRef<{ id: string; time: number } | null>(null);
   const loadedChapterRef = useRef<ChapterData | null>(null);
   const activeChapterKeyRef = useRef<string>("");
 
@@ -200,7 +209,7 @@ export default function App() {
       setChapterLoading(true);
       setChapterSwitchError(null);
       try {
-        const [chResp, termsResp] = await Promise.all([
+        const [chResp, termsResp, vocabResp] = await Promise.all([
           fetch(contentUrl(targetEntry.chapter_url), {
             cache: "no-cache",
             credentials: "same-origin",
@@ -209,8 +218,18 @@ export default function App() {
             cache: "no-cache",
             credentials: "same-origin",
           }),
+          targetBook.vocab_url
+            ? fetch(contentUrl(targetBook.vocab_url), {
+                cache: "no-cache",
+                credentials: "same-origin",
+              }).catch(() => null)
+            : Promise.resolve(null),
         ]);
-        if (chResp.status === 401 || termsResp.status === 401) {
+        if (
+          chResp.status === 401 ||
+          termsResp.status === 401 ||
+          vocabResp?.status === 401
+        ) {
           if (!cancelled) {
             setAuthEnabled(true);
             setAuthRequired(true);
@@ -222,6 +241,8 @@ export default function App() {
         const termsData: TermsData = termsResp.ok
           ? await termsResp.json()
           : { book_id: targetBook.book_id, terms: [] };
+        const nextVocabData: VocabData | null =
+          vocabResp && vocabResp.ok ? ((await vocabResp.json()) as VocabData) : null;
 
         if (cancelled) return;
         // Persist selection only after the chapter actually loaded so offline failures never trap the user
@@ -230,13 +251,16 @@ export default function App() {
         setChapter(chData);
         setTerms(termsData.terms);
         setTermsAudioUrl(termsData.terms_audio_url);
+        setVocabData(nextVocabData);
 
         const status = await getChapterOfflineStatus(
           targetBook.book_id,
           targetEntry,
           chData,
           targetBook.terms_url,
-          termsData.terms_audio_url
+          termsData.terms_audio_url,
+          targetBook.vocab_url,
+          nextVocabData?.vocab_audio_url
         );
         if (!cancelled) setOfflineStatus(status);
       } catch (err) {
@@ -272,10 +296,18 @@ export default function App() {
     return m;
   }, [terms]);
 
+  const blockMap = useMemo(() => {
+    const m = new Map<string, ContentBlock>();
+    for (const b of chapter?.blocks || []) m.set(b.block_id, b);
+    return m;
+  }, [chapter]);
+
   const termMatcher = useMemo(
     () => compileTermMatcher(terms, chapter?.chapter_id ?? manifestEntry?.chapter_id ?? "ch06"),
     [terms, chapter?.chapter_id, manifestEntry?.chapter_id]
   );
+
+  const vocabIndex = useMemo(() => buildVocabIndex(vocabData), [vocabData]);
 
   const handlePlaybackRateChange = useCallback((rate: number) => {
     setPrefs((p) => ({ ...p, playbackRate: rate }));
@@ -309,6 +341,7 @@ export default function App() {
 
   const termPronouncer = useTermPronouncer({
     termsAudioUrl,
+    vocabAudioUrl: vocabData?.vocab_audio_url,
     onBeforeSpeak: pauseMainAudio,
   });
 
@@ -423,38 +456,159 @@ export default function App() {
     [player]
   );
 
-  const handleClosePopover = useCallback(() => {
-    lastPopoverCloseRef.current = Date.now();
-    setActiveTermAnchor(null);
-  }, []);
+  const handleClosePopover = useCallback(
+    (reason?: "outside-pointerdown" | "explicit") => {
+      lastPopoverCloseRef.current = Date.now();
+      dismissedByOutsidePointerRef.current = reason === "outside-pointerdown";
+      setActiveLookupAnchor(null);
+      setActiveHighlight(null);
+    },
+    []
+  );
 
-  const handleSelectTerm = useCallback((term: TermEntry, rect: DOMRect) => {
-    setActiveTermAnchor((prev) => {
-      if (
-        prev &&
-        prev.term.id === term.id &&
-        Math.abs(prev.rect.top - rect.top) < 4 &&
-        Math.abs(prev.rect.left - rect.left) < 4
-      ) {
-        return null;
+  const handleLookupHit = useCallback(
+    (hit: LookupGestureHit) => {
+      const block = blockMap.get(hit.blockId);
+      if (!block) return;
+      let text = "";
+      if (hit.fieldKey === "en") {
+        text = block.en || "";
+      } else if (hit.fieldKey.startsWith("item:")) {
+        const idx = Number(hit.fieldKey.slice(5));
+        text = block.items_en?.[idx] || "";
       }
-      return {
-        term,
+      if (!text) return;
+
+      const resolved = resolveLookupAtOffset({
+        blockId: hit.blockId,
+        fieldKey: hit.fieldKey,
+        text,
+        charOffset: hit.charOffset,
+        vocabIndex,
+        termMatcher,
+      });
+      if (!resolved) return;
+
+      dismissedByOutsidePointerRef.current = false;
+      pauseMainAudio();
+      setActiveLookupAnchor({
+        target: resolved.target,
         rect: {
-          top: rect.top,
-          bottom: rect.bottom,
-          left: rect.left,
-          right: rect.right,
-          width: rect.width,
-          height: rect.height,
+          top: hit.rect.top,
+          bottom: hit.rect.bottom,
+          left: hit.rect.left,
+          right: hit.rect.right,
+          width: hit.rect.width,
+          height: hit.rect.height,
         },
-      };
-    });
+      });
+      setActiveHighlight(
+        resolved.target.kind === "vocab"
+          ? {
+              blockId: hit.blockId,
+              fieldKey: hit.fieldKey,
+              spans: resolved.highlightSpans,
+            }
+          : null
+      );
+
+      if (prefs.lookupAutoSpeak) {
+        if (resolved.target.kind === "term") {
+          termPronouncer.speakTerm(resolved.target.term);
+        } else {
+          termPronouncer.speakVocab(resolved.target.entry);
+        }
+      }
+    },
+    [
+      blockMap,
+      vocabIndex,
+      termMatcher,
+      pauseMainAudio,
+      prefs.lookupAutoSpeak,
+      termPronouncer,
+    ]
+  );
+
+  const shouldSuppressSinglePlay = useCallback(() => {
+    if (dismissedByOutsidePointerRef.current) {
+      dismissedByOutsidePointerRef.current = false;
+      return true;
+    }
+    return Date.now() - lastPopoverCloseRef.current < 220;
   }, []);
 
-  const handleOpenTermInGlossary = useCallback((term: TermEntry) => {
-    setActiveTermAnchor(null);
-    setGlossaryInitialQuery(term.en);
+  const lookupGesture = useWordLookupGesture({
+    triggerMode: prefs.lookupTrigger,
+    onLookupHit: handleLookupHit,
+    shouldSuppressSinglePlay,
+  });
+
+  const handleSelectTerm = useCallback(
+    (term: TermEntry, rect: DOMRect) => {
+      lookupGesture.cancelPendingPlay();
+      dismissedByOutsidePointerRef.current = false;
+      // Suppress synthetic click emitted on release of a long-pressed inline term (regardless of hold duration)
+      if (lookupGesture.consumeLongPressSuppression()) {
+        return;
+      }
+
+      const now = Date.now();
+      const prevClick = lastTermClickRef.current;
+      const isQuickDoubleTapSameTerm =
+        prevClick !== null &&
+        prevClick.id === term.id &&
+        now - prevClick.time < 340;
+      lastTermClickRef.current = { id: term.id, time: now };
+
+      setActiveHighlight(null);
+
+      if (isQuickDoubleTapSameTerm) {
+        setActiveLookupAnchor({
+          target: { kind: "term", term },
+          rect: {
+            top: rect.top,
+            bottom: rect.bottom,
+            left: rect.left,
+            right: rect.right,
+            width: rect.width,
+            height: rect.height,
+          },
+        });
+        termPronouncer.speakTerm(term);
+        return;
+      }
+
+      setActiveLookupAnchor((prev) => {
+        if (
+          prev &&
+          prev.target.kind === "term" &&
+          prev.target.term.id === term.id &&
+          Math.abs(prev.rect.top - rect.top) < 4 &&
+          Math.abs(prev.rect.left - rect.left) < 4
+        ) {
+          return null;
+        }
+        return {
+          target: { kind: "term", term },
+          rect: {
+            top: rect.top,
+            bottom: rect.bottom,
+            left: rect.left,
+            right: rect.right,
+            width: rect.width,
+            height: rect.height,
+          },
+        };
+      });
+    },
+    [lookupGesture, termPronouncer]
+  );
+
+  const handleOpenInGlossary = useCallback((queryText: string) => {
+    setActiveLookupAnchor(null);
+    setActiveHighlight(null);
+    setGlossaryInitialQuery(queryText);
     setGlossaryOpen(true);
   }, []);
 
@@ -462,6 +616,7 @@ export default function App() {
     async (forceRefresh = false) => {
       if (!manifestEntry || !chapter || !book) return;
       const startedKey = `${book.book_id}:${manifestEntry.chapter_id}`;
+      const vocabAudioUrl = vocabData?.vocab_audio_url;
       setDownloadingState({ chapterKey: startedKey, done: 0, total: 1 });
       try {
         await downloadChapterOffline(
@@ -477,36 +632,58 @@ export default function App() {
             );
           },
           termsAudioUrl,
-          forceRefresh
+          forceRefresh,
+          book.vocab_url,
+          vocabAudioUrl
         );
-        if (activeChapterKeyRef.current === startedKey) {
-          const status = await getChapterOfflineStatus(
-            book.book_id,
-            manifestEntry,
-            chapter,
-            book.terms_url,
-            termsAudioUrl
-          );
           if (activeChapterKeyRef.current === startedKey) {
-            setOfflineStatus(status);
+            // Re-sync cached vocabData if vocab.json was refreshed/recovered during offline download
+            let nextVocabAudioUrl = vocabAudioUrl;
+            if (book.vocab_url && typeof caches !== "undefined") {
+              try {
+                const cache = await caches.open("t-echo-content-v1");
+                const cachedVocab = await cache.match(contentUrl(book.vocab_url));
+                if (cachedVocab) {
+                  const parsed = (await cachedVocab.json()) as VocabData;
+                  setVocabData(parsed);
+                  nextVocabAudioUrl = parsed.vocab_audio_url;
+                }
+              } catch {
+                // ignore
+              }
+            }
+            const status = await getChapterOfflineStatus(
+              book.book_id,
+              manifestEntry,
+              chapter,
+              book.terms_url,
+              termsAudioUrl,
+              book.vocab_url,
+              nextVocabAudioUrl
+            );
+            if (activeChapterKeyRef.current === startedKey) {
+              setOfflineStatus(status);
+            }
           }
-        }
       } finally {
         setDownloadingState((prev) => (prev?.chapterKey === startedKey ? null : prev));
       }
     },
-    [manifestEntry, chapter, book, termsAudioUrl]
+    [manifestEntry, chapter, book, termsAudioUrl, vocabData?.vocab_audio_url]
   );
 
   const handleClearOffline = useCallback(async () => {
     if (!manifestEntry || !chapter || !book) return;
     const startedKey = `${book.book_id}:${manifestEntry.chapter_id}`;
+    const vocabAudioUrl = vocabData?.vocab_audio_url;
     await clearChapterOffline(
       book.book_id,
       manifestEntry,
       chapter,
       book.terms_url,
-      termsAudioUrl
+      termsAudioUrl,
+      book.vocab_url,
+      vocabAudioUrl
     );
     if (activeChapterKeyRef.current === startedKey) {
       const status = await getChapterOfflineStatus(
@@ -514,20 +691,23 @@ export default function App() {
         manifestEntry,
         chapter,
         book.terms_url,
-        termsAudioUrl
+        termsAudioUrl,
+        book.vocab_url,
+        vocabAudioUrl
       );
       if (activeChapterKeyRef.current === startedKey) {
         setOfflineStatus(status);
       }
     }
-  }, [manifestEntry, chapter, book, termsAudioUrl]);
+  }, [manifestEntry, chapter, book, termsAudioUrl, vocabData?.vocab_audio_url]);
 
   const handleSelectChapter = useCallback(
     (chapterId: string) => {
       if (!book) return;
       pauseMainAudio();
       termPronouncer.stopSpeaking();
-      setActiveTermAnchor(null);
+      setActiveLookupAnchor(null);
+      setActiveHighlight(null);
       setPracticeMode("off");
       prevActiveFollowKeyRef.current = null;
       setSelection({ bookId: book.book_id, chapterId });
@@ -554,7 +734,8 @@ export default function App() {
   const handleLogout = useCallback(async () => {
     pauseMainAudio();
     termPronouncer.stopSpeaking();
-    setActiveTermAnchor(null);
+    setActiveLookupAnchor(null);
+    setActiveHighlight(null);
     try {
       await fetch("/api/logout", { method: "POST", credentials: "same-origin" });
     } catch {
@@ -563,6 +744,7 @@ export default function App() {
     setManifest(null);
     setChapter(null);
     setTerms([]);
+    setVocabData(null);
     setAuthRequired(true);
   }, [pauseMainAudio, termPronouncer]);
 
@@ -630,10 +812,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen-safe pb-48">
-      {/* Persistent native HTMLAudioElements (main chapter narration + single-term pronunciation sprite) */}
+      {/* Persistent native HTMLAudioElements (main narration + term sprite + vocab/phrase sprite) */}
       <audio ref={player.audioRef} preload="metadata" playsInline className="hidden" />
       <audio
         ref={termPronouncer.termAudioRef}
+        preload="metadata"
+        playsInline
+        className="hidden"
+      />
+      <audio
+        ref={termPronouncer.vocabAudioRef}
         preload="metadata"
         playsInline
         className="hidden"
@@ -773,13 +961,15 @@ export default function App() {
             color: "var(--ink-secondary)",
           }}
         >
-          提示：点击任意英文句子即可跟读，底部左下角可切换「单句循环 / 跟读停顿」；带
+          提示：单击英文句子即可跟读，
+          {prefs.lookupTrigger === "longpress" ? "长按" : "双击"}
+          任意单词或短语可查释义并听发音（可在右上角设置切换）；带
           <span className="term-inline mx-0.5">虚线下划线</span>
-          的专业术语可点开悬浮窗查释义并听发音。
+          的专业术语轻点即可查看。
         </p>
 
         {/* Bilingual content stream */}
-        <div className="space-y-1">
+        <div className="space-y-1" {...lookupGesture.gestureHandlers}>
           {chapter.blocks.map((block) => {
             const isActive = player.activeBlock?.block_id === block.block_id;
             const matchedTerms = (block.term_ids || [])
@@ -789,6 +979,13 @@ export default function App() {
             const isBlockOrSentenceLooping =
               player.loopBlockId === block.block_id ||
               (player.loopUnitId !== null && player.loopUnitId.startsWith(`${block.block_id}:`));
+
+            const activeTermId =
+              activeLookupAnchor?.target.kind === "term"
+                ? activeLookupAnchor.target.term.id
+                : null;
+            const blockHighlight =
+              activeHighlight?.blockId === block.block_id ? activeHighlight : null;
 
             return (
               <ContentBlockCard
@@ -804,8 +1001,11 @@ export default function App() {
                 fontSize={prefs.fontSize}
                 matchedTerms={matchedTerms}
                 termMatcher={termMatcher}
-                activeTermId={activeTermAnchor?.term.id ?? null}
+                activeTermId={activeTermId}
+                activeHighlight={blockHighlight}
+                lookupTrigger={prefs.lookupTrigger}
                 onPlayBlock={handlePlayBlockGuarded}
+                onPlayableClick={lookupGesture.handlePlayableClick}
                 onOpenFigure={setLightboxFigure}
                 onSelectTerm={handleSelectTerm}
               />
@@ -814,19 +1014,16 @@ export default function App() {
         </div>
       </main>
 
-      {/* Non-obstructive mini floating popover anchored near clicked term */}
+      {/* Non-obstructive mini floating popover anchored near clicked term or looked-up word/phrase */}
       <TermPopover
-        anchor={activeTermAnchor}
-        isStarred={
-          activeTermAnchor ? starredTermIds.includes(activeTermAnchor.term.id) : false
-        }
-        isSpeaking={
-          activeTermAnchor ? termPronouncer.speakingTermId === activeTermAnchor.term.id : false
-        }
+        anchor={activeLookupAnchor}
+        starredIds={starredTermIds}
+        speakingId={termPronouncer.speakingTermId}
         onClose={handleClosePopover}
-        onSpeak={termPronouncer.speakTerm}
+        onSpeakTerm={termPronouncer.speakTerm}
+        onSpeakVocab={termPronouncer.speakVocab}
         onToggleStar={toggleStarTerm}
-        onOpenInGlossary={handleOpenTermInGlossary}
+        onOpenInGlossary={handleOpenInGlossary}
       />
 
       <AudioDock
@@ -903,11 +1100,14 @@ export default function App() {
       <GlossaryDrawer
         open={glossaryOpen}
         onClose={() => setGlossaryOpen(false)}
+        chapterId={chapter.chapter_id}
         terms={terms}
+        vocabEntries={vocabData?.entries ?? []}
         starredIds={starredTermIds}
         speakingTermId={termPronouncer.speakingTermId}
         onToggleStar={toggleStarTerm}
         onSpeakTerm={termPronouncer.speakTerm}
+        onSpeakVocab={termPronouncer.speakVocab}
         initialQuery={glossaryInitialQuery}
       />
 
@@ -929,6 +1129,14 @@ export default function App() {
         autoFollow={prefs.autoFollow}
         onAutoFollowChange={(autoFollow: boolean) =>
           setPrefs((p) => ({ ...p, autoFollow }))
+        }
+        lookupTrigger={prefs.lookupTrigger}
+        onLookupTriggerChange={(lookupTrigger: LookupTriggerMode) =>
+          setPrefs((p) => ({ ...p, lookupTrigger }))
+        }
+        lookupAutoSpeak={prefs.lookupAutoSpeak}
+        onLookupAutoSpeakChange={(lookupAutoSpeak: boolean) =>
+          setPrefs((p) => ({ ...p, lookupAutoSpeak }))
         }
         shadowPause={prefs.shadowPause}
         onShadowPauseChange={(shadowPause: ShadowPauseMode) =>

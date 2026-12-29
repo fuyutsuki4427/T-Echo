@@ -3,6 +3,7 @@ import type {
   BookManifestEntry,
   ChapterData,
   ChapterManifestEntry,
+  LookupTriggerMode,
   Manifest,
   ReadingMode,
   ShadowPauseMode,
@@ -29,6 +30,8 @@ export interface ReaderPrefs {
   shadowPause: ShadowPauseMode;
   shadowPauseSec: number;
   shadowRepeats: ShadowRepeats;
+  lookupTrigger: LookupTriggerMode;
+  lookupAutoSpeak: boolean;
 }
 
 export interface ChapterProgress {
@@ -50,6 +53,8 @@ export interface OfflineChapterReceipt {
   textHash: string;
   audioHashes: string[];
   termsAudioUrl?: string;
+  vocabUrl?: string;
+  vocabAudioUrl?: string;
   assetUrls: string[];
   downloadedAt: number;
 }
@@ -64,6 +69,8 @@ const DEFAULT_PREFS: ReaderPrefs = {
   shadowPause: "match",
   shadowPauseSec: DEFAULT_SHADOW_PAUSE_SEC,
   shadowRepeats: 1,
+  lookupTrigger: "dblclick",
+  lookupAutoSpeak: true,
 };
 
 export function loadPrefs(): ReaderPrefs {
@@ -79,6 +86,10 @@ export function loadPrefs(): ReaderPrefs {
         : "match";
     const shadowPauseSec = clampShadowPauseSec(merged.shadowPauseSec);
     const shadowRepeats: ShadowRepeats = merged.shadowRepeats === 2 ? 2 : 1;
+    const lookupTrigger: LookupTriggerMode =
+      merged.lookupTrigger === "longpress" ? "longpress" : "dblclick";
+    const lookupAutoSpeak =
+      typeof merged.lookupAutoSpeak === "boolean" ? merged.lookupAutoSpeak : true;
     return {
       ...merged,
       bilingualLayout: merged.bilingualLayout === "sentence" ? "sentence" : "paragraph",
@@ -86,6 +97,8 @@ export function loadPrefs(): ReaderPrefs {
       shadowPause,
       shadowPauseSec,
       shadowRepeats,
+      lookupTrigger,
+      lookupAutoSpeak,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -238,12 +251,16 @@ function collectChapterAssets(
   entry: ChapterManifestEntry,
   chapter: ChapterData,
   termsUrl: string,
-  termsAudioUrl?: string
+  termsAudioUrl?: string,
+  vocabUrl?: string,
+  vocabAudioUrl?: string
 ): string[] {
   const urls = new Set<string>();
   urls.add("/content/manifest.json");
   urls.add(contentUrl(termsUrl));
   if (termsAudioUrl) urls.add(contentUrl(termsAudioUrl));
+  if (vocabUrl) urls.add(contentUrl(vocabUrl));
+  if (vocabAudioUrl) urls.add(contentUrl(vocabAudioUrl));
   urls.add(contentUrl(entry.chapter_url));
   if (entry.cover_image) urls.add(contentUrl(entry.cover_image));
   for (const sec of entry.audio_sections) {
@@ -260,7 +277,9 @@ export async function getChapterOfflineStatus(
   entry: ChapterManifestEntry,
   chapter: ChapterData,
   termsUrl: string,
-  termsAudioUrl?: string
+  termsAudioUrl?: string,
+  vocabUrl?: string,
+  vocabAudioUrl?: string
 ): Promise<OfflineStatus> {
   if (typeof caches === "undefined") {
     return {
@@ -273,9 +292,28 @@ export async function getChapterOfflineStatus(
       staleAssetCount: 0,
     };
   }
-  const assets = collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl);
-  const assetSet = new Set(assets);
   const cache = await caches.open(CONTENT_CACHE_NAME);
+  let resolvedVocabAudioUrl = vocabAudioUrl;
+  if (!resolvedVocabAudioUrl && vocabUrl) {
+    const cachedVocab = await cache.match(contentUrl(vocabUrl));
+    if (cachedVocab) {
+      try {
+        const parsed = (await cachedVocab.clone().json()) as { vocab_audio_url?: string };
+        if (parsed.vocab_audio_url) resolvedVocabAudioUrl = parsed.vocab_audio_url;
+      } catch {
+        // ignore malformed cached JSON
+      }
+    }
+  }
+  const assets = collectChapterAssets(
+    entry,
+    chapter,
+    termsUrl,
+    termsAudioUrl,
+    vocabUrl,
+    resolvedVocabAudioUrl
+  );
+  const assetSet = new Set(assets);
   let cachedCount = 0;
   for (const u of assets) {
     const hit = await cache.match(u);
@@ -294,7 +332,9 @@ export async function getChapterOfflineStatus(
     const hashChanged =
       receipt.textHash !== entry.text_hash ||
       !arraysEqual(receipt.audioHashes || [], expectedHashes) ||
-      (receipt.termsAudioUrl || "") !== (termsAudioUrl || "");
+      (receipt.termsAudioUrl || "") !== (termsAudioUrl || "") ||
+      (receipt.vocabUrl || "") !== (vocabUrl || "") ||
+      (receipt.vocabAudioUrl || "") !== (resolvedVocabAudioUrl || "");
     const staleUrls = (receipt.assetUrls || []).filter((u) => !assetSet.has(u));
     staleAssetCount = staleUrls.length;
     hasUpdate = hashChanged || !isComplete || staleAssetCount > 0;
@@ -321,33 +361,79 @@ export async function downloadChapterOffline(
   termsUrl: string,
   onProgress?: (done: number, total: number) => void,
   termsAudioUrl?: string,
-  forceRefresh = false
+  forceRefresh = false,
+  vocabUrl?: string,
+  vocabAudioUrl?: string
 ): Promise<boolean> {
   if (typeof caches === "undefined") return false;
   if (navigator.storage?.persist) {
     navigator.storage.persist().catch(() => {});
   }
-  const allAssets = collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl);
+  let resolvedVocabAudioUrl = vocabAudioUrl;
+  const allAssets = collectChapterAssets(
+    entry,
+    chapter,
+    termsUrl,
+    termsAudioUrl,
+    vocabUrl,
+    resolvedVocabAudioUrl
+  );
   const nonManifestAssets = allAssets.filter((u) => u !== "/content/manifest.json");
-  const assetSet = new Set(allAssets);
   const cache = await caches.open(CONTENT_CACHE_NAME);
 
+  let totalAssets = allAssets.length;
   let done = 0;
   let allOk = true;
-  for (const u of nonManifestAssets) {
+  const vocabJsonUrl = vocabUrl ? contentUrl(vocabUrl) : null;
+  for (let i = 0; i < nonManifestAssets.length; i++) {
+    const u = nonManifestAssets[i];
     const isJson = u.endsWith(".json");
     const existing = await cache.match(u);
+    let respForInspect: Response | undefined = existing;
     if (!existing || isJson || forceRefresh) {
       const resp = await fetch(u, { cache: "no-cache", credentials: "same-origin" });
       if (resp.ok) {
         await cache.put(u, resp.clone());
+        respForInspect = resp;
       } else {
         allOk = false;
       }
     }
+    // If vocab.json was unavailable on initial load or updated to a newer hashed sprite on server,
+    // replace any stale vocab sprite URL in the download queue so receipts stay exact and clean.
+    if (vocabJsonUrl && u === vocabJsonUrl && respForInspect) {
+      try {
+        const parsed = (await respForInspect.clone().json()) as { vocab_audio_url?: string };
+        const freshSprite = parsed.vocab_audio_url;
+        if (freshSprite && freshSprite !== resolvedVocabAudioUrl) {
+          if (resolvedVocabAudioUrl) {
+            const staleUrl = contentUrl(resolvedVocabAudioUrl);
+            const staleIdx = nonManifestAssets.indexOf(staleUrl);
+            if (staleIdx > i) {
+              nonManifestAssets.splice(staleIdx, 1);
+              totalAssets -= 1;
+            }
+            const staleAllIdx = allAssets.indexOf(staleUrl);
+            if (staleAllIdx >= 0) {
+              allAssets.splice(staleAllIdx, 1);
+            }
+          }
+          resolvedVocabAudioUrl = freshSprite;
+          const spriteUrl = contentUrl(freshSprite);
+          if (!nonManifestAssets.includes(spriteUrl)) {
+            nonManifestAssets.push(spriteUrl);
+            allAssets.push(spriteUrl);
+            totalAssets += 1;
+          }
+        }
+      } catch {
+        // ignore malformed JSON
+      }
+    }
     done += 1;
-    onProgress?.(done, allAssets.length);
+    onProgress?.(done, totalAssets);
   }
+  const assetSet = new Set(allAssets);
 
   // Only update cached /content/manifest.json after all chapter assets succeeded,
   // and preserve other already-cached chapters' previous entries so updating chapter A
@@ -407,7 +493,7 @@ export async function downloadChapterOffline(
     }
   }
   done += 1;
-  onProgress?.(done, allAssets.length);
+  onProgress?.(done, totalAssets);
 
   if (allOk) {
     receipts[key] = {
@@ -416,6 +502,8 @@ export async function downloadChapterOffline(
       textHash: entry.text_hash,
       audioHashes: currentAudioHashes(entry),
       termsAudioUrl,
+      vocabUrl,
+      vocabAudioUrl: resolvedVocabAudioUrl,
       assetUrls: allAssets,
       downloadedAt: Date.now(),
     };
@@ -443,7 +531,9 @@ export async function clearChapterOffline(
   entry: ChapterManifestEntry,
   chapter: ChapterData,
   termsUrl: string,
-  termsAudioUrl?: string
+  termsAudioUrl?: string,
+  vocabUrl?: string,
+  vocabAudioUrl?: string
 ): Promise<void> {
   if (typeof caches === "undefined") return;
   const key = receiptKey(bookId, entry.chapter_id);
@@ -457,7 +547,16 @@ export async function clearChapterOffline(
     for (const u of r.assetUrls || []) otherReferenced.add(u);
   }
 
-  const assets = new Set(collectChapterAssets(entry, chapter, termsUrl, termsAudioUrl));
+  const assets = new Set(
+    collectChapterAssets(
+      entry,
+      chapter,
+      termsUrl,
+      termsAudioUrl,
+      vocabUrl,
+      vocabAudioUrl
+    )
+  );
   for (const u of prevReceipt?.assetUrls || []) assets.add(u);
 
   const cache = await caches.open(CONTENT_CACHE_NAME);

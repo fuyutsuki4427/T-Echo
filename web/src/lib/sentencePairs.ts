@@ -6,6 +6,8 @@ export interface SentenceDisplayPair {
   playIdx: number;
   /** All audio sentence indices grouped visually into this display row */
   sentenceIndices: number[];
+  /** Character offset of `en` within `block.en` (or -1 if synthesized fallback) */
+  charStart: number;
   /** English display text sliced from block.en (or fallback sentence text) */
   en: string;
   /** Corresponding Chinese translation for this spoken sentence, if available */
@@ -32,16 +34,27 @@ export function splitZhSentences(text: string): string[] {
   return matches.map((s) => s.trim()).filter(Boolean);
 }
 
-function sliceSentenceText(en: string, first: SentenceTiming, last: SentenceTiming): string {
+function sliceSentenceText(
+  en: string,
+  first: SentenceTiming,
+  last: SentenceTiming
+): { text: string; charStart: number } {
   if (
     first.char_start >= 0 &&
     last.char_end >= first.char_start &&
     last.char_end <= en.length
   ) {
-    const sliced = en.slice(first.char_start, last.char_end).trim();
-    if (sliced) return sliced;
+    const raw = en.slice(first.char_start, last.char_end);
+    const trimmed = raw.trim();
+    if (trimmed) {
+      const leadTrim = raw.length - raw.trimStart().length;
+      return { text: trimmed, charStart: first.char_start + leadTrim };
+    }
   }
-  return first.idx === last.idx ? first.text : `${first.text} ${last.text}`;
+  return {
+    text: first.idx === last.idx ? first.text : `${first.text} ${last.text}`,
+    charStart: -1,
+  };
 }
 
 /**
@@ -79,7 +92,7 @@ export function buildSentenceDisplayPairs(
   const rawPairs: SentenceDisplayPair[] = groups.map((grp) => {
     const first = grp[0];
     const last = grp[grp.length - 1];
-    const en = sliceSentenceText(block.en, first, last);
+    const sliced = sliceSentenceText(block.en, first, last);
     const zhParts = grp
       .map((s) => (typeof s.zh === "string" ? s.zh.trim() : ""))
       .filter(Boolean);
@@ -87,7 +100,8 @@ export function buildSentenceDisplayPairs(
       key: `${block.block_id}-p-${first.idx}`,
       playIdx: first.idx,
       sentenceIndices: grp.map((s) => s.idx),
-      en,
+      charStart: sliced.charStart,
+      en: sliced.text,
       zh: zhParts.length > 0 ? zhParts.join(" ") : null,
     };
   });

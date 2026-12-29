@@ -10,6 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import type {
   BilingualLayout,
+  LookupTriggerMode,
   ReadingMode,
   ShadowPauseMode,
   ShadowRepeats,
@@ -38,6 +39,10 @@ interface SettingsDrawerProps {
   onThemeChange: (theme: ThemeMode) => void;
   autoFollow: boolean;
   onAutoFollowChange: (autoFollow: boolean) => void;
+  lookupTrigger: LookupTriggerMode;
+  onLookupTriggerChange: (mode: LookupTriggerMode) => void;
+  lookupAutoSpeak: boolean;
+  onLookupAutoSpeakChange: (autoSpeak: boolean) => void;
   shadowPause: ShadowPauseMode;
   onShadowPauseChange: (pause: ShadowPauseMode) => void;
   shadowPauseSec: number;
@@ -78,6 +83,10 @@ export function SettingsDrawer({
   onThemeChange,
   autoFollow,
   onAutoFollowChange,
+  lookupTrigger,
+  onLookupTriggerChange,
+  lookupAutoSpeak,
+  onLookupAutoSpeakChange,
   shadowPause,
   onShadowPauseChange,
   shadowPauseSec,
@@ -509,6 +518,118 @@ export function SettingsDrawer({
                 }}
               />
             </button>
+          </section>
+
+          {/* 5b. Word/Phrase lookup interaction preference */}
+          <section aria-labelledby="settings-lookup-heading" className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3
+                id="settings-lookup-heading"
+                className="text-xs font-semibold uppercase tracking-wider"
+                style={{ color: "var(--ink-secondary)" }}
+              >
+                查词触发方式
+              </h3>
+              <span className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
+                短语自动整组识别
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="查词触发方式">
+              {(
+                [
+                  {
+                    id: "dblclick" as const,
+                    title: "双击查词",
+                    desc: "双击单词显示释义发音，不影响日常复制",
+                  },
+                  {
+                    id: "longpress" as const,
+                    title: "长按查词",
+                    desc: "按住单词约 0.4 秒查义，单击立即播句",
+                  },
+                ] as const
+              ).map((opt) => {
+                const active = lookupTrigger === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => onLookupTriggerChange(opt.id)}
+                    className="flex cursor-pointer flex-col rounded-2xl border p-3 text-left transition-colors"
+                    style={{
+                      backgroundColor: active ? "var(--bg-active)" : "var(--bg-canvas)",
+                      borderColor: active ? "var(--accent-primary)" : "var(--border-subtle)",
+                      borderWidth: active ? "1.5px" : "1px",
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className="text-sm font-bold"
+                        style={{
+                          color: active ? "var(--accent-primary)" : "var(--ink-primary)",
+                        }}
+                      >
+                        {opt.title}
+                      </span>
+                      {active && (
+                        <span
+                          className="flex h-5 w-5 items-center justify-center rounded-full text-white"
+                          style={{ backgroundColor: "var(--accent-primary)" }}
+                        >
+                          <Check size={12} weight="bold" aria-hidden="true" />
+                        </span>
+                      )}
+                    </div>
+                    <p
+                      className="mt-1.5 text-[11px] leading-snug"
+                      style={{ color: "var(--ink-secondary)" }}
+                    >
+                      {opt.desc}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5"
+              style={{
+                backgroundColor: "var(--bg-canvas)",
+                borderColor: "var(--border-subtle)",
+              }}
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-semibold" style={{ color: "var(--ink-primary)" }}>
+                  查词自动朗读发音
+                </div>
+                <div className="mt-0.5 text-[11px] leading-snug" style={{ color: "var(--ink-muted)" }}>
+                  弹出释义卡片时自动播放单词或短语发音
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={lookupAutoSpeak}
+                aria-label="查词自动朗读发音"
+                onClick={() => onLookupAutoSpeakChange(!lookupAutoSpeak)}
+                className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors"
+                style={{
+                  backgroundColor: lookupAutoSpeak
+                    ? "var(--accent-primary)"
+                    : "var(--bg-muted)",
+                }}
+              >
+                <span
+                  className="block h-6 w-6 rounded-full bg-white shadow-sm transition-transform"
+                  style={{
+                    transform: lookupAutoSpeak ? "translateX(20px)" : "translateX(0px)",
+                  }}
+                />
+              </button>
+            </div>
           </section>
 
           {/* 6. Shadowing practice settings */}
