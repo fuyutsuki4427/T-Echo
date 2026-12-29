@@ -16,7 +16,7 @@ import {
   SpeakerHigh,
   X,
 } from "@phosphor-icons/react";
-import type { AudioSectionMeta, PracticeMode } from "../types";
+import type { AudioSectionMeta, PracticeMode, ShadowPauseMode } from "../types";
 import {
   DEFAULT_PLAYBACK_RATE,
   formatPlaybackRate,
@@ -26,6 +26,15 @@ import {
   SPEED_PRESETS,
   stepPlaybackRate,
 } from "../lib/playbackRate";
+import {
+  clampShadowPauseSec,
+  formatShadowPauseSec,
+  formatShadowPauseSummary,
+  MAX_SHADOW_PAUSE_SEC,
+  MIN_SHADOW_PAUSE_SEC,
+  SHADOW_PAUSE_STEP_SEC,
+  stepShadowPauseSec,
+} from "../lib/shadowPause";
 
 interface AudioDockProps {
   activeSection: AudioSectionMeta | null;
@@ -36,6 +45,8 @@ interface AudioDockProps {
   durationMs: number;
   playbackRate: number;
   practiceMode: PracticeMode;
+  shadowPause: ShadowPauseMode;
+  shadowPauseSec: number;
   sentenceControlsActive: boolean;
   shadowCountdownMs: number | null;
   needsUserTapResume: boolean;
@@ -48,6 +59,8 @@ interface AudioDockProps {
   onStepNext: () => void;
   onReplaySentence: () => void;
   onChangePracticeMode: (mode: PracticeMode) => void;
+  onChangeShadowPause: (mode: ShadowPauseMode) => void;
+  onChangeShadowPauseSec: (sec: number) => void;
   onSkipShadowPause: () => void;
   onChangeSpeed: (rate: number) => void;
   onSelectSection: (sectionId: string) => void;
@@ -66,6 +79,13 @@ const PRACTICE_OPTIONS: {
   { id: "shadow", shortLabel: "跟读", title: "停顿跟读模式", desc: "播完一句自动停顿，开口复述后续播" },
 ];
 
+const DOCK_SHADOW_PAUSE_OPTIONS: { id: ShadowPauseMode; label: string }[] = [
+  { id: "short", label: "1.5s" },
+  { id: "match", label: "等长" },
+  { id: "long", label: "4s" },
+  { id: "custom", label: "自定义" },
+];
+
 function fmtTime(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(totalSec / 60);
@@ -82,6 +102,8 @@ export function AudioDock({
   durationMs,
   playbackRate,
   practiceMode,
+  shadowPause,
+  shadowPauseSec,
   sentenceControlsActive,
   shadowCountdownMs,
   needsUserTapResume,
@@ -94,6 +116,8 @@ export function AudioDock({
   onStepNext,
   onReplaySentence,
   onChangePracticeMode,
+  onChangeShadowPause,
+  onChangeShadowPauseSec,
   onSkipShadowPause,
   onChangeSpeed,
   onSelectSection,
@@ -150,6 +174,18 @@ export function AudioDock({
   const canDecrease = playbackRate > MIN_PLAYBACK_RATE + 0.001;
   const canIncrease = playbackRate < MAX_PLAYBACK_RATE - 0.001;
   const isCustomRate = Math.abs(playbackRate - DEFAULT_PLAYBACK_RATE) > 0.001;
+  const normalizedPauseSec = clampShadowPauseSec(shadowPauseSec);
+  const pausePct = Math.min(
+    100,
+    Math.max(
+      0,
+      ((normalizedPauseSec - MIN_SHADOW_PAUSE_SEC) /
+        (MAX_SHADOW_PAUSE_SEC - MIN_SHADOW_PAUSE_SEC)) *
+        100
+    )
+  );
+  const canDecreasePause = normalizedPauseSec > MIN_SHADOW_PAUSE_SEC + 0.001;
+  const canIncreasePause = normalizedPauseSec < MAX_SHADOW_PAUSE_SEC - 0.001;
   const currentPractice =
     PRACTICE_OPTIONS.find((x) => x.id === practiceMode) ?? PRACTICE_OPTIONS[0];
   const isPracticeActive = practiceMode !== "off";
@@ -179,8 +215,9 @@ export function AudioDock({
             ref={practicePanelRef}
             role="dialog"
             aria-label="精听与跟读模式"
-            className="pointer-events-auto w-full max-w-[320px] rounded-2xl border p-3 shadow-[0_12px_32px_rgba(0,0,0,0.14)] backdrop-blur-md"
+            className="pointer-events-auto w-full max-w-[320px] overflow-y-auto rounded-2xl border p-3 shadow-[0_12px_32px_rgba(0,0,0,0.14)] backdrop-blur-md"
             style={{
+              maxHeight: "calc(100vh - 180px)",
               backgroundColor: "var(--bg-popover)",
               borderColor: "var(--border-subtle)",
             }}
@@ -228,7 +265,9 @@ export function AudioDock({
                         {opt.title}
                       </div>
                       <div className="mt-0.5 text-[11px]" style={{ color: "var(--ink-muted)" }}>
-                        {opt.desc}
+                        {opt.id === "shadow"
+                          ? `播完一句停顿「${formatShadowPauseSummary(shadowPause, normalizedPauseSec)}」，复述后续播`
+                          : opt.desc}
                       </div>
                     </div>
                     <span
@@ -244,6 +283,118 @@ export function AudioDock({
                 );
               })}
             </div>
+
+            {practiceMode === "shadow" && (
+              <div
+                className="mt-2.5 border-t pt-2.5"
+                style={{ borderColor: "var(--border-subtle)" }}
+              >
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span
+                    className="text-[11px] font-semibold"
+                    style={{ color: "var(--ink-secondary)" }}
+                  >
+                    跟读停顿时长
+                  </span>
+                  <span
+                    className="tabular-nums text-[11px] font-bold"
+                    style={{ color: "var(--accent-primary)" }}
+                  >
+                    {formatShadowPauseSummary(shadowPause, normalizedPauseSec)}
+                  </span>
+                </div>
+
+                <div
+                  className="grid grid-cols-4 gap-1 rounded-xl p-1"
+                  style={{ backgroundColor: "var(--bg-muted)" }}
+                >
+                  {DOCK_SHADOW_PAUSE_OPTIONS.map((pOpt) => {
+                    const pActive = shadowPause === pOpt.id;
+                    return (
+                      <button
+                        key={pOpt.id}
+                        type="button"
+                        onClick={() => onChangeShadowPause(pOpt.id)}
+                        aria-pressed={pActive}
+                        className="tabular-nums h-8 cursor-pointer rounded-lg text-[11px] font-semibold transition-colors"
+                        style={{
+                          backgroundColor: pActive ? "var(--bg-surface)" : "transparent",
+                          color: pActive ? "var(--accent-primary)" : "var(--ink-secondary)",
+                          boxShadow: pActive ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
+                        }}
+                      >
+                        {pOpt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {shadowPause === "custom" && (
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={!canDecreasePause}
+                      onClick={() =>
+                        onChangeShadowPauseSec(stepShadowPauseSec(normalizedPauseSec, -1))
+                      }
+                      aria-label="减少 0.5 秒停顿"
+                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{
+                        backgroundColor: "var(--bg-muted)",
+                        color: "var(--ink-primary)",
+                      }}
+                    >
+                      <Minus size={14} weight="bold" aria-hidden="true" />
+                    </button>
+
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <input
+                        type="range"
+                        aria-label="快捷调节自定义停顿秒数"
+                        min={MIN_SHADOW_PAUSE_SEC}
+                        max={MAX_SHADOW_PAUSE_SEC}
+                        step={SHADOW_PAUSE_STEP_SEC}
+                        value={normalizedPauseSec}
+                        onChange={(e) =>
+                          onChangeShadowPauseSec(clampShadowPauseSec(Number(e.target.value)))
+                        }
+                        className="audio-range h-6 w-full"
+                        style={{
+                          backgroundImage: `linear-gradient(to right, var(--accent-primary) ${pausePct}%, var(--border-subtle) ${pausePct}%)`,
+                          backgroundSize: "100% 5px",
+                          backgroundRepeat: "no-repeat",
+                          backgroundPosition: "center",
+                        }}
+                      />
+                      <div
+                        className="tabular-nums -mt-0.5 flex justify-between text-[10px]"
+                        style={{ color: "var(--ink-muted)" }}
+                      >
+                        <span>0.5s</span>
+                        <span>{formatShadowPauseSec(normalizedPauseSec)}</span>
+                        <span>15s</span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!canIncreasePause}
+                      onClick={() =>
+                        onChangeShadowPauseSec(stepShadowPauseSec(normalizedPauseSec, 1))
+                      }
+                      aria-label="增加 0.5 秒停顿"
+                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                      style={{
+                        backgroundColor: "var(--bg-muted)",
+                        color: "var(--ink-primary)",
+                      }}
+                    >
+                      <Plus size={14} weight="bold" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

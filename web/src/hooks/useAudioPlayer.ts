@@ -9,6 +9,7 @@ import type {
 } from "../types";
 import { contentUrl, loadProgress, saveProgress } from "../lib/storage";
 import { clampPlaybackRate } from "../lib/playbackRate";
+import { computeShadowPauseMs } from "../lib/shadowPause";
 import {
   buildChapterSentenceTimeline,
   type SentencePlaybackUnit,
@@ -21,6 +22,7 @@ interface UseAudioPlayerOptions {
   playbackRate: number;
   practiceMode: PracticeMode;
   shadowPause: ShadowPauseMode;
+  shadowPauseSec: number;
   shadowRepeats: ShadowRepeats;
   sentenceStepDefault: boolean;
   onPlaybackRateChange: (rate: number) => void;
@@ -36,18 +38,6 @@ interface ShadowRuntime {
   lastTriggeredUnitKey: string | null;
 }
 
-function computeShadowPauseMs(
-  unit: SentencePlaybackUnit,
-  pauseMode: ShadowPauseMode,
-  playbackRate: number
-): number {
-  if (pauseMode === "short") return 1500;
-  if (pauseMode === "long") return 4000;
-  const rawDuration = Math.max(800, unit.endMs - unit.startMs);
-  const scaled = Math.round(rawDuration / Math.max(0.6, playbackRate));
-  return Math.max(1400, Math.min(6000, scaled));
-}
-
 export function useAudioPlayer({
   bookId,
   chapter,
@@ -55,6 +45,7 @@ export function useAudioPlayer({
   playbackRate,
   practiceMode,
   shadowPause,
+  shadowPauseSec,
   shadowRepeats,
   sentenceStepDefault,
   onPlaybackRateChange,
@@ -76,6 +67,7 @@ export function useAudioPlayer({
   const loopUnitRef = useRef<SentencePlaybackUnit | null>(null);
   const practiceModeRef = useRef<PracticeMode>(practiceMode);
   const shadowPauseRef = useRef<ShadowPauseMode>(shadowPause);
+  const shadowPauseSecRef = useRef<number>(shadowPauseSec);
   const shadowRepeatsRef = useRef<ShadowRepeats>(shadowRepeats);
   const playbackRateRef = useRef<number>(playbackRate);
   const lastSaveRef = useRef<number>(0);
@@ -92,6 +84,7 @@ export function useAudioPlayer({
 
   practiceModeRef.current = practiceMode;
   shadowPauseRef.current = shadowPause;
+  shadowPauseSecRef.current = shadowPauseSec;
   shadowRepeatsRef.current = shadowRepeats;
   playbackRateRef.current = playbackRate;
 
@@ -450,8 +443,9 @@ export function useAudioPlayer({
           setIsPlaying(false);
 
           const pauseMs = computeShadowPauseMs(
-            unit,
+            unit.endMs - unit.startMs,
             shadowPauseRef.current,
+            shadowPauseSecRef.current,
             playbackRateRef.current
           );
           const until = Date.now() + pauseMs;

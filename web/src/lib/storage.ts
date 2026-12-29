@@ -10,6 +10,7 @@ import type {
   ThemeMode,
 } from "../types";
 import { clampPlaybackRate, DEFAULT_PLAYBACK_RATE } from "./playbackRate";
+import { clampShadowPauseSec, DEFAULT_SHADOW_PAUSE_SEC } from "./shadowPause";
 
 const CONTENT_CACHE_NAME = "t-echo-content-v1";
 const PREFS_KEY = "t_echo_prefs_v1";
@@ -26,6 +27,7 @@ export interface ReaderPrefs {
   autoFollow: boolean;
   fontSize: "sm" | "md" | "lg";
   shadowPause: ShadowPauseMode;
+  shadowPauseSec: number;
   shadowRepeats: ShadowRepeats;
 }
 
@@ -60,6 +62,7 @@ const DEFAULT_PREFS: ReaderPrefs = {
   autoFollow: true,
   fontSize: "md",
   shadowPause: "match",
+  shadowPauseSec: DEFAULT_SHADOW_PAUSE_SEC,
   shadowRepeats: 1,
 };
 
@@ -69,15 +72,19 @@ export function loadPrefs(): ReaderPrefs {
     if (!raw) return DEFAULT_PREFS;
     const merged = { ...DEFAULT_PREFS, ...JSON.parse(raw) } as ReaderPrefs;
     const shadowPause: ShadowPauseMode =
-      merged.shadowPause === "short" || merged.shadowPause === "long"
+      merged.shadowPause === "short" ||
+      merged.shadowPause === "long" ||
+      merged.shadowPause === "custom"
         ? merged.shadowPause
         : "match";
+    const shadowPauseSec = clampShadowPauseSec(merged.shadowPauseSec);
     const shadowRepeats: ShadowRepeats = merged.shadowRepeats === 2 ? 2 : 1;
     return {
       ...merged,
       bilingualLayout: merged.bilingualLayout === "sentence" ? "sentence" : "paragraph",
       playbackRate: clampPlaybackRate(merged.playbackRate),
       shadowPause,
+      shadowPauseSec,
       shadowRepeats,
     };
   } catch {

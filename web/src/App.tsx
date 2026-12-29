@@ -32,6 +32,7 @@ import {
   type ReaderPrefs,
 } from "./lib/storage";
 import { compileTermMatcher } from "./lib/termMatcher";
+import { clampShadowPauseSec } from "./lib/shadowPause";
 import { useAudioPlayer } from "./hooks/useAudioPlayer";
 import { useTermPronouncer } from "./hooks/useTermPronouncer";
 import { TopBar } from "./components/TopBar";
@@ -292,6 +293,7 @@ export default function App() {
     playbackRate: prefs.playbackRate,
     practiceMode,
     shadowPause: prefs.shadowPause,
+    shadowPauseSec: prefs.shadowPauseSec,
     shadowRepeats: prefs.shadowRepeats,
     sentenceStepDefault: sentenceControlsActive,
     onPlaybackRateChange: handlePlaybackRateChange,
@@ -836,6 +838,8 @@ export default function App() {
         durationMs={player.durationMs}
         playbackRate={prefs.playbackRate}
         practiceMode={practiceMode}
+        shadowPause={prefs.shadowPause}
+        shadowPauseSec={prefs.shadowPauseSec}
         sentenceControlsActive={sentenceControlsActive}
         shadowCountdownMs={player.shadowCountdownMs}
         needsUserTapResume={player.needsUserTapResume}
@@ -852,6 +856,16 @@ export default function App() {
         }
         onReplaySentence={player.replayCurrentSentence}
         onChangePracticeMode={setPracticeMode}
+        onChangeShadowPause={(shadowPause: ShadowPauseMode) =>
+          setPrefs((p) => ({ ...p, shadowPause }))
+        }
+        onChangeShadowPauseSec={(sec: number) =>
+          setPrefs((p) => ({
+            ...p,
+            shadowPause: "custom",
+            shadowPauseSec: clampShadowPauseSec(sec),
+          }))
+        }
         onSkipShadowPause={player.skipShadowPause}
         onChangeSpeed={player.setSpeed}
         onSelectSection={(sid) => {
@@ -919,6 +933,14 @@ export default function App() {
         shadowPause={prefs.shadowPause}
         onShadowPauseChange={(shadowPause: ShadowPauseMode) =>
           setPrefs((p) => ({ ...p, shadowPause }))
+        }
+        shadowPauseSec={prefs.shadowPauseSec}
+        onShadowPauseSecChange={(sec: number) =>
+          setPrefs((p) => ({
+            ...p,
+            shadowPause: "custom",
+            shadowPauseSec: clampShadowPauseSec(sec),
+          }))
         }
         shadowRepeats={prefs.shadowRepeats}
         onShadowRepeatsChange={(shadowRepeats: ShadowRepeats) =>

@@ -141,5 +141,5 @@ export type ReadingMode = "bilingual" | "en_only" | "zh_mask";
 export type BilingualLayout = "paragraph" | "sentence";
 export type ThemeMode = "light" | "dark";
 export type PracticeMode = "off" | "sentence_loop" | "block_loop" | "shadow";
-export type ShadowPauseMode = "short" | "match" | "long";
+export type ShadowPauseMode = "short" | "match" | "long" | "custom";
 export type ShadowRepeats = 1 | 2;

@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import {
   Check,
   GearSix,
+  Minus,
   Moon,
+  Plus,
   Sun,
   X,
 } from "@phosphor-icons/react";
@@ -13,6 +15,15 @@ import type {
   ShadowRepeats,
   ThemeMode,
 } from "../types";
+import {
+  clampShadowPauseSec,
+  formatShadowPauseSec,
+  MAX_SHADOW_PAUSE_SEC,
+  MIN_SHADOW_PAUSE_SEC,
+  SHADOW_PAUSE_CUSTOM_PRESETS,
+  SHADOW_PAUSE_STEP_SEC,
+  stepShadowPauseSec,
+} from "../lib/shadowPause";
 
 interface SettingsDrawerProps {
   open: boolean;
@@ -29,6 +40,8 @@ interface SettingsDrawerProps {
   onAutoFollowChange: (autoFollow: boolean) => void;
   shadowPause: ShadowPauseMode;
   onShadowPauseChange: (pause: ShadowPauseMode) => void;
+  shadowPauseSec: number;
+  onShadowPauseSecChange: (sec: number) => void;
   shadowRepeats: ShadowRepeats;
   onShadowRepeatsChange: (repeats: ShadowRepeats) => void;
 }
@@ -49,6 +62,7 @@ const SHADOW_PAUSE_OPTIONS: { id: ShadowPauseMode; label: string }[] = [
   { id: "short", label: "1.5s 短停" },
   { id: "match", label: "与句等长" },
   { id: "long", label: "4s 长停" },
+  { id: "custom", label: "自定义" },
 ];
 
 export function SettingsDrawer({
@@ -66,11 +80,15 @@ export function SettingsDrawer({
   onAutoFollowChange,
   shadowPause,
   onShadowPauseChange,
+  shadowPauseSec,
+  onShadowPauseSecChange,
   shadowRepeats,
   onShadowRepeatsChange,
 }: SettingsDrawerProps) {
   const dialogRef = useRef<HTMLElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -79,7 +97,7 @@ export function SettingsDrawer({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === "Tab" && dialogRef.current) {
@@ -103,7 +121,7 @@ export function SettingsDrawer({
       window.removeEventListener("keydown", onKeyDown);
       prevFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -513,28 +531,170 @@ export function SettingsDrawer({
                 每句播完后留白停顿
               </div>
               <div
-                className="grid grid-cols-3 gap-1 rounded-xl p-1"
+                className="grid grid-cols-2 gap-1 rounded-xl p-1"
                 style={{ backgroundColor: "var(--bg-muted)" }}
               >
                 {SHADOW_PAUSE_OPTIONS.map((opt) => {
                   const active = shadowPause === opt.id;
+                  const label =
+                    opt.id === "custom"
+                      ? `自定义 · ${formatShadowPauseSec(shadowPauseSec)}`
+                      : opt.label;
                   return (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => onShadowPauseChange(opt.id)}
-                      className="h-9 cursor-pointer rounded-lg text-xs font-semibold transition-colors"
+                      aria-pressed={active}
+                      className="tabular-nums h-9 cursor-pointer rounded-lg px-2 text-xs font-semibold transition-colors"
                       style={{
                         backgroundColor: active ? "var(--bg-surface)" : "transparent",
                         color: active ? "var(--accent-primary)" : "var(--ink-secondary)",
                         boxShadow: active ? "0 1px 2px rgba(0,0,0,0.08)" : "none",
                       }}
                     >
-                      {opt.label}
+                      {label}
                     </button>
                   );
                 })}
               </div>
+
+              {shadowPause === "custom" && (() => {
+                const normalizedSec = clampShadowPauseSec(shadowPauseSec);
+                const pausePct = Math.min(
+                  100,
+                  Math.max(
+                    0,
+                    ((normalizedSec - MIN_SHADOW_PAUSE_SEC) /
+                      (MAX_SHADOW_PAUSE_SEC - MIN_SHADOW_PAUSE_SEC)) *
+                      100
+                  )
+                );
+                const canDecrease = normalizedSec > MIN_SHADOW_PAUSE_SEC + 0.001;
+                const canIncrease = normalizedSec < MAX_SHADOW_PAUSE_SEC - 0.001;
+                return (
+                  <div
+                    className="mt-2.5 rounded-xl border p-3"
+                    style={{
+                      backgroundColor: "var(--bg-canvas)",
+                      borderColor: "var(--border-subtle)",
+                    }}
+                  >
+                    <div className="mb-2.5 flex items-center justify-between gap-2">
+                      <span
+                        className="text-[11px] font-semibold"
+                        style={{ color: "var(--ink-secondary)" }}
+                      >
+                        自定义停顿时长
+                      </span>
+                      <span
+                        className="tabular-nums rounded-md px-2 py-0.5 text-xs font-bold"
+                        style={{
+                          backgroundColor: "var(--accent-soft)",
+                          color: "var(--accent-primary)",
+                        }}
+                      >
+                        {formatShadowPauseSec(normalizedSec)}
+                      </span>
+                    </div>
+
+                    <div
+                      className="grid grid-cols-5 gap-1"
+                      role="group"
+                      aria-label="常用自定义停顿时长"
+                    >
+                      {SHADOW_PAUSE_CUSTOM_PRESETS.map((preset) => {
+                        const presetActive = Math.abs(normalizedSec - preset) < 0.001;
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => onShadowPauseSecChange(preset)}
+                            aria-pressed={presetActive}
+                            className="tabular-nums flex h-8 cursor-pointer items-center justify-center rounded-lg border text-xs font-bold transition-colors"
+                            style={{
+                              backgroundColor: presetActive
+                                ? "var(--accent-soft)"
+                                : "var(--bg-muted)",
+                              borderColor: presetActive
+                                ? "var(--accent-primary)"
+                                : "transparent",
+                              color: presetActive
+                                ? "var(--accent-primary)"
+                                : "var(--ink-primary)",
+                            }}
+                          >
+                            {formatShadowPauseSec(preset)}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={!canDecrease}
+                        onClick={() =>
+                          onShadowPauseSecChange(stepShadowPauseSec(normalizedSec, -1))
+                        }
+                        aria-label="减少 0.5 秒停顿"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                        style={{
+                          backgroundColor: "var(--bg-muted)",
+                          color: "var(--ink-primary)",
+                        }}
+                      >
+                        <Minus size={14} weight="bold" aria-hidden="true" />
+                      </button>
+
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <input
+                          type="range"
+                          aria-label="自定义跟读停顿秒数"
+                          min={MIN_SHADOW_PAUSE_SEC}
+                          max={MAX_SHADOW_PAUSE_SEC}
+                          step={SHADOW_PAUSE_STEP_SEC}
+                          value={normalizedSec}
+                          onChange={(e) =>
+                            onShadowPauseSecChange(clampShadowPauseSec(Number(e.target.value)))
+                          }
+                          className="audio-range h-6 w-full"
+                          style={{
+                            backgroundImage: `linear-gradient(to right, var(--accent-primary) ${pausePct}%, var(--border-subtle) ${pausePct}%)`,
+                            backgroundSize: "100% 5px",
+                            backgroundRepeat: "no-repeat",
+                            backgroundPosition: "center",
+                          }}
+                        />
+                        <div
+                          className="tabular-nums -mt-0.5 flex justify-between text-[10px]"
+                          style={{ color: "var(--ink-muted)" }}
+                        >
+                          <span>0.5s</span>
+                          <span>3s</span>
+                          <span>15s</span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={!canIncrease}
+                        onClick={() =>
+                          onShadowPauseSecChange(stepShadowPauseSec(normalizedSec, 1))
+                        }
+                        aria-label="增加 0.5 秒停顿"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                        style={{
+                          backgroundColor: "var(--bg-muted)",
+                          color: "var(--ink-primary)",
+                        }}
+                      >
+                        <Plus size={14} weight="bold" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             <div>
